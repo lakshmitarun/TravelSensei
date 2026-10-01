@@ -355,13 +355,13 @@ export function deduplicateAndRankAttractions(
       if (catStr.includes("natural") || catStr.includes("beach") || catStr.includes("sights")) score += 25;
     }
 
-    // Penalty for non-attraction utility / infrastructural labels
+    // Penalty for non-attraction utility / industrial / infrastructural labels
     if (
-      /\b(ground|playground|vegetation|junction|court|bus stand|bus stop|toilet|parking|depot|petrol pump|fuel station)\b/i.test(
+      /\b(ground|playground|vegetation|junction|court|bus stand|bus stop|toilet|parking|depot|petrol pump|fuel station|quarry|stone quarry|gravel pit|open pit mine)\b/i.test(
         nameLower
       )
     ) {
-      score -= 45;
+      score -= 60;
     }
 
     // Moderate penalty for bare street/road names lacking attraction keywords

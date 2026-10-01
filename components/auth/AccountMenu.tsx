@@ -93,7 +93,7 @@ export default function AccountMenu({
         <div
           role="menu"
           aria-orientation="vertical"
-          className="absolute right-0 mt-2 w-64 rounded-2xl bg-surface-container-lowest border border-surface-container-high/70 shadow-xl py-2 z-50 animate-in fade-in zoom-in-95 duration-150"
+          className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-24px)] rounded-2xl bg-surface-container-lowest border border-surface-container-high/70 shadow-xl py-2 z-50 animate-in fade-in zoom-in-95 duration-150"
         >
           {/* User Info Header */}
           <div className="px-4 py-3 border-b border-surface-container-high/60 flex flex-col gap-0.5">

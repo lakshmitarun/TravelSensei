@@ -3,8 +3,78 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import TravelSenseiLogo from "@/components/TravelSenseiLogo";
-import { TravelPlanner } from "@/components/travel-planner";
+import { CuratedRecommendations } from "@/components/recommendations";
 import AccountMenu from "@/components/auth/AccountMenu";
+import { WorldMap } from "@/components/ui/WorldMap";
+
+const HERO_MAP_ROUTES = [
+  // 1. Europe ↔ USA
+  {
+    start: { lat: 51.5074, lng: -0.1278, label: "London" },
+    end: { lat: 40.7128, lng: -74.006, label: "New York" },
+    lineColor: "#00bba7",
+  },
+  // 2. USA ↔ Japan
+  {
+    start: { lat: 37.7749, lng: -122.4194, label: "San Francisco" },
+    end: { lat: 35.6762, lng: 139.6503, label: "Tokyo" },
+    lineColor: "#00bba7",
+  },
+  // 3. India ↔ Japan
+  {
+    start: { lat: 28.6139, lng: 77.209, label: "New Delhi" },
+    end: { lat: 35.6762, lng: 139.6503, label: "Tokyo" },
+    lineColor: "#00bba7",
+  },
+  // 4. India ↔ Europe
+  {
+    start: { lat: 28.6139, lng: 77.209, label: "New Delhi" },
+    end: { lat: 51.5074, lng: -0.1278, label: "London" },
+    lineColor: "#00bba7",
+  },
+  // 5. India ↔ Middle East
+  {
+    start: { lat: 19.076, lng: 72.8777, label: "Mumbai" },
+    end: { lat: 25.2048, lng: 55.2708, label: "Dubai" },
+    lineColor: "#00bba7",
+  },
+  // 6. India ↔ Southeast Asia
+  {
+    start: { lat: 28.6139, lng: 77.209, label: "New Delhi" },
+    end: { lat: 1.3521, lng: 103.8198, label: "Singapore" },
+    lineColor: "#00bba7",
+  },
+  // 7. Australia ↔ Southeast Asia
+  {
+    start: { lat: -33.8688, lng: 151.2093, label: "Sydney" },
+    end: { lat: 1.3521, lng: 103.8198, label: "Singapore" },
+    lineColor: "#00bba7",
+  },
+  // 8. Africa ↔ Europe
+  {
+    start: { lat: -33.9249, lng: 18.4241, label: "Cape Town" },
+    end: { lat: 48.8566, lng: 2.3522, label: "Paris" },
+    lineColor: "#00bba7",
+  },
+  // 9. South America ↔ USA
+  {
+    start: { lat: -22.9068, lng: -43.1729, label: "Rio de Janeiro" },
+    end: { lat: 25.7617, lng: -80.1918, label: "Miami" },
+    lineColor: "#00bba7",
+  },
+  // 10. India ↔ USA
+  {
+    start: { lat: 12.9716, lng: 77.5946, label: "Bengaluru" },
+    end: { lat: 37.7749, lng: -122.4194, label: "San Francisco" },
+    lineColor: "#00bba7",
+  },
+  // 11. Southeast Asia ↔ Australia
+  {
+    start: { lat: -8.3405, lng: 115.092, label: "Bali" },
+    end: { lat: -37.8136, lng: 144.9631, label: "Melbourne" },
+    lineColor: "#00bba7",
+  },
+];
 
 export default function Home() {
   const [activeNav, setActiveNav] = useState("home");
@@ -86,15 +156,15 @@ export default function Home() {
           <div className="flex items-center gap-3">
             {isAuthenticated ? (
               <>
-                <a
+                <Link
                   className="h-[46px] px-5 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-semibold text-[15px] shadow-sm hover:shadow transition-all flex items-center gap-1.5"
-                  href="#planner"
+                  href="/planning"
                 >
                   <span>Start Planning</span>
                   <span className="material-symbols-outlined text-[18px]">
                     arrow_forward
                   </span>
-                </a>
+                </Link>
                 <AccountMenu
                   user={currentUser}
                   onLogoutSuccess={() => {
@@ -169,14 +239,14 @@ export default function Home() {
                       {currentUser?.email}
                     </span>
                   </div>
-                  <a
-                    href="#planner"
+                  <Link
+                    href="/planning"
                     onClick={() => setIsMobileMenuOpen(false)}
                     className="h-10 px-4 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-semibold text-sm shadow-sm flex items-center justify-center gap-1.5"
                   >
                     <span>Start Planning</span>
                     <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-                  </a>
+                  </Link>
                   <div className="grid grid-cols-2 gap-2">
                     <Link
                       href="/my-trips"
@@ -236,100 +306,88 @@ export default function Home() {
       <main className="w-full pt-[72px] flex-1 bg-surface">
         <div className="flex flex-col w-full">
           {/* 1. HERO SECTION */}
-          <section className="relative w-full overflow-hidden -mt-[72px] pt-24 pb-20 lg:pb-32 bg-surface">
-            {/* Full Bleed Atmospheric Backdrop */}
-            <div className="absolute inset-0 z-0">
-              <img
-                alt="Kauai coastline with verdant tropical mountains meeting turquoise ocean waters under sunset"
-                className="w-full h-full object-cover object-center brightness-[0.88] saturate-[1.1]"
-                src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1920&q=80"
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-on-background/85 via-on-background/60 to-transparent"></div>
-              <div className="absolute inset-0 bg-gradient-to-t from-surface via-transparent to-black/30"></div>
+          <section className="relative w-full overflow-hidden -mt-[72px] pt-28 pb-20 lg:pb-28 bg-[#020617] flex flex-col justify-center min-h-[640px] lg:min-h-[700px]">
+            {/* Full Bleed Atmospheric Backdrop with Aceternity World Map */}
+            <div className="absolute inset-0 z-0 flex items-center justify-center overflow-hidden pointer-events-none select-none">
+              {/* Centered 2:1 ratio World Map spanning hero width */}
+              <div className="w-full max-w-[1440px] px-2 sm:px-6 aspect-[2/1] relative flex items-center justify-center">
+                <WorldMap dots={HERO_MAP_ROUTES} lineColor="#00bba7" theme="dark" />
+              </div>
+              {/* Subtle Atmospheric Gradient Overlay on the left for text readability */}
+              <div className="absolute inset-0 bg-gradient-to-r from-[#020617]/85 via-[#020617]/40 to-transparent pointer-events-none"></div>
             </div>
 
             {/* Content Wrapper */}
-            <div className="relative z-10 max-w-[1440px] mx-auto px-margin-mobile lg:px-margin pt-12 lg:pt-20">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-center">
-                {/* Left Column: Vision & Primary Actions */}
-                <div className="lg:col-span-6 flex flex-col items-start gap-space-md text-white">
-
-
-
-                  <h1 className="font-display-lg-mobile lg:font-display-lg text-display-lg-mobile lg:text-display-lg text-white font-extrabold tracking-tight leading-[1.08]">
-                    Travel Smarter.
-                    <br />
-                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary-fixed via-primary-fixed-dim to-secondary-fixed">
-                      Travel Your Way.
+            <div className="relative z-10 w-full max-w-[1440px] mx-auto px-margin-mobile lg:px-margin pt-12 lg:pt-16 flex justify-start">
+              <div className="flex flex-col items-start text-left gap-space-md text-white max-w-xl lg:max-w-2xl">
+                <h1 className="font-display-lg-mobile lg:font-display-lg text-display-lg-mobile lg:text-display-lg text-white font-extrabold tracking-tight leading-[1.08]">
+                  Travel Smarter.
+                  <br />
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary-fixed via-primary-fixed-dim to-secondary-fixed">
+                    Travel Your Way.
+                  </span>
+                </h1>
+                <p className="font-body-lg text-body-lg text-white/85 max-w-xl">
+                  Discover destinations, build personalized itineraries, and plan your entire trip around your interests, dates, and budget — powered by state-of-the-art travel AI.
+                </p>
+                <div className="flex flex-wrap items-center gap-space-md pt-space-xs">
+                  <Link
+                    className="px-space-lg py-3.5 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg shadow-xl hover:shadow-2xl transition-all flex items-center gap-space-xs"
+                    href="/planning"
+                  >
+                    <span>Plan My Trip</span>
+                    <span className="material-symbols-outlined text-[18px]">
+                      arrow_forward
                     </span>
-                  </h1>
-                  <p className="font-body-lg text-body-lg text-white/85 max-w-xl">
-                    Discover destinations, build personalized itineraries, and plan your entire trip around your interests, dates, and budget — powered by state-of-the-art travel AI.
-                  </p>
-                  <div className="flex flex-wrap items-center gap-space-md pt-space-xs">
-                    <a
-                      className="px-space-lg py-3.5 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg shadow-xl hover:shadow-2xl transition-all flex items-center gap-space-xs"
-                      href="#planner"
-                    >
-                      <span>Plan My Trip</span>
-                      <span className="material-symbols-outlined text-[18px]">
-                        arrow_forward
-                      </span>
-                    </a>
-                    <a
-                      className="px-space-lg py-3.5 rounded-xl bg-white/10 hover:bg-white/20 backdrop-blur-md text-white font-label-lg text-label-lg transition-all flex items-center gap-space-xs"
-                      href="#destinations"
-                    >
-                      <span className="material-symbols-outlined text-[18px]">
-                        explore
-                      </span>
-                      <span>Explore Places</span>
-                    </a>
-                  </div>
-
-                  {/* Trust Badges */}
-                  <div className="pt-space-lg flex items-center gap-space-xl text-white/90">
-                    <div className="flex items-center gap-space-sm">
-                      <div className="flex -space-x-2">
-                        <div className="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-xs font-bold text-on-primary shadow-md">
-                          AS
-                        </div>
-                        <div className="w-8 h-8 rounded-full bg-tertiary flex items-center justify-center text-xs font-bold text-on-tertiary shadow-md">
-                          RM
-                        </div>
-                        <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-xs font-bold text-on-secondary shadow-md">
-                          PK
-                        </div>
-                      </div>
-                      <div className="flex flex-col">
-                        <span className="font-label-lg text-label-lg leading-tight font-bold text-white">
-                          100,000+
-                        </span>
-                        <span className="font-body-sm text-body-sm text-white/70">
-                          Trips Planned
-                        </span>
-                      </div>
-                    </div>
-                    <div className="h-8 w-px bg-white/20"></div>
-                    <div className="flex items-center gap-space-xs">
-                      <span className="material-symbols-outlined text-amber-400 fill-current text-[20px]">
-                        star
-                      </span>
-                      <div className="flex flex-col">
-                        <span className="font-label-lg text-label-lg leading-tight font-bold text-white">
-                          4.9 / 5.0
-                        </span>
-                        <span className="font-body-sm text-body-sm text-white/70">
-                          Traveler Rating
-                        </span>
-                      </div>
-                    </div>
-                  </div>
+                  </Link>
+                  <a
+                    className="px-space-lg py-3.5 rounded-xl bg-white/10 hover:bg-white/20 backdrop-blur-md text-white font-label-lg text-label-lg transition-all flex items-center gap-space-xs"
+                    href="#destinations"
+                  >
+                    <span className="material-symbols-outlined text-[18px]">
+                      explore
+                    </span>
+                    <span>Explore Places</span>
+                  </a>
                 </div>
 
-                {/* Right Column: Interactive Trip Planner Card */}
-                <div className="lg:col-span-6 w-full mt-space-lg lg:mt-0" id="planner">
-                  <TravelPlanner />
+                {/* Trust Badges */}
+                <div className="pt-space-lg flex items-center gap-space-xl text-white/90">
+                  <div className="flex items-center gap-space-sm">
+                    <div className="flex -space-x-2">
+                      <div className="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-xs font-bold text-on-primary shadow-md">
+                        AS
+                      </div>
+                      <div className="w-8 h-8 rounded-full bg-tertiary flex items-center justify-center text-xs font-bold text-on-tertiary shadow-md">
+                        RM
+                      </div>
+                      <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-xs font-bold text-on-secondary shadow-md">
+                        PK
+                      </div>
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="font-label-lg text-label-lg leading-tight font-bold text-white">
+                        100,000+
+                      </span>
+                      <span className="font-body-sm text-body-sm text-white/70">
+                        Trips Planned
+                      </span>
+                    </div>
+                  </div>
+                  <div className="h-8 w-px bg-white/20"></div>
+                  <div className="flex items-center gap-space-xs">
+                    <span className="material-symbols-outlined text-amber-400 fill-current text-[20px]">
+                      star
+                    </span>
+                    <div className="flex flex-col">
+                      <span className="font-label-lg text-label-lg leading-tight font-bold text-white">
+                        4.9 / 5.0
+                      </span>
+                      <span className="font-body-sm text-body-sm text-white/70">
+                        Traveler Rating
+                      </span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -442,165 +500,9 @@ export default function Home() {
             </div>
           </section>
 
-          {/* 4. PERSONALIZED RECOMMENDATIONS SECTION */}
-          <section className="w-full py-20 bg-surface-container-low" id="recommendations">
-            <div className="max-w-[1440px] mx-auto px-margin-mobile lg:px-margin">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
-                <div className="lg:col-span-5 flex flex-col gap-space-md">
-                  <span className="font-label-sm text-label-sm uppercase tracking-widest text-primary font-bold">
-                    Curated Just For You
-                  </span>
-                  <h2 className="font-headline-xl-mobile lg:font-headline-xl text-headline-xl-mobile lg:text-headline-xl text-on-surface font-bold leading-tight">
-                    Not just recommendations.
-                    <br />
-                    Recommendations made for you.
-                  </h2>
-                  <p className="font-body-lg text-body-lg text-on-surface-variant">
-                    Generic top-10 lists result in crowded tourist traps and wasted travel time. TravelSensei’s neural planner computes your tastes, historical travel habits, and energy profile to select locations that genuinely resonate.
-                  </p>
-                  <div className="space-y-3 pt-space-xs">
-                    <div className="flex items-start gap-3">
-                      <span className="material-symbols-outlined text-primary text-[22px] mt-0.5">
-                        verified
-                      </span>
-                      <div>
-                        <h4 className="font-headline-sm text-headline-sm text-on-surface">Vibe & Tempo Alignment</h4>
-                        <p className="font-body-sm text-body-sm text-on-surface-variant">
-                          Prefer slow morning coffees over sunrise hikes? Your daily rhythm dictates our sequencing.
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <span className="material-symbols-outlined text-primary text-[22px] mt-0.5">
-                        verified
-                      </span>
-                      <div>
-                        <h4 className="font-headline-sm text-headline-sm text-on-surface">Culinary Sensitivity</h4>
-                        <p className="font-body-sm text-body-sm text-on-surface-variant">
-                          Filters across vegetarian, halal, vegan, and authentic street-food stalls with top sanitation ranks.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+          {/* 4. PERSONALIZED RECOMMENDATIONS SECTION (REAL DATA + INTERACTIVE FILTERS) */}
+          <CuratedRecommendations />
 
-                <div className="lg:col-span-7">
-                  <div className="bg-surface-container-lowest rounded-2xl p-space-lg lg:p-space-xl shadow-xl flex flex-col gap-space-md border border-surface-container-high/40">
-                    <div className="flex flex-wrap items-center justify-between gap-space-sm pb-space-sm border-b border-surface-container">
-                      <div className="flex items-center gap-space-sm">
-                        <div className="w-3 h-3 rounded-full bg-primary animate-ping"></div>
-                        <span className="font-label-lg text-label-lg text-on-surface font-bold">
-                          Live Simulation: Kyoto, Japan • 5 Days
-                        </span>
-                      </div>
-                      <span className="px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-bold flex items-center gap-1">
-                        <span className="material-symbols-outlined text-[14px]">bolt</span> 98% Match Score
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-2 overflow-x-auto pb-1">
-                      <button className="px-3 py-1 rounded-full bg-primary text-on-primary font-label-sm text-label-sm">
-                        All Picks
-                      </button>
-                      <button className="px-3 py-1 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm hover:bg-surface-container-high">
-                        History (2)
-                      </button>
-                      <button className="px-3 py-1 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm hover:bg-surface-container-high">
-                        Food (1)
-                      </button>
-                      <button className="px-3 py-1 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm hover:bg-surface-container-high">
-                        Culture (1)
-                      </button>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
-                      <div className="bg-surface-container-low rounded-xl p-space-md flex gap-space-sm items-start hover:shadow-md transition-shadow">
-                        <img
-                          className="w-16 h-16 rounded-lg object-cover flex-shrink-0"
-                          alt="Charminar monument in Hyderabad"
-                          src="https://images.unsplash.com/photo-1605649487212-47bdab064df7?auto=format&fit=crop&w=300&q=80"
-                        />
-                        <div className="flex flex-col min-w-0">
-                          <div className="flex items-center justify-between gap-1">
-                            <h4 className="font-headline-sm text-headline-sm text-on-surface truncate">Charminar</h4>
-                            <span className="flex items-center text-xs font-bold text-on-surface">
-                              <span className="text-amber-500 mr-0.5">★</span>4.8
-                            </span>
-                          </div>
-                          <span className="font-label-sm text-label-sm text-primary">Historic Monument</span>
-                          <p className="text-[12px] text-on-surface-variant line-clamp-1 pt-1">
-                            Morning light photography & Laad Bazaar walk.
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="bg-surface-container-low rounded-xl p-space-md flex gap-space-sm items-start hover:shadow-md transition-shadow">
-                        <img
-                          className="w-16 h-16 rounded-lg object-cover flex-shrink-0"
-                          alt="Golconda Fort ruins in Hyderabad"
-                          src="https://images.unsplash.com/photo-1590050752117-238cb0fb12b1?auto=format&fit=crop&w=300&q=80"
-                        />
-                        <div className="flex flex-col min-w-0">
-                          <div className="flex items-center justify-between gap-1">
-                            <h4 className="font-headline-sm text-headline-sm text-on-surface truncate">Golconda Fort</h4>
-                            <span className="flex items-center text-xs font-bold text-on-surface">
-                              <span className="text-amber-500 mr-0.5">★</span>4.7
-                            </span>
-                          </div>
-                          <span className="font-label-sm text-label-sm text-primary">Acoustic Marvel</span>
-                          <p className="text-[12px] text-on-surface-variant line-clamp-1 pt-1">
-                            Sunset view point & sound light show.
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="bg-surface-container-low rounded-xl p-space-md flex gap-space-sm items-start hover:shadow-md transition-shadow">
-                        <img
-                          className="w-16 h-16 rounded-lg object-cover flex-shrink-0"
-                          alt="Chowmahalla Palace hall"
-                          src="https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=300&q=80"
-                        />
-                        <div className="flex flex-col min-w-0">
-                          <div className="flex items-center justify-between gap-1">
-                            <h4 className="font-headline-sm text-headline-sm text-on-surface truncate">Chowmahalla Palace</h4>
-                            <span className="flex items-center text-xs font-bold text-on-surface">
-                              <span className="text-amber-500 mr-0.5">★</span>4.9
-                            </span>
-                          </div>
-                          <span className="font-label-sm text-label-sm text-primary">Nizam Heritage</span>
-                          <p className="text-[12px] text-on-surface-variant line-clamp-1 pt-1">
-                            Royal courtyards & vintage car collection.
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="bg-surface-container-low rounded-xl p-space-md flex gap-space-sm items-start hover:shadow-md transition-shadow">
-                        <img
-                          className="w-16 h-16 rounded-lg object-cover flex-shrink-0"
-                          alt="Authentic Dum Biryani and tea"
-                          src="https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=300&q=80"
-                        />
-                        <div className="flex flex-col min-w-0">
-                          <div className="flex items-center justify-between gap-1">
-                            <h4 className="font-headline-sm text-headline-sm text-on-surface truncate">Old City Food Trail</h4>
-                            <span className="flex items-center text-xs font-bold text-on-surface">
-                              <span className="text-amber-500 mr-0.5">★</span>4.9
-                            </span>
-                          </div>
-                          <span className="font-label-sm text-label-sm text-secondary">Culinary Journey</span>
-                          <p className="text-[12px] text-on-surface-variant line-clamp-1 pt-1">
-                            Dum Biryani at Shadab & Irani Chai at Nimrah.
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
 
           {/* 5. AI ITINERARY SPLIT SECTION */}
           <section className="w-full py-24 bg-surface">
@@ -903,15 +805,13 @@ export default function Home() {
                     </div>
                     <div className="pt-space-sm border-t border-surface-container flex items-center justify-between">
                       <span className="text-xs font-medium text-on-surface-variant">From ₹12,000 / person</span>
-                      <button
+                      <Link
                         className="text-primary hover:text-primary-container font-label-sm text-label-sm font-bold flex items-center gap-1 cursor-pointer"
-                        onClick={() => {
-                          document.getElementById("planner")?.scrollIntoView({ behavior: "smooth" });
-                        }}
+                        href="/planning"
                       >
                         <span>Explore Itineraries</span>
                         <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-                      </button>
+                      </Link>
                     </div>
                   </div>
                 </div>
@@ -941,15 +841,13 @@ export default function Home() {
                     </div>
                     <div className="pt-space-sm border-t border-surface-container flex items-center justify-between">
                       <span className="text-xs font-medium text-on-surface-variant">From ₹15,000 / person</span>
-                      <button
+                      <Link
                         className="text-primary hover:text-primary-container font-label-sm text-label-sm font-bold flex items-center gap-1 cursor-pointer"
-                        onClick={() => {
-                          document.getElementById("planner")?.scrollIntoView({ behavior: "smooth" });
-                        }}
+                        href="/planning"
                       >
                         <span>Explore Itineraries</span>
                         <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-                      </button>
+                      </Link>
                     </div>
                   </div>
                 </div>
@@ -979,15 +877,13 @@ export default function Home() {
                     </div>
                     <div className="pt-space-sm border-t border-surface-container flex items-center justify-between">
                       <span className="text-xs font-medium text-on-surface-variant">From ₹14,000 / person</span>
-                      <button
+                      <Link
                         className="text-primary hover:text-primary-container font-label-sm text-label-sm font-bold flex items-center gap-1 cursor-pointer"
-                        onClick={() => {
-                          document.getElementById("planner")?.scrollIntoView({ behavior: "smooth" });
-                        }}
+                        href="/planning"
                       >
                         <span>Explore Itineraries</span>
                         <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-                      </button>
+                      </Link>
                     </div>
                   </div>
                 </div>
@@ -1017,15 +913,13 @@ export default function Home() {
                     </div>
                     <div className="pt-space-sm border-t border-surface-container flex items-center justify-between">
                       <span className="text-xs font-medium text-on-surface-variant">From ₹12,000 / person</span>
-                      <button
+                      <Link
                         className="text-primary hover:text-primary-container font-label-sm text-label-sm font-bold flex items-center gap-1 cursor-pointer"
-                        onClick={() => {
-                          document.getElementById("planner")?.scrollIntoView({ behavior: "smooth" });
-                        }}
+                        href="/planning"
                       >
                         <span>Explore Itineraries</span>
                         <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-                      </button>
+                      </Link>
                     </div>
                   </div>
                 </div>
@@ -1055,15 +949,13 @@ export default function Home() {
                     </div>
                     <div className="pt-space-sm border-t border-surface-container flex items-center justify-between">
                       <span className="text-xs font-medium text-on-surface-variant">From ₹18,000 / person</span>
-                      <button
+                      <Link
                         className="text-primary hover:text-primary-container font-label-sm text-label-sm font-bold flex items-center gap-1 cursor-pointer"
-                        onClick={() => {
-                          document.getElementById("planner")?.scrollIntoView({ behavior: "smooth" });
-                        }}
+                        href="/planning"
                       >
                         <span>Explore Itineraries</span>
                         <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-                      </button>
+                      </Link>
                     </div>
                   </div>
                 </div>
@@ -1093,15 +985,13 @@ export default function Home() {
                     </div>
                     <div className="pt-space-sm border-t border-surface-container flex items-center justify-between">
                       <span className="text-xs font-medium text-on-surface-variant">From ₹9,500 / person</span>
-                      <button
+                      <Link
                         className="text-primary hover:text-primary-container font-label-sm text-label-sm font-bold flex items-center gap-1 cursor-pointer"
-                        onClick={() => {
-                          document.getElementById("planner")?.scrollIntoView({ behavior: "smooth" });
-                        }}
+                        href="/planning"
                       >
                         <span>Explore Itineraries</span>
                         <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-                      </button>
+                      </Link>
                     </div>
                   </div>
                 </div>
@@ -1271,15 +1161,15 @@ export default function Home() {
                   Tell TravelSensei where you want to go. We'll help you figure out the rest in under 30 seconds.
                 </p>
                 <div className="relative z-10 pt-space-sm">
-                  <a
+                  <Link
                     className="px-space-xl py-4 rounded-xl bg-white hover:bg-surface-bright text-primary font-headline-sm text-headline-sm shadow-xl hover:shadow-2xl transition-all flex items-center gap-space-xs"
-                    href="#planner"
+                    href="/planning"
                   >
                     <span>Start Planning — It's Free</span>
                     <span className="material-symbols-outlined text-[20px]">
                       arrow_forward
                     </span>
-                  </a>
+                  </Link>
                 </div>
               </div>
             </div>

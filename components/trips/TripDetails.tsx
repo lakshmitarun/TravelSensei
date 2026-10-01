@@ -536,127 +536,98 @@ export default function TripDetails({
   };
 
   return (
-    <div className="w-full flex flex-col gap-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      {/* Top Navigation Row */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <Link
-          href="/my-trips"
-          className="inline-flex items-center gap-2 text-sm font-bold text-on-surface-variant hover:text-primary transition-colors cursor-pointer"
-        >
-          <span className="material-symbols-outlined text-[18px]">arrow_back</span>
-          <span>Back to My Trips</span>
-        </Link>
+    <div className="w-full bg-surface-container-lowest rounded-2xl sm:rounded-3xl p-6 sm:p-8 shadow-xl border border-surface-container-high/60 flex flex-col gap-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+      {/* 1. Destination Header Row */}
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-surface-container-high/40 pb-5">
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
+              {trip.status || "Planned Trip"}
+            </span>
+            <span className="text-on-surface-variant/40">•</span>
+            <span className="text-[11px] font-medium text-on-surface-variant capitalize">
+              {trip.travel_style || "Personalized Style"}
+            </span>
+          </div>
+          <h1 className="font-headline-lg text-2xl sm:text-4xl font-extrabold text-on-surface tracking-tight">
+            {destName}
+          </h1>
+          <p className="text-xs sm:text-sm text-on-surface-variant flex items-center gap-1.5 font-medium">
+            <span className="material-symbols-outlined text-[16px] text-primary">location_on</span>
+            <span>{destLocation}</span>
+          </p>
+        </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 shrink-0">
           {onDeleteTrip && (
             <button
               type="button"
               onClick={onDeleteTrip}
               disabled={isDeleting}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-200/80 bg-rose-50/70 hover:bg-rose-100 text-rose-600 hover:text-rose-700 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
               title="Delete Trip"
             >
-              <span className="material-symbols-outlined text-[16px]">delete</span>
-              <span>Delete Trip</span>
+              <span className="material-symbols-outlined text-[15px]">delete</span>
+              <span>Delete</span>
             </button>
           )}
 
           <Link
-            href="/#planner"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-bold shadow-sm hover:shadow-md transition-all cursor-pointer"
+            href="/planning"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-bold shadow-xs hover:shadow transition-all"
           >
-            <span>Plan Another Trip</span>
-            <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+            <span>+ Plan Trip</span>
           </Link>
         </div>
       </div>
 
-      {/* 1. HERO TRIP HEADER CARD */}
-      <div className="bg-gradient-to-br from-primary via-primary-container to-teal-800 text-white rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden">
-        {/* Dynamic Pexels Destination Photo Background */}
-        <TripPhoto
-          type="destination"
-          destination={destName}
-          country={destLocation}
-          destinationType={destination?.destination_type || undefined}
-          travelStyles={destination?.travel_styles || undefined}
-          activities={destination?.activities || undefined}
-          description={destination?.description || undefined}
-        />
+      {/* 2. Overview Metrics Row */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 p-4 rounded-xl bg-surface-container-low border border-surface-container-high/50 text-xs">
+        <div className="flex flex-col gap-0.5">
+          <span className="text-[10px] uppercase font-bold text-on-surface-variant tracking-wider">
+            Travel Date
+          </span>
+          <span className="font-bold text-on-surface text-sm sm:text-base">
+            {formattedDate}
+          </span>
+        </div>
 
-        <div className="absolute top-0 right-0 -mt-12 -mr-12 w-64 h-64 rounded-full bg-white/10 blur-3xl pointer-events-none"></div>
+        <div className="flex flex-col gap-0.5">
+          <span className="text-[10px] uppercase font-bold text-on-surface-variant tracking-wider">
+            Duration
+          </span>
+          <span className="font-bold text-on-surface text-sm sm:text-base">
+            {sortedItineraries.length} {sortedItineraries.length === 1 ? "Day" : "Days"}
+          </span>
+        </div>
 
-        <div className="relative z-10 flex flex-col gap-6">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="px-3.5 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-xs font-bold tracking-wide uppercase flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              {trip.status || "Planned Trip"}
-            </span>
+        <div className="flex flex-col gap-0.5">
+          <span className="text-[10px] uppercase font-bold text-on-surface-variant tracking-wider">
+            Estimated Budget
+          </span>
+          <span className="font-bold text-primary text-sm sm:text-base">
+            ₹{trip.budget ? trip.budget.toLocaleString("en-IN") : "0"}
+          </span>
+        </div>
 
-            <span className="px-3 py-1 rounded-full bg-white/15 text-white/90 text-xs font-semibold capitalize">
-              {trip.travel_style || "Personalized Style"}
-            </span>
-          </div>
-
-          <div>
-            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight">
-              {destName}
-            </h1>
-            <p className="text-white/85 text-sm sm:text-base flex items-center gap-1.5 pt-1.5">
-              <span className="material-symbols-outlined text-[18px]">location_on</span>
-              {destLocation}
-            </p>
-          </div>
-
-          {/* Quick Metrics Bar */}
-          <div className="pt-6 border-t border-white/20 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs sm:text-sm">
-            <div>
-              <span className="text-white/65 block text-[11px] uppercase tracking-wider font-bold">
-                Travel Date
-              </span>
-              <span className="font-bold text-white text-sm sm:text-base pt-0.5 block">
-                {formattedDate}
-              </span>
-            </div>
-
-            <div>
-              <span className="text-white/65 block text-[11px] uppercase tracking-wider font-bold">
-                Planned Duration
-              </span>
-              <span className="font-bold text-white text-sm sm:text-base pt-0.5 block">
-                {sortedItineraries.length} {sortedItineraries.length === 1 ? "Day" : "Days"}
-              </span>
-            </div>
-
-            <div>
-              <span className="text-white/65 block text-[11px] uppercase tracking-wider font-bold">
-                Target Budget
-              </span>
-              <span className="font-bold text-white text-sm sm:text-base pt-0.5 block">
-                ₹{trip.budget ? trip.budget.toLocaleString("en-IN") : "0"}
-              </span>
-            </div>
-
-            <div>
-              <span className="text-white/65 block text-[11px] uppercase tracking-wider font-bold">
-                Itinerary Status
-              </span>
-              <span className="font-bold text-white text-sm sm:text-base pt-0.5 block capitalize">
-                {trip.status || "Ready"}
-              </span>
-            </div>
-          </div>
+        <div className="flex flex-col gap-0.5">
+          <span className="text-[10px] uppercase font-bold text-on-surface-variant tracking-wider">
+            Status
+          </span>
+          <span className="font-bold text-on-surface text-sm sm:text-base capitalize">
+            {trip.status || "Ready"}
+          </span>
         </div>
       </div>
 
-      {/* 2. DESTINATION WEATHER & FORECAST SECTION */}
+      {/* 3. DESTINATION WEATHER & FORECAST SECTION */}
       <WeatherCard
         latitude={destination?.latitude}
         longitude={destination?.longitude}
         locationName={destName}
       />
 
-      {/* 3. LIVE TRANSPORTATION, ROUTE & CURRENCY SELECTOR SECTION */}
+      {/* 4. LIVE TRANSPORTATION, STAY & EXPLORER SELECTOR SECTION */}
       <div className="relative flex flex-col gap-6" id="trip-transport">
         {/* Deep linking anchor hooks for #trip-flights, #trip-trains, #trip-hotels, #trip-route, #trip-currency, and #trip-restaurants */}
         <div id="trip-flights" className="absolute -top-24 pointer-events-none" aria-hidden="true" />
@@ -718,14 +689,14 @@ export default function TripDetails({
               onClick={() => {
                 setActiveTransport((prev) => (prev === "hotels" ? null : "hotels"));
               }}
-              className={`flex items-center justify-center gap-1 px-2 sm:px-2.5 h-9 sm:h-[38px] rounded-lg sm:rounded-xl text-[12px] font-bold transition-all cursor-pointer whitespace-nowrap shadow-xs ${
+              className={`flex items-center justify-center gap-1 px-2.5 sm:px-3 h-9 sm:h-[38px] rounded-lg sm:rounded-xl text-[12px] font-bold transition-all cursor-pointer whitespace-nowrap shadow-xs ${
                 activeTransport === "hotels"
-                  ? "bg-primary text-white shadow-md"
-                  : "bg-surface-container-lowest hover:bg-surface-container text-on-surface-variant hover:text-on-surface border border-surface-container-high/60"
+                  ? "bg-primary text-white shadow-md ring-2 ring-primary/20"
+                  : "bg-surface-container-lowest hover:bg-surface-container text-on-surface font-extrabold border border-primary/40 text-primary"
               }`}
             >
               <span className="material-symbols-outlined text-[17px] shrink-0 leading-none">hotel</span>
-              <span className="leading-none whitespace-nowrap">Find Hotels</span>
+              <span className="leading-none whitespace-nowrap">Stay (Hotels)</span>
             </button>
 
             <button
@@ -1365,7 +1336,7 @@ export default function TripDetails({
               This trip was created without daily itinerary details. You can generate a full AI itinerary using the planner.
             </p>
             <Link
-              href="/#planner"
+              href="/planning"
               className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-bold shadow-md transition-all mt-2"
             >
               Generate Itinerary
@@ -1389,7 +1360,7 @@ export default function TripDetails({
             All Trips
           </Link>
           <Link
-            href="/#planner"
+            href="/planning"
             className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-bold shadow-sm transition-all"
           >
             Plan Another Trip

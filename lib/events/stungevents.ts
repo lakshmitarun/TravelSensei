@@ -56,19 +56,59 @@ const COUNTRY_NAME_TO_ISO: Record<string, string> = {
   "united arab emirates": "AE",
   switzerland: "CH",
   netherlands: "NL",
+  greece: "GR",
+  tanzania: "TZ",
+  portugal: "PT",
+  austria: "AT",
+  belgium: "BE",
+  ireland: "IE",
+  "new zealand": "NZ",
+  "south africa": "ZA",
+  china: "CN",
+  "south korea": "KR",
+  korea: "KR",
+  turkey: "TR",
+  vietnam: "VN",
+  malaysia: "MY",
+  egypt: "EG",
+  morocco: "MA",
+  "sri lanka": "LK",
+  nepal: "NP",
+  maldives: "MV",
 };
 
 /**
  * Normalizes country strings into 2-letter ISO codes when recognized.
+ * Handles composite strings like "Telangana, India", "Andhra Pradesh, India", "Kerala, India".
+ * If unresolvable, returns undefined to avoid sending invalid raw strings to StungEvents.
  */
 export function resolveCountryCode(countryStr?: string | null): string | undefined {
   if (!countryStr || !countryStr.trim()) return undefined;
-  const clean = countryStr.trim();
-  if (clean.length === 2) {
-    return clean.toUpperCase();
+
+  let candidate = countryStr.trim();
+
+  // If composite string (e.g. "Telangana, India" or "State, Region, Country"), extract the last part
+  if (candidate.includes(",")) {
+    const parts = candidate.split(",").map((p) => p.trim()).filter(Boolean);
+    if (parts.length > 0) {
+      candidate = parts[parts.length - 1];
+    }
   }
-  const lower = clean.toLowerCase();
-  return COUNTRY_NAME_TO_ISO[lower] || clean;
+
+  // Already a 2-letter ISO Alpha-2 code (e.g. "IN", "in", "FR", "JP")
+  if (/^[A-Za-z]{2}$/.test(candidate)) {
+    return candidate.toUpperCase();
+  }
+
+  const lower = candidate.toLowerCase();
+  const iso = COUNTRY_NAME_TO_ISO[lower];
+  if (iso && /^[A-Z]{2}$/.test(iso)) {
+    return iso;
+  }
+
+  // If country cannot be confidently resolved to a 2-letter ISO code:
+  // do NOT send an invalid raw country string to StungEvents; omit it instead
+  return undefined;
 }
 
 /**
@@ -127,7 +167,7 @@ export function buildStungEventsUrl(
   }
 
   const countryCode = resolveCountryCode(params.country);
-  if (countryCode) {
+  if (countryCode && /^[A-Z]{2}$/.test(countryCode)) {
     searchParams.set("country", countryCode);
   }
 
@@ -394,7 +434,13 @@ export async function getEvents(
 ): Promise<EventsResponseData> {
   const limit = Math.max(MIN_LIMIT, Math.min(MAX_LIMIT, params.limit ?? DEFAULT_LIMIT));
   const page = Math.max(1, params.page ?? 1);
-  const normalizedParams: EventsQueryParams = { ...params, limit, page };
+  const normalizedCountry = resolveCountryCode(params.country);
+  const normalizedParams: EventsQueryParams = {
+    ...params,
+    country: normalizedCountry,
+    limit,
+    page,
+  };
 
   // 1. Check in-memory cache
   const cacheKey = buildEventsCacheKey(normalizedParams);
@@ -420,6 +466,7 @@ export async function getEvents(
         "User-Agent": "TravelSensei/1.0",
       },
       signal: controller.signal,
+      cache: "no-store",
     });
   } catch (fetchError: unknown) {
     clearTimeout(timeoutId);

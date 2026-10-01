@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { enrichDestination, Destination } from "@/lib/recommendations";
 
 const ALLOWED_BUDGET_LEVELS = new Set(["budget", "moderate", "premium"]);
 
@@ -117,8 +118,9 @@ export async function GET() {
           );
         }
 
+        const enrichedFallback = ((fallbackData as Destination[]) || []).map(enrichDestination);
         return NextResponse.json(
-          { success: true, destinations: fallbackData },
+          { success: true, destinations: enrichedFallback },
           { status: 200 }
         );
       }
@@ -133,10 +135,12 @@ export async function GET() {
       );
     }
 
+    const enrichedDestinations = ((data as Destination[]) || []).map(enrichDestination);
+
     return NextResponse.json(
       {
         success: true,
-        destinations: data,
+        destinations: enrichedDestinations,
       },
       { status: 200 }
     );

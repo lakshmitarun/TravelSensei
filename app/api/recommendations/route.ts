@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { generateRecommendations, Destination } from "@/lib/recommendations";
+import {
+  generateHybridRecommendations,
+  generateRecommendations,
+  Destination,
+  enrichDestination,
+} from "@/lib/recommendations";
 
 export async function POST(request: Request) {
   try {
@@ -175,13 +180,25 @@ export async function POST(request: Request) {
       }
     }
 
-    // 6. Generate and rank recommendations deterministically
-    const recommendations = generateRecommendations(finalDestinations, {
-      travel_style: effectiveTravelStyle,
-      budget: effectiveBudget,
-      duration: effectiveDuration,
-      season: effectiveSeason,
-    });
+    // 6. Generate and rank recommendations via Hybrid ML + Rule-based engine (with deterministic fallback)
+    const cleanDestinations = finalDestinations.map(enrichDestination);
+    let recommendations;
+    try {
+      recommendations = generateHybridRecommendations(cleanDestinations, {
+        travel_style: effectiveTravelStyle,
+        budget: effectiveBudget,
+        duration: effectiveDuration,
+        season: effectiveSeason,
+      });
+    } catch (err) {
+      console.warn("Hybrid recommendation fallback to deterministic scorer:", err);
+      recommendations = generateRecommendations(cleanDestinations, {
+        travel_style: effectiveTravelStyle,
+        budget: effectiveBudget,
+        duration: effectiveDuration,
+        season: effectiveSeason,
+      });
+    }
 
     return NextResponse.json(
       {

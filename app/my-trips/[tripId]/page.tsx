@@ -6,7 +6,6 @@ import Link from "next/link";
 import TravelSenseiLogo from "@/components/TravelSenseiLogo";
 import { TripDetails, TripItem, ItineraryItem, DeleteTripDialog } from "@/components/trips";
 import { Destination } from "@/lib/recommendations/types";
-import { Button } from "@/components/ui/button";
 import AccountMenu from "@/components/auth/AccountMenu";
 
 export default function TripDetailPage() {
@@ -158,34 +157,20 @@ export default function TripDetailPage() {
   return (
     <div className="bg-surface font-body-md text-on-surface antialiased min-h-screen flex flex-col">
       {/* 1. TOP NAVBAR */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
-        <div className="h-20 max-w-[1440px] mx-auto px-6 sm:px-12 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link href="/" className="cursor-pointer">
-              <TravelSenseiLogo className="h-10" />
-            </Link>
-          </div>
+      <header className="sticky top-0 z-50 bg-surface/90 backdrop-blur-md border-b border-surface-container-high/40 shadow-xs">
+        <div className="h-[70px] max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 flex items-center justify-between">
+          <Link href="/" className="inline-flex items-center hover:opacity-95 transition-opacity">
+            <TravelSenseiLogo className="h-9 sm:h-9.5" />
+          </Link>
 
           <nav className="flex items-center gap-3">
             <Link
-              href="/"
-              className="text-on-surface-variant hover:text-on-surface px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-colors"
-            >
-              Home
-            </Link>
-            <Link
               href="/my-trips"
-              className="text-on-surface-variant hover:text-on-surface px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-colors"
+              className="text-on-surface-variant hover:text-on-surface px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors"
             >
               My Trips
             </Link>
-            <Link
-              href="/#planner"
-              className="bg-primary hover:bg-primary-container text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-xl shadow-md transition-all flex items-center gap-1.5 cursor-pointer ml-2"
-            >
-              <span>+ Plan Trip</span>
-            </Link>
-            {isAuthenticated && (
+            {isAuthenticated ? (
               <AccountMenu
                 user={currentUser}
                 onLogoutSuccess={() => {
@@ -193,13 +178,31 @@ export default function TripDetailPage() {
                 }}
                 className="ml-1"
               />
+            ) : (
+              <Link
+                href="/login"
+                className="text-on-surface-variant hover:text-on-surface px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors"
+              >
+                Login
+              </Link>
             )}
           </nav>
         </div>
       </header>
 
-      {/* 2. MAIN CONTENT */}
-      <main className="w-full pt-28 pb-20 flex-1 max-w-[1440px] mx-auto px-6 sm:px-12 flex flex-col gap-8">
+      {/* 2. MAIN CONTENT CONTAINER */}
+      <main className="w-full py-6 sm:py-8 pb-20 flex-1 max-w-[960px] mx-auto px-4 sm:px-6 flex flex-col gap-4">
+        {/* Left: Back to Home link */}
+        <div className="flex items-center justify-between">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-on-surface-variant hover:text-primary transition-colors py-1 cursor-pointer"
+          >
+            <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+            <span>Back to Home</span>
+          </Link>
+        </div>
+
         {/* Loading State */}
         {isLoading ? (
           <div className="w-full py-24 flex flex-col items-center justify-center gap-4 text-center">

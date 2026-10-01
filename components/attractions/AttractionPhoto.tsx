@@ -190,24 +190,17 @@ export default function AttractionPhoto({
     );
   }
 
-  // Representative photo available
+  // Photo available
   if (photoUrl && !imageError) {
     return (
       <div className={`relative w-full h-full overflow-hidden group ${className}`}>
         <img
           src={photoUrl}
-          alt={`Representative photo for ${attraction.name}`}
+          alt={attraction.name}
           loading="lazy"
           onError={() => setImageError(true)}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
         />
-        {/* Subtle representative photo badge */}
-        <span
-          className="absolute bottom-2 left-2 text-[10px] font-medium bg-black/60 backdrop-blur-xs text-white/90 px-2 py-0.5 rounded pointer-events-none select-none"
-          title={`Representative photo for ${attraction.name}`}
-        >
-          Representative photo
-        </span>
       </div>
     );
   }

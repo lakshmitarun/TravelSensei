@@ -99,6 +99,17 @@ export const REGIONAL_CITIES_REGISTRY: Record<string, { cities: string[]; defaul
   },
 };
 
+/**
+ * Confirmed city aliases for StungEvents provider querying.
+ * When either city is selected, query both names, merge, and deduplicate.
+ */
+export const CITY_ALIASES: Record<string, string[]> = {
+  bengaluru: ["Bengaluru", "Bangalore"],
+  bangalore: ["Bangalore", "Bengaluru"],
+  delhi: ["Delhi", "New Delhi"],
+  "new delhi": ["New Delhi", "Delhi"],
+};
+
 export interface DestinationResolution {
   isRegional: boolean;
   queryCities: string[];
@@ -109,6 +120,7 @@ export interface DestinationResolution {
 /**
  * Resolves destination query parameters:
  * - City destinations (e.g. Hyderabad, Paris, Tokyo) -> single direct city query
+ * - Alias cities (e.g. Bengaluru <-> Bangalore, Delhi <-> New Delhi) -> query both names
  * - Regional destinations (e.g. Kerala, Goa) -> multiple relevant candidate cities queried in parallel
  */
 export function resolveDestinationForEvents(
@@ -176,13 +188,34 @@ export function resolveDestinationForEvents(
     };
   }
 
-  // Single direct city destination (e.g. Hyderabad, Paris, Tokyo, Mumbai, Delhi)
+  // Check confirmed city aliases (e.g. Bengaluru <-> Bangalore, Delhi <-> New Delhi)
+  const matchedAliases = CITY_ALIASES[lowerName];
+  if (matchedAliases) {
+    return {
+      isRegional: false,
+      queryCities: [...matchedAliases],
+      country: country || "India",
+      destinationDisplayName: baseName,
+    };
+  }
+
+  // Single direct city destination (e.g. Hyderabad, Paris, Tokyo, Mumbai)
   return {
     isRegional: false,
     queryCities: [baseName],
     country: country || undefined,
     destinationDisplayName: baseName,
   };
+}
+
+/**
+ * Normalizes city name for deduplication across alias names (e.g. Bangalore vs Bengaluru).
+ */
+function normalizeCityForDeduplication(city?: string | null): string {
+  const c = (city || "").toLowerCase().trim();
+  if (c === "bengaluru" || c === "bangalore") return "bengaluru";
+  if (c === "delhi" || c === "new delhi") return "delhi";
+  return c;
 }
 
 /**
@@ -202,7 +235,7 @@ export function processAndSortEvents(events: EventItem[]): EventItem[] {
 
     const titleNorm = (event.title || "").toLowerCase().trim();
     const dateNorm = (event.startDate || "").trim();
-    const cityNorm = (event.city || "").toLowerCase().trim();
+    const cityNorm = normalizeCityForDeduplication(event.city);
     const signature = `${titleNorm}|${dateNorm}|${cityNorm}`;
 
     if (seenSignatures.has(signature)) continue;
@@ -257,7 +290,7 @@ export default function EventSearch({
 
   const abortControllerRef = useRef<AbortController | null>(null);
 
-  // Fetch events for destination (either single direct city or parallel regional queries)
+  // Fetch events for destination (either single direct city or parallel regional/alias queries)
   const fetchDestinationEvents = useCallback(
     async (
       cities: string[],
@@ -289,12 +322,39 @@ export default function EventSearch({
           const res = await fetch(`/api/events?${params.toString()}`, { signal });
           if (!res.ok) {
             if (res.status === 401) {
-              throw new Error("AUTH_REQUIRED");
+              const authErr = new Error("AUTH_REQUIRED");
+              (authErr as unknown as { status: number }).status = 401;
+              throw authErr;
             }
-            return [];
+            if (res.status === 429) {
+              const rateErr = new Error("RATE_LIMITED");
+              (rateErr as unknown as { status: number }).status = 429;
+              throw rateErr;
+            }
+            if (res.status >= 500) {
+              const servErr = new Error("SERVICE_ERROR");
+              (servErr as unknown as { status: number }).status = res.status;
+              throw servErr;
+            }
+            const otherErr = new Error("REQUEST_ERROR");
+            (otherErr as unknown as { status: number }).status = res.status;
+            throw otherErr;
           }
 
           const json: EventsApiResponse = await res.json().catch(() => ({ success: false }));
+          if (!json.success) {
+            if (json.error?.code === "RATE_LIMITED") {
+              const rateErr = new Error("RATE_LIMITED");
+              (rateErr as unknown as { status: number }).status = 429;
+              throw rateErr;
+            }
+            if (json.error?.code === "GATEWAY_TIMEOUT" || json.error?.code === "PROVIDER_UNAVAILABLE") {
+              const servErr = new Error("SERVICE_ERROR");
+              (servErr as unknown as { status: number }).status = 502;
+              throw servErr;
+            }
+          }
+
           if (json.success && json.data && Array.isArray(json.data.events)) {
             return json.data.events;
           }
@@ -304,24 +364,59 @@ export default function EventSearch({
         const results = await Promise.allSettled(fetchPromises);
         const collected: EventItem[] = [];
         let hadAuthError = false;
+        let hadRateLimitError = false;
+        let hadServiceError = false;
 
         for (const result of results) {
           if (result.status === "fulfilled") {
             collected.push(...result.value);
-          } else if (result.reason?.message === "AUTH_REQUIRED") {
-            hadAuthError = true;
+          } else {
+            const reason = result.reason as { message?: string; status?: number } | undefined;
+            const msg = reason?.message || "";
+            const status = reason?.status;
+            if (msg === "AUTH_REQUIRED" || status === 401) {
+              hadAuthError = true;
+            } else if (msg === "RATE_LIMITED" || status === 429) {
+              hadRateLimitError = true;
+            } else if (msg === "SERVICE_ERROR" || (typeof status === "number" && status >= 500)) {
+              hadServiceError = true;
+            }
           }
         }
 
-        if (hadAuthError && collected.length === 0) {
+        if (collected.length > 0) {
+          const processed = processAndSortEvents(collected);
+          setEvents(processed);
+          setError(null);
+          setHasSearched(true);
+          return;
+        }
+
+        // If no events collected, check if it was due to an error vs genuine 0 events
+        if (hadAuthError) {
           setEvents([]);
           setHasSearched(true);
           setError("Please sign in to discover destination events.");
           return;
         }
 
-        const processed = processAndSortEvents(collected);
-        setEvents(processed);
+        if (hadRateLimitError) {
+          setEvents([]);
+          setHasSearched(true);
+          setError("The live events service is temporarily rate-limited. Please try again shortly.");
+          return;
+        }
+
+        if (hadServiceError) {
+          setEvents([]);
+          setHasSearched(true);
+          setError("The live events service is temporarily unavailable. Please try again shortly.");
+          return;
+        }
+
+        // Genuine 200 with 0 events
+        setEvents([]);
+        setError(null);
         setHasSearched(true);
       } catch (err: unknown) {
         if (err instanceof DOMException && err.name === "AbortError") {

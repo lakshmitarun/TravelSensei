@@ -149,7 +149,7 @@ export default function MyTripsPage() {
               My Trips
             </span>
             <Link
-              href="/#planner"
+              href="/planning"
               className="bg-primary hover:bg-primary-container text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-xl shadow-md transition-all flex items-center gap-1.5 cursor-pointer ml-2"
             >
               <span>+ Plan Trip</span>
@@ -250,7 +250,7 @@ export default function MyTripsPage() {
               </p>
             </div>
             <Link
-              href="/#planner"
+              href="/planning"
               className="px-7 py-3.5 rounded-2xl bg-primary hover:bg-primary-container text-white text-sm font-extrabold shadow-xl hover:shadow-2xl transition-all flex items-center gap-2 cursor-pointer"
             >
               <span>Plan a Trip</span>

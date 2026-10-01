@@ -51,7 +51,12 @@ export interface ScoredDestination {
     best_season?: string[] | null;
   };
   score: number;
+  rule_based_score?: number;
+  ml_similarity?: number;
+  ml_score?: number;
+  hybrid_score?: number;
   reasons: string[];
+  ml_reason?: string;
   match_details?: {
     style_score: number;
     budget_score: number;
@@ -59,7 +64,15 @@ export interface ScoredDestination {
     activity_score: number;
     duration_score: number;
     season_score: number;
+    rule_based_score?: number;
+    ml_score?: number;
+    ml_similarity?: number;
   };
+}
+
+export interface HybridRecommendationConfig {
+  ruleBasedWeight?: number;
+  mlWeight?: number;
 }
 
 export interface RecommendationResult {
@@ -75,4 +88,41 @@ export interface RecommendationResult {
     };
     source: "saved_preferences" | "request_input" | "hybrid";
   };
+}
+
+export interface FeatureVocabulary {
+  travel_styles: readonly string[];
+  budget_levels: readonly string[];
+  destination_types: readonly string[];
+  activities: readonly string[];
+  best_seasons: readonly string[];
+  duration_range: { min: number; max: number };
+}
+
+export interface FeatureVector {
+  vector: number[];
+  dimensions: number;
+  feature_names: readonly string[];
+}
+
+export interface EncodedDestinationVector extends FeatureVector {
+  destination_id: string;
+  destination_name: string;
+}
+
+export interface EncodedUserVector extends FeatureVector {
+  applied_preferences: RecommendationPreferences;
+}
+
+export interface DestinationSimilarityResult {
+  destination_id: string;
+  destination_name: string;
+  similarity: number;
+  destination?: Destination;
+}
+
+export interface SimilarityMatchResult {
+  user_vector: EncodedUserVector;
+  results: DestinationSimilarityResult[];
+  total: number;
 }

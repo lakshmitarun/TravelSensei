@@ -117,7 +117,7 @@ export default function TravelPlanner() {
     setPlanResult(null);
     setApiError(null);
     setTimeout(() => {
-      const plannerElement = document.getElementById("planner");
+      const plannerElement = document.getElementById("planner-container");
       if (plannerElement) {
         plannerElement.scrollIntoView({ behavior: "smooth" });
       }

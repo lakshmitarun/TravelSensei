@@ -118,10 +118,10 @@ export default function EventResults({
         </div>
         <div className="flex flex-col gap-1 max-w-md">
           <h4 className="text-base font-bold text-on-surface">
-            No events currently available from our event provider for this destination.
+            No upcoming events found
           </h4>
           <p className="text-xs text-on-surface-variant leading-relaxed">
-            Event coverage varies by location. Try another category or check back later.
+            Live event coverage may be limited for this destination. Try another category or check back later.
           </p>
         </div>
 
