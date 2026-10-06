@@ -638,158 +638,50 @@ export default function TripDetails({
         <div id="trip-restaurants" className="absolute -top-24 pointer-events-none" aria-hidden="true" />
         <div id="trip-attractions" className="absolute -top-24 pointer-events-none" aria-hidden="true" />
 
-        {/* Full-width Transportation & Accommodation Selector Toolbar */}
-        <div
-          id="trip-transport-selector"
-          className="w-full p-1.5 bg-surface-container-low rounded-xl sm:rounded-2xl border border-surface-container-high/60 shadow-xs"
-          aria-label="Travel & Stay selector"
-        >
-          <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 w-full">
+        {/* Active Travel Service Header with Close Button */}
+        {activeTransport && (
+          <div
+            id="trip-transport-selector"
+            className="w-full flex items-center justify-between px-4 py-3 bg-surface-container-low rounded-2xl border border-surface-container-high/60 shadow-xs animate-in fade-in duration-200"
+          >
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-primary text-white flex items-center justify-center shadow-xs">
+                <span className="material-symbols-outlined text-[18px]">
+                  {activeTransport === "flights" && "flight"}
+                  {activeTransport === "trains" && "train"}
+                  {activeTransport === "hotels" && "hotel"}
+                  {activeTransport === "route" && "explore"}
+                  {activeTransport === "currency" && "currency_exchange"}
+                  {activeTransport === "restaurants" && "lunch_dining"}
+                  {activeTransport === "attractions" && "attractions"}
+                  {activeTransport === "events" && "confirmation_number"}
+                </span>
+              </div>
+              <div className="flex flex-col">
+                <span className="text-xs text-on-surface-variant font-medium uppercase tracking-wider">
+                  Travel Service
+                </span>
+                <span className="text-sm font-bold text-on-surface capitalize">
+                  {activeTransport === "flights" && "Flights Search & Live Fares"}
+                  {activeTransport === "trains" && "Trains Search & Schedules"}
+                  {activeTransport === "hotels" && "Hotel Search & Stays"}
+                  {activeTransport === "route" && "Route Planner & Smart GPS"}
+                  {activeTransport === "currency" && "Currency Converter"}
+                  {activeTransport === "restaurants" && "Nearby Restaurants & Dining"}
+                  {activeTransport === "attractions" && "Nearby Attractions & Sights"}
+                  {activeTransport === "events" && "Upcoming Events & Festivals"}
+                </span>
+              </div>
+            </div>
             <button
               type="button"
-              id="btn-find-flights"
-              aria-expanded={activeTransport === "flights"}
-              aria-controls="flight-search-panel"
-              onClick={() => {
-                setActiveTransport((prev) => (prev === "flights" ? null : "flights"));
-              }}
-              className={`flex items-center justify-center gap-1 px-2 sm:px-2.5 h-9 sm:h-[38px] rounded-lg sm:rounded-xl text-[12px] font-bold transition-all cursor-pointer whitespace-nowrap shadow-xs ${
-                activeTransport === "flights"
-                  ? "bg-primary text-white shadow-md"
-                  : "bg-surface-container-lowest hover:bg-surface-container text-on-surface-variant hover:text-on-surface border border-surface-container-high/60"
-              }`}
+              onClick={() => setActiveTransport(null)}
+              className="text-xs font-bold text-on-surface-variant hover:text-on-surface px-3 py-1.5 rounded-lg hover:bg-surface-container transition-colors cursor-pointer border border-surface-container-high/50"
             >
-              <span className="material-symbols-outlined text-[17px] shrink-0 leading-none">flight</span>
-              <span className="leading-none whitespace-nowrap">Find Flights</span>
-            </button>
-
-            <button
-              type="button"
-              id="btn-find-trains"
-              aria-expanded={activeTransport === "trains"}
-              aria-controls="train-search-panel"
-              onClick={() => {
-                setActiveTransport((prev) => (prev === "trains" ? null : "trains"));
-              }}
-              className={`flex items-center justify-center gap-1 px-2 sm:px-2.5 h-9 sm:h-[38px] rounded-lg sm:rounded-xl text-[12px] font-bold transition-all cursor-pointer whitespace-nowrap shadow-xs ${
-                activeTransport === "trains"
-                  ? "bg-primary text-white shadow-md"
-                  : "bg-surface-container-lowest hover:bg-surface-container text-on-surface-variant hover:text-on-surface border border-surface-container-high/60"
-              }`}
-            >
-              <span className="material-symbols-outlined text-[17px] shrink-0 leading-none">train</span>
-              <span className="leading-none whitespace-nowrap">Find Trains</span>
-            </button>
-
-            <button
-              type="button"
-              id="btn-find-hotels"
-              aria-expanded={activeTransport === "hotels"}
-              aria-controls="hotel-search-panel"
-              onClick={() => {
-                setActiveTransport((prev) => (prev === "hotels" ? null : "hotels"));
-              }}
-              className={`flex items-center justify-center gap-1 px-2.5 sm:px-3 h-9 sm:h-[38px] rounded-lg sm:rounded-xl text-[12px] font-bold transition-all cursor-pointer whitespace-nowrap shadow-xs ${
-                activeTransport === "hotels"
-                  ? "bg-primary text-white shadow-md ring-2 ring-primary/20"
-                  : "bg-surface-container-lowest hover:bg-surface-container text-on-surface font-extrabold border border-primary/40 text-primary"
-              }`}
-            >
-              <span className="material-symbols-outlined text-[17px] shrink-0 leading-none">hotel</span>
-              <span className="leading-none whitespace-nowrap">Stay (Hotels)</span>
-            </button>
-
-            <button
-              type="button"
-              id="btn-find-route"
-              aria-expanded={activeTransport === "route"}
-              aria-controls="route-planner-panel"
-              onClick={() => {
-                setActiveTransport((prev) => (prev === "route" ? null : "route"));
-              }}
-              className={`flex items-center justify-center gap-1 px-2 sm:px-2.5 h-9 sm:h-[38px] rounded-lg sm:rounded-xl text-[12px] font-bold transition-all cursor-pointer whitespace-nowrap shadow-xs ${
-                activeTransport === "route"
-                  ? "bg-primary text-white shadow-md"
-                  : "bg-surface-container-lowest hover:bg-surface-container text-on-surface-variant hover:text-on-surface border border-surface-container-high/60"
-              }`}
-            >
-              <span className="material-symbols-outlined text-[17px] shrink-0 leading-none">explore</span>
-              <span className="leading-none whitespace-nowrap">Route Planner</span>
-            </button>
-
-            <button
-              type="button"
-              id="btn-find-currency"
-              aria-expanded={activeTransport === "currency"}
-              aria-controls="currency-converter-panel"
-              onClick={() => {
-                setActiveTransport((prev) => (prev === "currency" ? null : "currency"));
-              }}
-              className={`flex items-center justify-center gap-1 px-2 sm:px-2.5 h-9 sm:h-[38px] rounded-lg sm:rounded-xl text-[12px] font-bold transition-all cursor-pointer whitespace-nowrap shadow-xs ${
-                activeTransport === "currency"
-                  ? "bg-primary text-white shadow-md"
-                  : "bg-surface-container-lowest hover:bg-surface-container text-on-surface-variant hover:text-on-surface border border-surface-container-high/60"
-              }`}
-            >
-              <span className="material-symbols-outlined text-[17px] shrink-0 leading-none">currency_exchange</span>
-              <span className="leading-none whitespace-nowrap">Currency Converter</span>
-            </button>
-
-            <button
-              type="button"
-              id="btn-find-restaurants"
-              aria-expanded={activeTransport === "restaurants"}
-              aria-controls="restaurant-search-panel"
-              onClick={() => {
-                setActiveTransport((prev) => (prev === "restaurants" ? null : "restaurants"));
-              }}
-              className={`flex items-center justify-center gap-1 px-2 sm:px-2.5 h-9 sm:h-[38px] rounded-lg sm:rounded-xl text-[12px] font-bold transition-all cursor-pointer whitespace-nowrap shadow-xs ${
-                activeTransport === "restaurants"
-                  ? "bg-primary text-white shadow-md"
-                  : "bg-surface-container-lowest hover:bg-surface-container text-on-surface-variant hover:text-on-surface border border-surface-container-high/60"
-              }`}
-            >
-              <span className="material-symbols-outlined text-[17px] shrink-0 leading-none">lunch_dining</span>
-              <span className="leading-none whitespace-nowrap">Nearby Restaurants</span>
-            </button>
-
-            <button
-              type="button"
-              id="btn-find-attractions"
-              aria-expanded={activeTransport === "attractions"}
-              aria-controls="attraction-search-panel"
-              onClick={() => {
-                setActiveTransport((prev) => (prev === "attractions" ? null : "attractions"));
-              }}
-              className={`flex items-center justify-center gap-1 px-2 sm:px-2.5 h-9 sm:h-[38px] rounded-lg sm:rounded-xl text-[12px] font-bold transition-all cursor-pointer whitespace-nowrap shadow-xs ${
-                activeTransport === "attractions"
-                  ? "bg-primary text-white shadow-md"
-                  : "bg-surface-container-lowest hover:bg-surface-container text-on-surface-variant hover:text-on-surface border border-surface-container-high/60"
-              }`}
-            >
-              <span className="material-symbols-outlined text-[17px] shrink-0 leading-none">attractions</span>
-              <span className="leading-none whitespace-nowrap">Nearby Attractions</span>
-            </button>
-
-            <button
-              type="button"
-              id="btn-find-events"
-              aria-expanded={activeTransport === "events"}
-              aria-controls="event-search-panel-container"
-              onClick={() => {
-                setActiveTransport((prev) => (prev === "events" ? null : "events"));
-              }}
-              className={`flex items-center justify-center gap-1 px-2 sm:px-2.5 h-9 sm:h-[38px] rounded-lg sm:rounded-xl text-[12px] font-bold transition-all cursor-pointer whitespace-nowrap shadow-xs ${
-                activeTransport === "events"
-                  ? "bg-primary text-white shadow-md"
-                  : "bg-surface-container-lowest hover:bg-surface-container text-on-surface-variant hover:text-on-surface border border-surface-container-high/60"
-              }`}
-            >
-              <span className="material-symbols-outlined text-[17px] shrink-0 leading-none">confirmation_number</span>
-              <span className="leading-none whitespace-nowrap">Upcoming Events</span>
+              ✕ Close
             </button>
           </div>
-        </div>
+        )}
 
         {/* Flight Search Panel */}
         {activeTransport === "flights" && (

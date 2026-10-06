@@ -387,24 +387,24 @@ export default function TravelPlannerForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-surface/95 backdrop-blur-2xl rounded-xl p-3 sm:p-3.5 shadow-md flex flex-col gap-2 border border-white/50"
+      className="bg-white/95 backdrop-blur-2xl rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col gap-3 border border-[#071a1c]/10 relative"
     >
-      <div className="flex items-center justify-between border-b border-surface-container-high/40 pb-1">
-        <div className="flex items-center gap-1.5">
-          <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
-          <span className="font-label-md text-[11px] text-on-surface font-bold tracking-wider uppercase">
+      <div className="flex items-center justify-between border-b border-[#071a1c]/10 pb-2">
+        <div className="flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-[#9ce062] animate-pulse"></span>
+          <span className="text-[12px] font-bold tracking-wider uppercase text-[#071a1c]">
             AI Travel Architect
           </span>
         </div>
-        <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-bold">
-          Stage 5 Ready
+        <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#071a1c] text-[#9ce062] font-extrabold tracking-wide">
+          Tailored Engine
         </span>
       </div>
 
       {/* Unauthenticated Alert Banner */}
       {!isAuthenticated && (
-        <div className="py-0.5 px-2 bg-amber-50 border border-amber-200 rounded-md flex items-center gap-1.5 text-amber-900 text-[10px] leading-tight">
-          <span className="material-symbols-outlined text-amber-600 text-[13px] shrink-0">info</span>
+        <div className="py-1 px-2.5 bg-amber-50/90 border border-amber-200 rounded-xl flex items-center gap-2 text-amber-900 text-[11px] leading-tight">
+          <span className="material-symbols-outlined text-amber-600 text-[15px] shrink-0">info</span>
           <span>
             <strong className="font-semibold">Authentication Notice:</strong> Please sign in to generate and save your personalized itinerary.
           </span>
@@ -412,28 +412,28 @@ export default function TravelPlannerForm({
       )}
 
       {/* 1. SINGLE EDITABLE DESTINATION SEARCH INPUT */}
-      <div className="flex flex-col gap-0.5 relative" ref={destContainerRef}>
+      <div className="flex flex-col gap-1 relative" ref={destContainerRef}>
         <label
           htmlFor="destination-search-input"
-          className="text-[9.5px] font-bold uppercase tracking-wider text-on-surface-variant flex items-center gap-1"
+          className="text-[10px] font-bold uppercase tracking-wider text-[#071a1c]/70 flex items-center gap-1.5"
         >
-          <span className="material-symbols-outlined text-primary text-[14px]">location_on</span>
+          <span className="material-symbols-outlined text-[#0f4c47] text-[15px]">location_on</span>
           Where do you want to go?
         </label>
 
         {isLoadingDestinations ? (
-          <div className="p-1.5 bg-surface-container-low rounded-lg text-[10px] text-on-surface-variant flex items-center gap-1.5">
-            <span className="w-3 h-3 border-2 border-primary border-t-transparent rounded-full animate-spin"></span>
+          <div className="p-2 bg-[#f7f9f4] rounded-xl text-[11px] text-[#071a1c]/70 flex items-center gap-2 border border-[#071a1c]/10">
+            <span className="w-3.5 h-3.5 border-2 border-[#0f4c47] border-t-transparent rounded-full animate-spin"></span>
             Loading curated destinations catalog...
           </div>
         ) : destinationsError ? (
-          <div className="p-1 bg-red-50 border border-red-200 rounded-md text-[10px] text-red-800">
+          <div className="p-2 bg-red-50 border border-red-200 rounded-xl text-[11px] text-red-800">
             {destinationsError}
           </div>
         ) : (
           <div className="relative w-full">
             <div className="relative flex items-center">
-              <span className="material-symbols-outlined absolute left-2 text-on-surface-variant/70 text-[15px] pointer-events-none">
+              <span className="material-symbols-outlined absolute left-3 text-[#071a1c]/50 text-[17px] pointer-events-none">
                 search
               </span>
               <input
@@ -449,22 +449,22 @@ export default function TravelPlannerForm({
                   }
                 }}
                 onKeyDown={handleKeyDown}
-                placeholder="Search destination..."
-                className={`w-full pl-7 pr-12 py-0.5 h-[32px] bg-surface-container-low border rounded-lg text-on-surface text-xs font-medium focus:bg-surface focus:outline-none focus:ring-2 focus:ring-primary shadow-xs transition-colors ${
+                placeholder="Search destination (e.g. Kyoto, Paris, Bali)..."
+                className={`w-full pl-9 pr-12 py-1.5 h-[38px] bg-[#f7f9f4] border rounded-xl text-[#071a1c] text-xs sm:text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c47] shadow-xs transition-all placeholder:text-[#071a1c]/40 ${
                   errors.destination
                     ? "border-red-500 focus:ring-red-500"
-                    : "border-surface-container-high/60"
+                    : "border-[#071a1c]/15 hover:border-[#071a1c]/30"
                 }`}
                 aria-expanded={isDropdownOpen && destinationSearchQuery.trim().length >= 2}
                 aria-autocomplete="list"
                 aria-controls="destination-suggestions-list"
               />
 
-              <div className="absolute right-2 flex items-center gap-1">
+              <div className="absolute right-2.5 flex items-center gap-1.5">
                 {isSearching && (
                   <div
                     id="destination-loading-spinner"
-                    className="w-3 h-3 border-2 border-primary border-t-transparent rounded-full animate-spin"
+                    className="w-3.5 h-3.5 border-2 border-[#0f4c47] border-t-transparent rounded-full animate-spin"
                     title="Searching destinations..."
                   />
                 )}
@@ -472,7 +472,7 @@ export default function TravelPlannerForm({
                   <button
                     type="button"
                     onClick={handleClearDestination}
-                    className="w-4 h-4 rounded-full bg-surface-container-high/60 hover:bg-surface-container-high text-on-surface-variant flex items-center justify-center text-[10px] transition-colors cursor-pointer"
+                    className="w-5 h-5 rounded-full bg-[#071a1c]/10 hover:bg-[#071a1c]/20 text-[#071a1c] flex items-center justify-center text-[10px] transition-colors cursor-pointer"
                     aria-label="Clear destination input"
                     title="Clear destination"
                   >
@@ -487,15 +487,15 @@ export default function TravelPlannerForm({
               <div
                 id="destination-suggestions-list"
                 role="listbox"
-                className="absolute left-0 right-0 top-full mt-1 max-h-52 overflow-y-auto bg-surface-container-lowest border border-surface-container-high/80 rounded-xl shadow-xl z-50 py-1 divide-y divide-surface-container-high/30"
+                className="absolute left-0 right-0 top-full mt-1.5 max-h-56 overflow-y-auto bg-white border border-[#071a1c]/15 rounded-2xl shadow-2xl z-50 py-1.5 divide-y divide-[#071a1c]/5"
               >
                 {isSearching ? (
-                  <div className="px-2.5 py-2 text-xs text-on-surface-variant flex items-center gap-1.5">
-                    <span className="w-3 h-3 border-2 border-primary border-t-transparent rounded-full animate-spin"></span>
+                  <div className="px-3.5 py-2.5 text-xs text-[#071a1c]/70 flex items-center gap-2">
+                    <span className="w-3.5 h-3.5 border-2 border-[#0f4c47] border-t-transparent rounded-full animate-spin"></span>
                     <span>Searching destinations...</span>
                   </div>
                 ) : searchError ? (
-                  <div className="px-2.5 py-2 text-xs text-rose-600">
+                  <div className="px-3.5 py-2.5 text-xs text-rose-600">
                     {searchError}
                   </div>
                 ) : suggestions.length > 0 ? (
@@ -514,34 +514,34 @@ export default function TravelPlannerForm({
                         aria-selected={isSelected}
                         onClick={() => handleSelectDestination(dest)}
                         onMouseEnter={() => setHighlightedIndex(idx)}
-                        className={`w-full px-2.5 py-1.5 text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                        className={`w-full px-3.5 py-2 text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                           isHighlighted
-                            ? "bg-primary/10 text-primary"
+                            ? "bg-[#071a1c]/5 text-[#071a1c]"
                             : isSelected
-                            ? "bg-surface-container text-on-surface"
-                            : "hover:bg-surface-container-low text-on-surface"
+                            ? "bg-[#9ce062]/20 text-[#071a1c]"
+                            : "hover:bg-[#f7f9f4] text-[#071a1c]"
                         }`}
                       >
-                        <div className="flex flex-col">
-                          <span className="text-xs font-bold text-on-surface">
+                        <div className="flex flex-col min-w-0">
+                          <span className="text-xs sm:text-sm font-bold text-[#071a1c] truncate">
                             {dest.name}
                           </span>
                           {dest.state_country && (
-                            <span className="text-[10px] text-on-surface-variant font-normal">
+                            <span className="text-[11px] text-[#071a1c]/60 font-medium truncate">
                               {dest.state_country}
                             </span>
                           )}
                         </div>
                         {isSelected && (
-                          <span className="material-symbols-outlined text-primary text-[16px]">
-                            check
+                          <span className="material-symbols-outlined text-[#0f4c47] text-[18px]">
+                            check_circle
                           </span>
                         )}
                       </button>
                     );
                   })
                 ) : (
-                  <div className="px-2.5 py-2 text-center text-xs text-on-surface-variant">
+                  <div className="px-3.5 py-3 text-center text-xs text-[#071a1c]/60">
                     No destinations found.
                   </div>
                 )}
@@ -554,22 +554,22 @@ export default function TravelPlannerForm({
         {selectedDestination && (
           <div
             id="confirmed-selected-destination"
-            className="p-2 rounded-lg bg-surface-container-low border border-primary/40 flex items-center justify-between gap-2 animate-in fade-in duration-150 mt-0.5"
+            className="p-2.5 rounded-xl bg-[#071a1c] text-white flex items-center justify-between gap-2 animate-in fade-in duration-150 mt-1 shadow-sm"
           >
-            <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-primary text-[16px] shrink-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="material-symbols-outlined text-[#9ce062] text-[18px] shrink-0">
                 check_circle
               </span>
-              <div>
-                <div className="flex items-center gap-1">
-                  <span className="text-[9px] font-extrabold uppercase tracking-wider text-primary">
+              <div className="truncate">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="text-[9.5px] font-extrabold uppercase tracking-wider text-[#9ce062]">
                     Selected:
                   </span>
-                  <span className="font-bold text-on-surface text-xs">
+                  <span className="font-bold text-white text-xs sm:text-sm truncate">
                     {selectedDestination.name}
                   </span>
                   {selectedDestination.state_country && (
-                    <span className="text-[10px] text-on-surface-variant font-medium">
+                    <span className="text-[11px] text-white/70 font-medium truncate">
                       ({selectedDestination.state_country})
                     </span>
                   )}
@@ -581,41 +581,41 @@ export default function TravelPlannerForm({
               type="button"
               id="btn-change-destination"
               onClick={handleClearDestination}
-              className="text-[10px] font-bold text-primary hover:underline flex items-center gap-0.5 cursor-pointer shrink-0"
+              className="text-[11px] font-bold text-[#9ce062] hover:text-white flex items-center gap-1 cursor-pointer shrink-0 transition-colors"
               title="Change destination"
             >
-              <span className="material-symbols-outlined text-[12px]">edit</span>
+              <span className="material-symbols-outlined text-[13px]">edit</span>
               <span>Change</span>
             </button>
           </div>
         )}
 
         {errors.destination && (
-          <p className="text-red-600 text-[10px] font-semibold">{errors.destination}</p>
+          <p className="text-red-600 text-[10px] font-semibold mt-0.5">{errors.destination}</p>
         )}
       </div>
 
       {/* 2. DATES & DURATION ROW */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         {/* Travel Date */}
-        <div className="flex flex-col gap-0.5">
-          <label className="text-[9.5px] font-bold uppercase tracking-wider text-on-surface-variant flex items-center gap-1">
-            <span className="material-symbols-outlined text-primary text-[14px]">calendar_month</span>
+        <div className="flex flex-col gap-1">
+          <label className="text-[10px] font-bold uppercase tracking-wider text-[#071a1c]/70 flex items-center gap-1.5">
+            <span className="material-symbols-outlined text-[#0f4c47] text-[15px]">calendar_month</span>
             Travel Date
           </label>
           <Popover>
             <PopoverTrigger asChild>
               <button
                 type="button"
-                className={`w-full text-left px-2 py-0.5 h-[30px] bg-surface-container-low border border-surface-container-high/60 hover:bg-surface-container rounded-lg text-on-surface text-xs font-medium focus:bg-surface focus:outline-none focus:ring-2 focus:ring-primary shadow-xs flex items-center justify-between transition-colors ${
+                className={`w-full text-left px-3 py-1.5 h-[36px] bg-[#f7f9f4] border border-[#071a1c]/15 hover:border-[#071a1c]/30 hover:bg-white rounded-xl text-[#071a1c] text-xs font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0f4c47] shadow-xs flex items-center justify-between transition-all ${
                   errors.travelDate ? "border-red-500" : ""
                 }`}
               >
                 <span>{travelDate ? format(travelDate, "MMM dd, yyyy") : "Select date"}</span>
-                <span className="material-symbols-outlined text-primary text-[14px]">calendar_today</span>
+                <span className="material-symbols-outlined text-[#0f4c47] text-[16px]">calendar_today</span>
               </button>
             </PopoverTrigger>
-            <PopoverContent className="w-auto p-0 border border-surface-container-high bg-surface-container-lowest shadow-2xl rounded-2xl" align="start">
+            <PopoverContent className="w-auto p-0 border border-[#071a1c]/15 bg-white shadow-2xl rounded-2xl" align="start">
               <Calendar
                 mode="single"
                 selected={travelDate}
@@ -628,22 +628,22 @@ export default function TravelPlannerForm({
             </PopoverContent>
           </Popover>
           {errors.travelDate && (
-            <p className="text-red-600 text-[9px] font-semibold">{errors.travelDate}</p>
+            <p className="text-red-600 text-[9.5px] font-semibold">{errors.travelDate}</p>
           )}
         </div>
 
         {/* Duration Slider */}
-        <div className="flex flex-col gap-0.5">
+        <div className="flex flex-col gap-1">
           <div className="flex items-center justify-between">
-            <label className="text-[9.5px] font-bold uppercase tracking-wider text-on-surface-variant flex items-center gap-1">
-              <span className="material-symbols-outlined text-primary text-[14px]">schedule</span>
+            <label className="text-[10px] font-bold uppercase tracking-wider text-[#071a1c]/70 flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-[#0f4c47] text-[15px]">schedule</span>
               Duration
             </label>
-            <span className="text-[11px] font-extrabold text-primary">
+            <span className="text-[11px] font-extrabold text-[#071a1c] bg-[#9ce062]/30 px-2 py-0.5 rounded-md">
               {duration} {duration === 1 ? "Day" : "Days"}
             </span>
           </div>
-          <div className="bg-surface-container-low/70 px-2 py-0.5 rounded-lg border border-surface-container-high/60 flex flex-col gap-0.5 justify-center h-[30px]">
+          <div className="bg-[#f7f9f4] px-3 py-1 rounded-xl border border-[#071a1c]/15 flex flex-col gap-1 justify-center h-[36px]">
             <Slider
               value={[duration]}
               onValueChange={(val) => setDuration(val[0])}
@@ -652,7 +652,7 @@ export default function TravelPlannerForm({
               step={1}
               className="my-0"
             />
-            <div className="flex justify-between text-[8.5px] text-on-surface-variant font-medium leading-none">
+            <div className="flex justify-between text-[9px] text-[#071a1c]/60 font-semibold leading-none">
               <span>1D</span>
               <span>7D (Week)</span>
               <span>14D</span>
@@ -662,17 +662,17 @@ export default function TravelPlannerForm({
       </div>
 
       {/* 3. BUDGET SLIDER */}
-      <div className="flex flex-col gap-0.5">
+      <div className="flex flex-col gap-1">
         <div className="flex items-center justify-between">
-          <label className="text-[9.5px] font-bold uppercase tracking-wider text-on-surface-variant flex items-center gap-1">
-            <span className="material-symbols-outlined text-primary text-[14px]">payments</span>
+          <label className="text-[10px] font-bold uppercase tracking-wider text-[#071a1c]/70 flex items-center gap-1.5">
+            <span className="material-symbols-outlined text-[#0f4c47] text-[15px]">payments</span>
             Estimated Budget
           </label>
-          <span className="text-[11px] font-extrabold text-primary">
+          <span className="text-[11px] font-extrabold text-[#071a1c] bg-[#9ce062]/30 px-2.5 py-0.5 rounded-md">
             ₹{budget.toLocaleString("en-IN")}
           </span>
         </div>
-        <div className="bg-surface-container-low/70 px-2 py-0.5 rounded-lg border border-surface-container-high/60 flex flex-col gap-0.5 justify-center h-[30px]">
+        <div className="bg-[#f7f9f4] px-3 py-1 rounded-xl border border-[#071a1c]/15 flex flex-col gap-1 justify-center h-[36px]">
           <Slider
             value={[budget]}
             onValueChange={(val) => setBudget(val[0])}
@@ -681,7 +681,7 @@ export default function TravelPlannerForm({
             step={2500}
             className="my-0"
           />
-          <div className="flex justify-between text-[8.5px] text-on-surface-variant font-medium leading-none">
+          <div className="flex justify-between text-[9px] text-[#071a1c]/60 font-semibold leading-none">
             <span>₹5k (Backpacker)</span>
             <span>₹50k (Comfort)</span>
             <span>₹1.5L+ (Luxury)</span>
@@ -690,14 +690,14 @@ export default function TravelPlannerForm({
       </div>
 
       {/* 4. TRAVEL STYLE & SEASON */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         {/* Travel Style */}
-        <div className="flex flex-col gap-0.5">
-          <label className="text-[9.5px] font-bold uppercase tracking-wider text-on-surface-variant flex items-center gap-1">
-            <span className="material-symbols-outlined text-primary text-[14px]">travel_explore</span>
+        <div className="flex flex-col gap-1">
+          <label className="text-[10px] font-bold uppercase tracking-wider text-[#071a1c]/70 flex items-center gap-1.5">
+            <span className="material-symbols-outlined text-[#0f4c47] text-[15px]">travel_explore</span>
             Travel Style
           </label>
-          <div className="flex flex-wrap gap-1">
+          <div className="flex flex-wrap gap-1.5">
             {TRAVEL_STYLES.map((style) => {
               const isSelected = travelStyle === style;
               return (
@@ -705,10 +705,10 @@ export default function TravelPlannerForm({
                   key={style}
                   type="button"
                   onClick={() => setTravelStyle(style)}
-                  className={`text-[9.5px] px-1.5 py-0.5 rounded transition-all font-medium ${
+                  className={`text-[10px] px-2.5 py-1 rounded-lg transition-all font-semibold cursor-pointer ${
                     isSelected
-                      ? "bg-primary text-white font-bold shadow-xs scale-105"
-                      : "bg-surface-container hover:bg-surface-container-high text-on-surface"
+                      ? "bg-[#071a1c] text-[#9ce062] font-bold shadow-xs scale-105"
+                      : "bg-[#f7f9f4] hover:bg-[#071a1c]/10 text-[#071a1c] border border-[#071a1c]/10"
                   }`}
                 >
                   {style}
@@ -719,12 +719,12 @@ export default function TravelPlannerForm({
         </div>
 
         {/* Season */}
-        <div className="flex flex-col gap-0.5">
-          <label className="text-[9.5px] font-bold uppercase tracking-wider text-on-surface-variant flex items-center gap-1">
-            <span className="material-symbols-outlined text-primary text-[14px]">wb_sunny</span>
+        <div className="flex flex-col gap-1">
+          <label className="text-[10px] font-bold uppercase tracking-wider text-[#071a1c]/70 flex items-center gap-1.5">
+            <span className="material-symbols-outlined text-[#0f4c47] text-[15px]">wb_sunny</span>
             Target Season
           </label>
-          <div className="flex flex-wrap gap-1">
+          <div className="flex flex-wrap gap-1.5">
             {SEASONS.map((s) => {
               const isSelected = season === s;
               return (
@@ -732,10 +732,10 @@ export default function TravelPlannerForm({
                   key={s}
                   type="button"
                   onClick={() => setSeason(s)}
-                  className={`text-[9.5px] px-2 py-0.5 rounded transition-all font-medium ${
+                  className={`text-[10px] px-3 py-1 rounded-lg transition-all font-semibold cursor-pointer ${
                     isSelected
-                      ? "bg-primary text-white font-bold shadow-xs scale-105"
-                      : "bg-surface-container hover:bg-surface-container-high text-on-surface"
+                      ? "bg-[#071a1c] text-[#9ce062] font-bold shadow-xs scale-105"
+                      : "bg-[#f7f9f4] hover:bg-[#071a1c]/10 text-[#071a1c] border border-[#071a1c]/10"
                   }`}
                 >
                   {s}
@@ -747,20 +747,20 @@ export default function TravelPlannerForm({
       </div>
 
       {/* 5. DESTINATION INSPIRATION SECTION (CLICKABLE HEADER TOGGLE) */}
-      <div className="flex flex-col gap-1 pt-1 border-t border-surface-container-high/40" id="destination-inspiration-section">
+      <div className="flex flex-col gap-1.5 pt-1.5 border-t border-[#071a1c]/10" id="destination-inspiration-section">
         <button
           type="button"
           id="btn-toggle-inspiration"
           onClick={handleToggleInspiration}
           aria-expanded={showInspirationSection}
           aria-controls="inspiration-recommendations-content"
-          className="w-full flex items-center justify-between text-on-surface-variant hover:text-on-surface px-2 py-1 rounded-md bg-surface-container-low/80 hover:bg-surface-container border border-surface-container-high/60 transition-all cursor-pointer group"
+          className="w-full flex items-center justify-between text-[#071a1c] hover:text-[#0f4c47] px-3 py-2 rounded-xl bg-[#f7f9f4] hover:bg-[#071a1c]/5 border border-[#071a1c]/10 transition-all cursor-pointer group"
         >
-          <div className="flex items-center gap-1 text-[9.5px] sm:text-[10px] font-bold uppercase tracking-wider text-on-surface-variant group-hover:text-primary transition-colors">
-            <span className="material-symbols-outlined text-primary text-[14px]">smart_toy</span>
+          <div className="flex items-center gap-2 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#071a1c] group-hover:text-[#0f4c47] transition-colors">
+            <span className="material-symbols-outlined text-[#0f4c47] text-[16px]">smart_toy</span>
             <span>Need Destination Inspiration</span>
           </div>
-          <span className="material-symbols-outlined text-on-surface-variant/70 group-hover:text-primary text-[14px] transition-transform duration-200">
+          <span className="material-symbols-outlined text-[#071a1c]/60 group-hover:text-[#0f4c47] text-[16px] transition-transform duration-200">
             {showInspirationSection ? "expand_less" : "expand_more"}
           </span>
         </button>
@@ -782,8 +782,8 @@ export default function TravelPlannerForm({
 
       {/* API Error Box */}
       {apiError && (
-        <div className="py-0.5 px-2 bg-rose-50 border border-rose-200 rounded-md flex items-start gap-1 text-rose-900 text-[9.5px] font-semibold">
-          <span className="material-symbols-outlined text-rose-600 text-[14px] shrink-0">error</span>
+        <div className="py-1.5 px-3 bg-rose-50 border border-rose-200 rounded-xl flex items-start gap-1.5 text-rose-900 text-[10px] font-semibold">
+          <span className="material-symbols-outlined text-rose-600 text-[16px] shrink-0">error</span>
           <span>{apiError}</span>
         </div>
       )}
@@ -794,21 +794,21 @@ export default function TravelPlannerForm({
         type="submit"
         disabled={!selectedDestination || isGenerating || isLoadingDestinations}
         title={!selectedDestination ? "Please search and select a destination first" : "Generate Travel Plan"}
-        className={`w-full py-1 h-[34px] rounded-lg font-headline-sm text-xs shadow-sm transition-all flex items-center justify-center gap-1.5 ${
+        className={`w-full py-2 h-[42px] rounded-xl font-bold text-xs sm:text-sm tracking-wide shadow-md transition-all flex items-center justify-center gap-2 ${
           !selectedDestination || isGenerating || isLoadingDestinations
-            ? "bg-surface-container-high text-on-surface-variant/60 cursor-not-allowed shadow-none opacity-80"
-            : "bg-primary hover:bg-primary-container text-white hover:shadow-md cursor-pointer"
+            ? "bg-[#071a1c]/20 text-[#071a1c]/40 cursor-not-allowed shadow-none opacity-80"
+            : "bg-[#9ce062] hover:bg-[#8eed5e] text-[#071a1c] hover:shadow-lg cursor-pointer transform hover:-translate-y-0.5 active:translate-y-0"
         }`}
       >
         {isGenerating ? (
-          <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+          <div className="flex items-center gap-2">
+            <span className="w-4 h-4 border-2 border-[#071a1c] border-t-transparent rounded-full animate-spin"></span>
             <span>Designing Your Trip...</span>
           </div>
         ) : (
           <>
             <span>Generate Personalized Trip</span>
-            <span className="text-xs">✨</span>
+            <span className="text-sm">✨</span>
           </>
         )}
       </Button>

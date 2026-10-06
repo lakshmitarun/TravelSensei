@@ -173,7 +173,7 @@ export default function SignupForm() {
       <div className="mb-6">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-on-surface-variant hover:text-primary transition-colors py-1 px-2 rounded-lg hover:bg-surface-container"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#071a1c]/70 hover:text-[#0f4c47] transition-colors py-1 px-2.5 rounded-xl hover:bg-[#071a1c]/5"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to TravelSensei</span>
@@ -181,16 +181,19 @@ export default function SignupForm() {
       </div>
 
       {/* Main Card */}
-      <div className="bg-surface-container-lowest rounded-3xl border border-surface-container-high/70 shadow-xl p-7 sm:p-9">
+      <div className="bg-white rounded-3xl border border-[#071a1c]/10 shadow-2xl p-7 sm:p-9 relative overflow-hidden">
+        {/* Decorative corner glow */}
+        <div className="absolute top-0 right-0 w-32 h-32 bg-[#9ce062]/10 rounded-full blur-2xl pointer-events-none"></div>
+
         {/* Brand & Heading */}
-        <div className="flex flex-col items-center text-center mb-6">
+        <div className="flex flex-col items-center text-center mb-6 relative z-10">
           <Link href="/" className="mb-3 hover:opacity-95 transition-opacity">
             <TravelSenseiLogo className="h-10" />
           </Link>
-          <h1 className="font-headline-lg text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight">
+          <h1 className="font-serif text-3xl font-bold text-[#071a1c] tracking-tight">
             {isConfirmationSent ? "Check your email" : "Create your account"}
           </h1>
-          <p className="font-body-sm text-on-surface-variant mt-1.5 max-w-xs">
+          <p className="text-xs sm:text-sm text-[#071a1c]/70 mt-1.5 max-w-xs">
             {isConfirmationSent
               ? "We sent a confirmation link to activate your account."
               : "Start planning personalized trips with AI."}
@@ -199,33 +202,33 @@ export default function SignupForm() {
 
         {/* --- CONFIRMATION SENT VIEW --- */}
         {isConfirmationSent ? (
-          <div className="flex flex-col items-center text-center gap-5 animate-in fade-in zoom-in-95 duration-200">
-            <div className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center">
-              <Mail className="w-8 h-8 text-primary" />
+          <div className="flex flex-col items-center text-center gap-5 animate-in fade-in zoom-in-95 duration-200 relative z-10">
+            <div className="w-16 h-16 rounded-2xl bg-[#071a1c] text-[#9ce062] flex items-center justify-center shadow-md">
+              <Mail className="w-8 h-8 text-[#9ce062]" />
             </div>
 
             <div className="flex flex-col gap-2">
-              <p className="text-xs sm:text-sm text-on-surface font-medium leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#071a1c] font-medium leading-relaxed">
                 A verification email was sent to:
                 <br />
-                <span className="font-bold text-primary break-all">{email}</span>
+                <span className="font-bold text-[#0f4c47] break-all">{email}</span>
               </p>
-              <p className="text-xs text-on-surface-variant leading-relaxed">
+              <p className="text-xs text-[#071a1c]/70 leading-relaxed">
                 Click the confirmation link inside the email to activate your account and start planning trips.
               </p>
             </div>
 
             {/* Resend Status Notifications */}
             {resendStatus && (
-              <div className="w-full p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2 text-left">
+              <div className="w-full p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold flex items-center gap-2 text-left">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
                 <span>{resendStatus}</span>
               </div>
             )}
 
             {resendError && (
-              <div className="w-full p-3 rounded-xl bg-error-container/40 border border-error/20 text-error text-xs font-medium flex items-center gap-2 text-left">
-                <AlertCircle className="w-4 h-4 text-error flex-shrink-0" />
+              <div className="w-full p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 text-xs font-medium flex items-center gap-2 text-left">
+                <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0" />
                 <span>{resendError}</span>
               </div>
             )}
@@ -236,7 +239,7 @@ export default function SignupForm() {
                 onClick={handleResendConfirmation}
                 disabled={resendLoading}
                 variant="outline"
-                className="w-full h-11 text-xs sm:text-sm font-bold border-primary/30 text-primary hover:bg-primary/5 rounded-xl flex items-center justify-center gap-2"
+                className="w-full h-11 text-xs sm:text-sm font-bold border-[#071a1c]/20 text-[#071a1c] hover:bg-[#071a1c]/5 rounded-xl flex items-center justify-center gap-2"
               >
                 {resendLoading ? (
                   <>
@@ -253,13 +256,13 @@ export default function SignupForm() {
 
               <Link
                 href="/login"
-                className="w-full h-11 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-bold text-xs sm:text-sm shadow-md flex items-center justify-center transition-all"
+                className="w-full h-11 rounded-xl bg-[#9ce062] hover:bg-[#8eed5e] text-[#071a1c] font-extrabold text-xs sm:text-sm shadow-md flex items-center justify-center transition-all cursor-pointer"
               >
                 Go to Sign In
               </Link>
             </div>
 
-            <div className="pt-2 text-xs text-on-surface-variant flex items-center justify-center gap-1">
+            <div className="pt-2 text-xs text-[#071a1c]/70 flex items-center justify-center gap-1">
               <span>Entered the wrong email?</span>
               <button
                 type="button"
@@ -268,7 +271,7 @@ export default function SignupForm() {
                   setResendStatus(null);
                   setResendError(null);
                 }}
-                className="font-bold text-primary hover:underline cursor-pointer"
+                className="font-bold text-[#0f4c47] hover:underline cursor-pointer"
               >
                 Edit details
               </button>
@@ -281,21 +284,21 @@ export default function SignupForm() {
             {error && (
               <div
                 role="alert"
-                className="mb-5 p-3.5 rounded-xl bg-error-container/40 border border-error/20 flex items-start gap-2.5 text-error text-xs sm:text-sm font-medium animate-in fade-in duration-200"
+                className="mb-5 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex items-start gap-2.5 text-rose-900 text-xs sm:text-sm font-medium animate-in fade-in duration-200 relative z-10"
               >
-                <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
-                <span className="flex-1">{error}</span>
+                <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5 text-rose-600" />
+                <span className="flex-1 font-semibold">{error}</span>
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4 relative z-10" noValidate>
               {/* Full Name Field */}
               <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="signup-fullname"
-                  className="font-label-lg text-xs font-bold text-on-surface flex items-center gap-1.5"
+                  className="text-xs font-bold text-[#071a1c] flex items-center gap-1.5"
                 >
-                  <User className="w-3.5 h-3.5 text-primary" />
+                  <User className="w-3.5 h-3.5 text-[#0f4c47]" />
                   <span>Full Name</span>
                 </label>
                 <Input
@@ -308,7 +311,7 @@ export default function SignupForm() {
                   disabled={isLoading}
                   autoComplete="name"
                   required
-                  className="bg-surface-container-low focus:bg-surface text-sm h-11"
+                  className="bg-[#f7f9f4] border-[#071a1c]/15 focus:bg-white text-sm h-11 rounded-xl text-[#071a1c] placeholder:text-[#071a1c]/40"
                 />
               </div>
 
@@ -316,9 +319,9 @@ export default function SignupForm() {
               <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="signup-email"
-                  className="font-label-lg text-xs font-bold text-on-surface flex items-center gap-1.5"
+                  className="text-xs font-bold text-[#071a1c] flex items-center gap-1.5"
                 >
-                  <Mail className="w-3.5 h-3.5 text-primary" />
+                  <Mail className="w-3.5 h-3.5 text-[#0f4c47]" />
                   <span>Email</span>
                 </label>
                 <Input
@@ -331,7 +334,7 @@ export default function SignupForm() {
                   disabled={isLoading}
                   autoComplete="email"
                   required
-                  className="bg-surface-container-low focus:bg-surface text-sm h-11"
+                  className="bg-[#f7f9f4] border-[#071a1c]/15 focus:bg-white text-sm h-11 rounded-xl text-[#071a1c] placeholder:text-[#071a1c]/40"
                 />
               </div>
 
@@ -339,9 +342,9 @@ export default function SignupForm() {
               <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="signup-password"
-                  className="font-label-lg text-xs font-bold text-on-surface flex items-center gap-1.5"
+                  className="text-xs font-bold text-[#071a1c] flex items-center gap-1.5"
                 >
-                  <Lock className="w-3.5 h-3.5 text-primary" />
+                  <Lock className="w-3.5 h-3.5 text-[#0f4c47]" />
                   <span>Password</span>
                 </label>
                 <div className="relative">
@@ -355,7 +358,7 @@ export default function SignupForm() {
                     disabled={isLoading}
                     autoComplete="new-password"
                     required
-                    className="bg-surface-container-low focus:bg-surface text-sm h-11 pr-11"
+                    className="bg-[#f7f9f4] border-[#071a1c]/15 focus:bg-white text-sm h-11 pr-11 rounded-xl text-[#071a1c] placeholder:text-[#071a1c]/40"
                   />
                   <button
                     type="button"
@@ -363,12 +366,12 @@ export default function SignupForm() {
                     disabled={isLoading}
                     aria-label={showPassword ? "Hide password" : "Show password"}
                     aria-pressed={showPassword}
-                    className="absolute right-0 top-0 bottom-0 px-3.5 flex items-center justify-center text-on-surface-variant hover:text-on-surface focus:outline-none focus:text-primary transition-colors disabled:opacity-50"
+                    className="absolute right-0 top-0 bottom-0 px-3.5 flex items-center justify-center text-[#071a1c]/60 hover:text-[#071a1c] focus:outline-none transition-colors disabled:opacity-50 cursor-pointer"
                   >
                     {showPassword ? (
-                      <EyeOff className="w-4 h-4 text-on-surface-variant" />
+                      <EyeOff className="w-4 h-4 text-[#071a1c]/60" />
                     ) : (
-                      <Eye className="w-4 h-4 text-on-surface-variant" />
+                      <Eye className="w-4 h-4 text-[#071a1c]/60" />
                     )}
                   </button>
                 </div>
@@ -378,9 +381,9 @@ export default function SignupForm() {
               <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="signup-confirm-password"
-                  className="font-label-lg text-xs font-bold text-on-surface flex items-center gap-1.5"
+                  className="text-xs font-bold text-[#071a1c] flex items-center gap-1.5"
                 >
-                  <Lock className="w-3.5 h-3.5 text-primary" />
+                  <Lock className="w-3.5 h-3.5 text-[#0f4c47]" />
                   <span>Confirm Password</span>
                 </label>
                 <div className="relative">
@@ -394,7 +397,7 @@ export default function SignupForm() {
                     disabled={isLoading}
                     autoComplete="new-password"
                     required
-                    className="bg-surface-container-low focus:bg-surface text-sm h-11 pr-11"
+                    className="bg-[#f7f9f4] border-[#071a1c]/15 focus:bg-white text-sm h-11 pr-11 rounded-xl text-[#071a1c] placeholder:text-[#071a1c]/40"
                   />
                   <button
                     type="button"
@@ -406,12 +409,12 @@ export default function SignupForm() {
                         : "Show confirm password"
                     }
                     aria-pressed={showConfirmPassword}
-                    className="absolute right-0 top-0 bottom-0 px-3.5 flex items-center justify-center text-on-surface-variant hover:text-on-surface focus:outline-none focus:text-primary transition-colors disabled:opacity-50"
+                    className="absolute right-0 top-0 bottom-0 px-3.5 flex items-center justify-center text-[#071a1c]/60 hover:text-[#071a1c] focus:outline-none transition-colors disabled:opacity-50 cursor-pointer"
                   >
                     {showConfirmPassword ? (
-                      <EyeOff className="w-4 h-4 text-on-surface-variant" />
+                      <EyeOff className="w-4 h-4 text-[#071a1c]/60" />
                     ) : (
-                      <Eye className="w-4 h-4 text-on-surface-variant" />
+                      <Eye className="w-4 h-4 text-[#071a1c]/60" />
                     )}
                   </button>
                 </div>
@@ -421,11 +424,11 @@ export default function SignupForm() {
               <Button
                 type="submit"
                 disabled={isLoading}
-                className="w-full h-11 mt-2 bg-primary hover:bg-primary-container text-on-primary font-bold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2"
+                className="w-full h-12 mt-2 bg-[#9ce062] hover:bg-[#8eed5e] text-[#071a1c] font-extrabold text-sm rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer hover:-translate-y-0.5 active:translate-y-0"
               >
                 {isLoading ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="w-4 h-4 animate-spin text-[#071a1c]" />
                     <span>Creating account...</span>
                   </>
                 ) : (
@@ -435,11 +438,11 @@ export default function SignupForm() {
             </form>
 
             {/* Footer / Link to Login */}
-            <div className="mt-6 pt-5 border-t border-surface-container-high/60 text-center text-xs font-medium text-on-surface-variant">
+            <div className="mt-6 pt-5 border-t border-[#071a1c]/10 text-center text-xs font-medium text-[#071a1c]/70 relative z-10">
               Already have an account?{" "}
               <Link
                 href="/login"
-                className="font-bold text-primary hover:text-primary-container hover:underline transition-colors"
+                className="font-bold text-[#0f4c47] hover:underline transition-colors"
               >
                 Sign in
               </Link>

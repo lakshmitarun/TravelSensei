@@ -28,17 +28,17 @@ export default function RecommendationResults({
     return (
       <div
         id="recommendations-loading"
-        className="bg-surface-container-low/90 backdrop-blur-md rounded-2xl p-4 border border-primary/20 shadow-xs flex flex-col gap-3 my-1 animate-in fade-in duration-200"
+        className="bg-white rounded-2xl p-4 sm:p-5 border border-[#071a1c]/10 shadow-lg flex flex-col gap-3 my-1.5 animate-in fade-in duration-200"
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-primary text-[18px]">auto_awesome</span>
-            <h3 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-on-surface">
+            <span className="material-symbols-outlined text-[#0f4c47] text-[18px]">auto_awesome</span>
+            <h3 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#071a1c]">
               Recommended for You
             </h3>
           </div>
-          <span className="text-xs font-bold text-primary flex items-center gap-1.5">
-            <span className="w-3 h-3 border-2 border-primary border-t-transparent rounded-full animate-spin"></span>
+          <span className="text-xs font-bold text-[#0f4c47] flex items-center gap-1.5">
+            <span className="w-3.5 h-3.5 border-2 border-[#0f4c47] border-t-transparent rounded-full animate-spin"></span>
             <span>Refreshing...</span>
           </span>
         </div>
@@ -46,11 +46,11 @@ export default function RecommendationResults({
           {[1, 2].map((i) => (
             <div
               key={i}
-              className="rounded-2xl p-4 border border-surface-container-high/60 bg-surface-container/50 animate-pulse flex flex-col gap-3"
+              className="rounded-2xl p-4 border border-[#071a1c]/10 bg-[#f7f9f4] animate-pulse flex flex-col gap-3"
             >
-              <div className="h-4 bg-surface-container-high rounded-md w-3/5"></div>
-              <div className="h-3 bg-surface-container-high rounded-md w-2/5"></div>
-              <div className="h-10 bg-surface-container-high/70 rounded-xl w-full"></div>
+              <div className="h-4 bg-[#071a1c]/10 rounded-md w-3/5"></div>
+              <div className="h-3 bg-[#071a1c]/10 rounded-md w-2/5"></div>
+              <div className="h-10 bg-[#071a1c]/5 rounded-xl w-full"></div>
             </div>
           ))}
         </div>
@@ -63,7 +63,7 @@ export default function RecommendationResults({
     return (
       <div
         id="recommendations-error"
-        className="bg-rose-50/90 border border-rose-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-rose-900 my-1 animate-in fade-in duration-200"
+        className="bg-rose-50/90 border border-rose-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-rose-900 my-1.5 animate-in fade-in duration-200"
       >
         <div className="flex items-start gap-2.5">
           <span className="material-symbols-outlined text-rose-600 text-[20px] shrink-0 mt-0.5">
@@ -83,7 +83,7 @@ export default function RecommendationResults({
           <button
             type="button"
             onClick={onRetry}
-            className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg transition-colors shrink-0 cursor-pointer self-end sm:self-center"
+            className="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl transition-colors shrink-0 cursor-pointer self-end sm:self-center"
           >
             Retry
           </button>
@@ -97,11 +97,11 @@ export default function RecommendationResults({
     return (
       <div
         id="recommendations-empty"
-        className="bg-surface-container-low rounded-2xl p-4 border border-surface-container-high flex items-center justify-between gap-3 text-xs text-on-surface-variant my-1"
+        className="bg-[#f7f9f4] rounded-2xl p-4 border border-[#071a1c]/10 flex items-center justify-between gap-3 text-xs text-[#071a1c]/70 my-1.5"
       >
         <div>
-          <p className="font-semibold text-on-surface">No recommendations available right now.</p>
-          <p className="text-[11px] text-on-surface-variant mt-0.5">
+          <p className="font-bold text-[#071a1c]">No recommendations available right now.</p>
+          <p className="text-[11px] text-[#071a1c]/60 mt-0.5">
             Try adjusting your budget or travel style to see more recommendations.
           </p>
         </div>
@@ -110,9 +110,9 @@ export default function RecommendationResults({
             type="button"
             id="btn-refresh-empty"
             onClick={onRefresh}
-            className="text-xs font-bold text-primary hover:text-primary/80 bg-primary/10 hover:bg-primary/20 px-2.5 py-1 rounded-lg transition-colors flex items-center gap-1 cursor-pointer shrink-0"
+            className="text-xs font-bold text-[#071a1c] bg-[#9ce062] hover:bg-[#8eed5e] px-3 py-1.5 rounded-xl transition-colors flex items-center gap-1 cursor-pointer shrink-0 shadow-xs"
           >
-            <span className="material-symbols-outlined text-[14px]">refresh</span>
+            <span className="material-symbols-outlined text-[15px]">refresh</span>
             <span>Refresh</span>
           </button>
         )}
@@ -123,15 +123,15 @@ export default function RecommendationResults({
   return (
     <div
       id="recommendation-results-container"
-      className="flex flex-col gap-3 my-1 animate-in fade-in slide-in-from-top-2 duration-300"
+      className="flex flex-col gap-3 my-1.5 animate-in fade-in slide-in-from-top-2 duration-300"
     >
       {/* Subheader: 'Recommended for You' on the left, [Refresh] on the right */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="material-symbols-outlined text-primary text-[18px]">
+          <span className="material-symbols-outlined text-[#0f4c47] text-[18px]">
             auto_awesome
           </span>
-          <h3 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-on-surface">
+          <h3 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#071a1c]">
             Recommended for You
           </h3>
         </div>
@@ -142,16 +142,16 @@ export default function RecommendationResults({
             id="btn-refresh-recommendations"
             onClick={onRefresh}
             disabled={isLoading}
-            className="text-xs font-bold text-primary hover:text-primary/80 bg-primary/10 hover:bg-primary/20 px-2.5 py-1 rounded-lg transition-colors flex items-center gap-1 cursor-pointer disabled:opacity-50"
+            className="text-xs font-bold text-[#071a1c] hover:bg-[#071a1c]/10 bg-[#071a1c]/5 px-3 py-1 rounded-xl transition-colors flex items-center gap-1 cursor-pointer disabled:opacity-50"
           >
             {isLoading ? (
               <>
-                <span className="w-3 h-3 border-2 border-primary border-t-transparent rounded-full animate-spin"></span>
+                <span className="w-3.5 h-3.5 border-2 border-[#071a1c] border-t-transparent rounded-full animate-spin"></span>
                 <span>Refreshing...</span>
               </>
             ) : (
               <>
-                <span className="material-symbols-outlined text-[14px]">refresh</span>
+                <span className="material-symbols-outlined text-[15px]">refresh</span>
                 <span>Refresh</span>
               </>
             )}
@@ -210,25 +210,25 @@ export default function RecommendationResults({
               }}
               className={`rounded-2xl p-4 border transition-all flex flex-col justify-between gap-3 cursor-pointer ${
                 isCurrentSelected
-                  ? "bg-primary/5 border-primary shadow-md ring-1 ring-primary cursor-default"
-                  : "bg-surface-container-low/80 hover:bg-surface-container border-surface-container-high/60 hover:border-primary/40 shadow-xs hover:shadow-sm"
+                  ? "bg-[#071a1c] text-white border-[#071a1c] shadow-lg ring-2 ring-[#9ce062] cursor-default"
+                  : "bg-white hover:bg-[#f7f9f4] border-[#071a1c]/15 hover:border-[#071a1c]/40 shadow-xs hover:shadow-md"
               }`}
             >
               {/* Card Header: Title, Location, Match Score Badge */}
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <div className="flex items-center gap-1.5">
-                    <h4 className="font-bold text-sm sm:text-base text-on-surface leading-tight">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <h4 className={`font-bold text-sm sm:text-base leading-tight ${isCurrentSelected ? "text-white" : "text-[#071a1c]"}`}>
                       {dest.name}
                     </h4>
                     {isCurrentSelected && (
-                      <span className="text-[10px] bg-emerald-100 text-emerald-800 font-extrabold px-1.5 py-0.2 rounded-md">
+                      <span className="text-[9.5px] bg-[#9ce062] text-[#071a1c] font-black px-2 py-0.5 rounded-full">
                         Selected
                       </span>
                     )}
                   </div>
                   {dest.state_country && (
-                    <p className="text-[11px] text-on-surface-variant font-medium mt-0.5">
+                    <p className={`text-[11px] font-medium mt-0.5 ${isCurrentSelected ? "text-white/70" : "text-[#071a1c]/60"}`}>
                       {dest.state_country}
                     </p>
                   )}
@@ -237,7 +237,11 @@ export default function RecommendationResults({
                 <div className="flex flex-col items-end shrink-0">
                   <span
                     id={`rec-match-badge-${index}`}
-                    className="text-xs font-black px-2 py-0.5 rounded-lg bg-primary text-white shadow-xs"
+                    className={`text-xs font-black px-2.5 py-1 rounded-xl shadow-xs ${
+                      isCurrentSelected
+                        ? "bg-[#9ce062] text-[#071a1c]"
+                        : "bg-[#071a1c] text-[#9ce062]"
+                    }`}
                   >
                     {displayScore}% Match
                   </span>
@@ -245,28 +249,44 @@ export default function RecommendationResults({
               </div>
 
               {/* Metrics Grid: Rule Score, ML Similarity, Hybrid Score */}
-              <div className="grid grid-cols-3 gap-1.5 p-2 rounded-xl bg-surface-container-lowest/80 border border-surface-container-high/40 text-center">
+              <div className={`grid grid-cols-3 gap-1.5 p-2 rounded-xl border text-center ${
+                isCurrentSelected
+                  ? "bg-white/10 border-white/15"
+                  : "bg-[#f7f9f4] border-[#071a1c]/10"
+              }`}>
                 <div>
-                  <span className="block text-[9px] uppercase tracking-wider text-on-surface-variant/70 font-bold">
+                  <span className={`block text-[9px] uppercase tracking-wider font-bold ${
+                    isCurrentSelected ? "text-white/60" : "text-[#071a1c]/50"
+                  }`}>
                     Rule Score
                   </span>
-                  <span className="text-xs font-extrabold text-on-surface font-mono">
+                  <span className={`text-xs font-extrabold font-mono ${
+                    isCurrentSelected ? "text-white" : "text-[#071a1c]"
+                  }`}>
                     {ruleScore !== null ? ruleScore : "—"}
                   </span>
                 </div>
                 <div>
-                  <span className="block text-[9px] uppercase tracking-wider text-on-surface-variant/70 font-bold">
+                  <span className={`block text-[9px] uppercase tracking-wider font-bold ${
+                    isCurrentSelected ? "text-[#9ce062]" : "text-[#0f4c47]"
+                  }`}>
                     ML Similarity
                   </span>
-                  <span className="text-xs font-extrabold text-primary font-mono">
+                  <span className={`text-xs font-extrabold font-mono ${
+                    isCurrentSelected ? "text-[#9ce062]" : "text-[#0f4c47]"
+                  }`}>
                     {mlSimPercent || (mlScore ? `${mlScore}%` : "—")}
                   </span>
                 </div>
                 <div>
-                  <span className="block text-[9px] uppercase tracking-wider text-on-surface-variant/70 font-bold">
+                  <span className={`block text-[9px] uppercase tracking-wider font-bold ${
+                    isCurrentSelected ? "text-white/60" : "text-[#071a1c]/50"
+                  }`}>
                     Hybrid Score
                   </span>
-                  <span className="text-xs font-extrabold text-emerald-700 font-mono">
+                  <span className={`text-xs font-extrabold font-mono ${
+                    isCurrentSelected ? "text-[#9ce062]" : "text-[#071a1c]"
+                  }`}>
                     {displayScore}
                   </span>
                 </div>
@@ -274,10 +294,14 @@ export default function RecommendationResults({
 
               {/* Reasons List */}
               {rec.reasons && rec.reasons.length > 0 && (
-                <div className="flex flex-col gap-1 text-[11px] text-on-surface-variant">
+                <div className={`flex flex-col gap-1 text-[11px] ${
+                  isCurrentSelected ? "text-white/80" : "text-[#071a1c]/70"
+                }`}>
                   {rec.reasons.slice(0, 2).map((r, rIdx) => (
-                    <div key={rIdx} className="flex items-start gap-1 leading-tight">
-                      <span className="text-emerald-600 font-bold text-xs shrink-0">✓</span>
+                    <div key={rIdx} className="flex items-start gap-1.5 leading-tight">
+                      <span className={`font-bold text-xs shrink-0 ${
+                        isCurrentSelected ? "text-[#9ce062]" : "text-emerald-600"
+                      }`}>✓</span>
                       <span>{r}</span>
                     </div>
                   ))}
@@ -300,20 +324,20 @@ export default function RecommendationResults({
                   });
                 }}
                 disabled={isCurrentSelected}
-                className={`w-full py-1.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                className={`w-full py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                   isCurrentSelected
-                    ? "bg-emerald-50 text-emerald-700 border border-emerald-300 cursor-default font-semibold"
-                    : "bg-primary hover:bg-primary/90 text-white shadow-xs hover:shadow-md active:scale-[0.99]"
+                    ? "bg-[#9ce062]/20 text-[#9ce062] border border-[#9ce062]/40 cursor-default font-bold"
+                    : "bg-[#071a1c] hover:bg-[#0f4c47] text-white shadow-xs hover:shadow-md active:scale-[0.99]"
                 }`}
               >
                 {isCurrentSelected ? (
                   <>
-                    <span className="material-symbols-outlined text-[14px]">check</span>
+                    <span className="material-symbols-outlined text-[15px]">check_circle</span>
                     <span>Currently Selected</span>
                   </>
                 ) : (
                   <>
-                    <span className="material-symbols-outlined text-[14px]">pin_drop</span>
+                    <span className="material-symbols-outlined text-[15px]">pin_drop</span>
                     <span>Select Destination</span>
                   </>
                 )}

@@ -2,11 +2,10 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import TravelSenseiLogo from "@/components/TravelSenseiLogo";
+import Navbar from "@/components/Navbar";
 import { TripCard, TripItem, DeleteTripDialog } from "@/components/trips";
 import { Destination } from "@/lib/recommendations/types";
 import { Button } from "@/components/ui/button";
-import AccountMenu from "@/components/auth/AccountMenu";
 
 export default function MyTripsPage() {
   const [trips, setTrips] = useState<TripItem[]>([]);
@@ -109,6 +108,10 @@ export default function MyTripsPage() {
         setSelectedTripToDelete(null);
         setSuccessNotification(`Successfully deleted trip to ${destName}.`);
 
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("trips-updated"));
+        }
+
         // Auto dismiss success banner after 4 seconds
         setTimeout(() => {
           setSuccessNotification((prev) => (prev?.includes(destName) ? null : prev));
@@ -128,44 +131,16 @@ export default function MyTripsPage() {
     : undefined;
 
   return (
-    <div className="bg-surface font-body-md text-on-surface antialiased min-h-screen flex flex-col">
-      {/* 1. TOP NAVBAR */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
-        <div className="h-20 max-w-[1440px] mx-auto px-6 sm:px-12 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link href="/" className="cursor-pointer">
-              <TravelSenseiLogo className="h-10" />
-            </Link>
-          </div>
-
-          <nav className="flex items-center gap-3">
-            <Link
-              href="/"
-              className="text-on-surface-variant hover:text-on-surface px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-colors"
-            >
-              Home
-            </Link>
-            <span className="bg-primary-container text-white px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold shadow-sm">
-              My Trips
-            </span>
-            <Link
-              href="/planning"
-              className="bg-primary hover:bg-primary-container text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-xl shadow-md transition-all flex items-center gap-1.5 cursor-pointer ml-2"
-            >
-              <span>+ Plan Trip</span>
-            </Link>
-            {isAuthenticated && (
-              <AccountMenu
-                user={currentUser}
-                onLogoutSuccess={() => {
-                  window.location.href = "/";
-                }}
-                className="ml-1"
-              />
-            )}
-          </nav>
-        </div>
-      </header>
+    <div className="bg-[#f7f9f4] font-sans text-[#071a1c] antialiased min-h-screen flex flex-col">
+      {/* GLOBAL NAVBAR */}
+      <Navbar
+        activeNav="my-trips"
+        isAuthenticated={isAuthenticated}
+        currentUser={currentUser}
+        onLogoutSuccess={() => {
+          window.location.href = "/";
+        }}
+      />
 
       {/* 2. MAIN CONTENT */}
       <main className="w-full pt-28 pb-20 flex-1 max-w-[1440px] mx-auto px-6 sm:px-12 flex flex-col gap-8">
@@ -188,33 +163,33 @@ export default function MyTripsPage() {
         {/* Loading State */}
         {isLoading ? (
           <div className="w-full py-24 flex flex-col items-center justify-center gap-4 text-center">
-            <div className="w-12 h-12 rounded-full border-4 border-primary border-t-transparent animate-spin"></div>
-            <p className="text-sm text-on-surface-variant font-medium">Loading your saved trips...</p>
+            <div className="w-12 h-12 rounded-full border-4 border-[#0f4c47] border-t-transparent animate-spin"></div>
+            <p className="text-sm text-[#071a1c]/70 font-medium">Loading your saved trips...</p>
           </div>
         ) : isAuthenticated === false ? (
           /* Unauthenticated State */
-          <div className="w-full max-w-xl mx-auto my-12 bg-surface-container-lowest rounded-3xl p-8 sm:p-12 shadow-xl border border-surface-container-high/60 flex flex-col items-center text-center gap-5">
-            <div className="w-16 h-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
+          <div className="w-full max-w-xl mx-auto my-12 bg-white rounded-3xl p-8 sm:p-12 shadow-xl border border-[#071a1c]/10 flex flex-col items-center text-center gap-5">
+            <div className="w-16 h-16 rounded-2xl bg-[#071a1c] text-[#9ce062] flex items-center justify-center">
               <span className="material-symbols-outlined text-[36px]">lock</span>
             </div>
             <div className="flex flex-col gap-1.5">
-              <h2 className="font-headline-md text-2xl font-extrabold text-on-surface">
+              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#071a1c]">
                 Sign In Required
               </h2>
-              <p className="text-xs sm:text-sm text-on-surface-variant max-w-md">
+              <p className="text-xs sm:text-sm text-[#071a1c]/70 max-w-md">
                 Please sign in to view and manage your saved trips, generated itineraries, and personalized travel plans.
               </p>
             </div>
             <div className="flex items-center gap-3 pt-2">
               <Link
                 href="/login"
-                className="px-6 py-3 rounded-xl bg-primary hover:bg-primary-container text-white text-sm font-bold shadow-md transition-all cursor-pointer"
+                className="px-6 py-3 rounded-xl bg-[#9ce062] hover:bg-[#8eed5e] text-[#071a1c] text-sm font-extrabold shadow-md transition-all cursor-pointer"
               >
                 Sign In to TravelSensei
               </Link>
               <Link
                 href="/"
-                className="px-5 py-3 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface text-sm font-semibold transition-colors"
+                className="px-5 py-3 rounded-xl bg-[#f7f9f4] hover:bg-[#071a1c]/10 text-[#071a1c] text-sm font-semibold transition-colors border border-[#071a1c]/10"
               >
                 Return Home
               </Link>
@@ -237,21 +212,21 @@ export default function MyTripsPage() {
           </div>
         ) : trips.length === 0 ? (
           /* Empty State */
-          <div className="w-full max-w-2xl mx-auto my-12 bg-surface-container-lowest rounded-3xl p-8 sm:p-14 shadow-xl border border-surface-container-high/60 flex flex-col items-center text-center gap-6">
-            <div className="w-20 h-20 rounded-3xl bg-primary/10 text-primary flex items-center justify-center">
+          <div className="w-full max-w-2xl mx-auto my-12 bg-white rounded-3xl p-8 sm:p-14 shadow-xl border border-[#071a1c]/10 flex flex-col items-center text-center gap-6">
+            <div className="w-20 h-20 rounded-3xl bg-[#071a1c] text-[#9ce062] flex items-center justify-center">
               <span className="material-symbols-outlined text-[42px]">luggage</span>
             </div>
             <div className="flex flex-col gap-2">
-              <h2 className="font-headline-md text-2xl sm:text-3xl font-extrabold text-on-surface">
-                No trips yet
+              <h2 className="font-serif text-2xl sm:text-4xl font-bold text-[#071a1c]">
+                No trips saved yet
               </h2>
-              <p className="text-xs sm:text-sm text-on-surface-variant max-w-md leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#071a1c]/70 max-w-md leading-relaxed">
                 You haven&apos;t created any travel plans yet. Build your first personalized AI trip around your favorite destination, style, and budget.
               </p>
             </div>
             <Link
               href="/planning"
-              className="px-7 py-3.5 rounded-2xl bg-primary hover:bg-primary-container text-white text-sm font-extrabold shadow-xl hover:shadow-2xl transition-all flex items-center gap-2 cursor-pointer"
+              className="px-7 py-3.5 rounded-2xl bg-[#9ce062] hover:bg-[#8eed5e] text-[#071a1c] text-sm font-extrabold shadow-xl hover:shadow-2xl transition-all flex items-center gap-2 cursor-pointer hover:-translate-y-0.5"
             >
               <span>Plan a Trip</span>
               <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
@@ -261,20 +236,20 @@ export default function MyTripsPage() {
           /* Trips Grid */
           <div className="flex flex-col gap-8">
             {/* Header Title Section */}
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-surface-container-high/40 pb-6">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#071a1c]/10 pb-6">
               <div className="flex flex-col gap-1">
-                <span className="text-xs font-bold uppercase tracking-widest text-primary">
+                <span className="text-xs font-extrabold uppercase tracking-widest text-[#0f4c47]">
                   Travel Plans
                 </span>
-                <h1 className="font-headline-lg text-3xl sm:text-4xl font-extrabold text-on-surface">
+                <h1 className="font-serif text-3xl sm:text-5xl font-bold text-[#071a1c]">
                   My Saved Trips
                 </h1>
-                <p className="text-xs sm:text-sm text-on-surface-variant">
+                <p className="text-xs sm:text-sm text-[#071a1c]/70">
                   Manage your upcoming adventures and generated day-by-day itineraries.
                 </p>
               </div>
 
-              <span className="text-xs font-bold px-3 py-1.5 rounded-full bg-surface-container-low text-on-surface-variant border border-surface-container-high/60 w-fit">
+              <span className="text-xs font-bold px-3.5 py-1.5 rounded-full bg-white text-[#071a1c] border border-[#071a1c]/10 shadow-xs w-fit">
                 {trips.length} {trips.length === 1 ? "Trip Saved" : "Trips Saved"}
               </span>
             </div>

@@ -33,24 +33,24 @@ export default function ItineraryDay({ itinerary, destinationName = "" }: Itiner
   const activities: ActivityItem[] = Array.isArray(schedule.activities) ? schedule.activities : [];
 
   return (
-    <div className="bg-surface-container-lowest rounded-3xl p-6 sm:p-8 shadow-md hover:shadow-xl transition-all duration-300 border border-surface-container-high/50 flex flex-col gap-5">
+    <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-md hover:shadow-xl transition-all duration-300 border border-[#071a1c]/10 flex flex-col gap-5">
       {/* Day Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-surface-container-high/40">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#071a1c]/10">
         <div className="flex items-center gap-3.5">
-          <span className="w-11 h-11 rounded-2xl bg-gradient-to-br from-primary to-primary-container text-white font-extrabold text-sm flex items-center justify-center shadow-md">
+          <span className="w-12 h-12 rounded-2xl bg-[#071a1c] text-[#9ce062] font-extrabold text-sm flex items-center justify-center shadow-md">
             D{itinerary.day_number}
           </span>
           <div>
-            <span className="text-xs font-bold text-primary uppercase tracking-wider block">
+            <span className="text-xs font-bold text-[#0f4c47] uppercase tracking-wider block">
               Day {itinerary.day_number}
             </span>
-            <h4 className="font-headline-sm text-lg sm:text-xl font-bold text-on-surface">
+            <h4 className="font-serif text-xl sm:text-2xl font-bold text-[#071a1c]">
               {title}
             </h4>
           </div>
         </div>
 
-        <span className="text-xs px-3 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-medium border border-surface-container-high/40 w-fit">
+        <span className="text-xs px-3.5 py-1.5 rounded-full bg-[#f7f9f4] text-[#071a1c] font-bold border border-[#071a1c]/10 w-fit">
           {activities.length} {activities.length === 1 ? "Activity" : "Activities"}
         </span>
       </div>
@@ -66,7 +66,7 @@ export default function ItineraryDay({ itinerary, destinationName = "" }: Itiner
             return (
               <div
                 key={idx}
-                className="bg-surface-container-low/70 rounded-2xl overflow-hidden flex flex-col border border-surface-container-high/40 hover:bg-surface-container-low transition-colors"
+                className="bg-[#f7f9f4] rounded-2xl overflow-hidden flex flex-col border border-[#071a1c]/10 hover:border-[#0f4c47]/30 transition-colors"
               >
                 {/* Activity Top Photo */}
                 <div className="h-32 sm:h-36 w-full relative">
@@ -79,15 +79,15 @@ export default function ItineraryDay({ itinerary, destinationName = "" }: Itiner
 
                 <div className="p-4 sm:p-5 flex flex-col gap-2 flex-1">
                   <div className="flex items-center justify-between">
-                    <span className="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-extrabold uppercase tracking-wide">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#071a1c]/10 text-[#071a1c] text-[11px] font-extrabold uppercase tracking-wide">
                       {timeSlot}
                     </span>
                   </div>
-                  <h5 className="font-bold text-sm sm:text-base text-on-surface">
+                  <h5 className="font-bold text-sm sm:text-base text-[#071a1c]">
                     {actTitle}
                   </h5>
                   {actDesc && (
-                    <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
+                    <p className="text-xs sm:text-sm text-[#071a1c]/70 leading-relaxed">
                       {actDesc}
                     </p>
                   )}
@@ -97,7 +97,7 @@ export default function ItineraryDay({ itinerary, destinationName = "" }: Itiner
           })}
         </div>
       ) : (
-        <div className="p-4 rounded-xl bg-surface-container-low text-xs text-on-surface-variant italic">
+        <div className="p-4 rounded-xl bg-[#f7f9f4] text-xs text-[#071a1c]/60 italic">
           Flexible exploration time scheduled for this day.
         </div>
       )}

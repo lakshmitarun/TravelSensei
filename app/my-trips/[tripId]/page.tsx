@@ -3,10 +3,9 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import TravelSenseiLogo from "@/components/TravelSenseiLogo";
+import Navbar from "@/components/Navbar";
 import { TripDetails, TripItem, ItineraryItem, DeleteTripDialog } from "@/components/trips";
 import { Destination } from "@/lib/recommendations/types";
-import AccountMenu from "@/components/auth/AccountMenu";
 
 export default function TripDetailPage() {
   const params = useParams();
@@ -141,6 +140,9 @@ export default function TripDetailPage() {
       const data = await res.json().catch(() => ({}));
 
       if (res.ok && data.success) {
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("trips-updated"));
+        }
         setShowDeleteDialog(false);
         // Redirect back to /my-trips as user should not remain on a deleted trip
         router.push("/my-trips");
@@ -155,40 +157,16 @@ export default function TripDetailPage() {
   };
 
   return (
-    <div className="bg-surface font-body-md text-on-surface antialiased min-h-screen flex flex-col">
-      {/* 1. TOP NAVBAR */}
-      <header className="sticky top-0 z-50 bg-surface/90 backdrop-blur-md border-b border-surface-container-high/40 shadow-xs">
-        <div className="h-[70px] max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 flex items-center justify-between">
-          <Link href="/" className="inline-flex items-center hover:opacity-95 transition-opacity">
-            <TravelSenseiLogo className="h-9 sm:h-9.5" />
-          </Link>
-
-          <nav className="flex items-center gap-3">
-            <Link
-              href="/my-trips"
-              className="text-on-surface-variant hover:text-on-surface px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors"
-            >
-              My Trips
-            </Link>
-            {isAuthenticated ? (
-              <AccountMenu
-                user={currentUser}
-                onLogoutSuccess={() => {
-                  window.location.href = "/";
-                }}
-                className="ml-1"
-              />
-            ) : (
-              <Link
-                href="/login"
-                className="text-on-surface-variant hover:text-on-surface px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors"
-              >
-                Login
-              </Link>
-            )}
-          </nav>
-        </div>
-      </header>
+    <div className="bg-[#f7f9f4] font-sans text-[#071a1c] antialiased min-h-screen flex flex-col">
+      {/* GLOBAL NAVBAR */}
+      <Navbar
+        activeNav="my-trips"
+        isAuthenticated={isAuthenticated}
+        currentUser={currentUser}
+        onLogoutSuccess={() => {
+          window.location.href = "/";
+        }}
+      />
 
       {/* 2. MAIN CONTENT CONTAINER */}
       <main className="w-full py-6 sm:py-8 pb-20 flex-1 max-w-[960px] mx-auto px-4 sm:px-6 flex flex-col gap-4">
@@ -196,7 +174,7 @@ export default function TripDetailPage() {
         <div className="flex items-center justify-between">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-on-surface-variant hover:text-primary transition-colors py-1 cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#071a1c]/70 hover:text-[#0f4c47] transition-colors py-1 cursor-pointer"
           >
             <span className="material-symbols-outlined text-[18px]">arrow_back</span>
             <span>Back to Home</span>

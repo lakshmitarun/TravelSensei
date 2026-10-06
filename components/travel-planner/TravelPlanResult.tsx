@@ -26,26 +26,26 @@ export default function TravelPlanResult({ data, onReset }: TravelPlanResultProp
   return (
     <div className="w-full flex flex-col gap-8 animate-in fade-in slide-in-from-bottom-6 duration-500" id="trip-result">
       {/* 1. TOP HEADER BANNER */}
-      <div className="bg-gradient-to-br from-primary via-primary-container to-teal-800 text-white rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 -mt-10 -mr-10 w-64 h-64 rounded-full bg-white/10 blur-3xl pointer-events-none"></div>
+      <div className="bg-[#071a1c] text-white rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden border border-[#9ce062]/20">
+        <div className="absolute top-0 right-0 -mt-10 -mr-10 w-64 h-64 rounded-full bg-[#9ce062]/10 blur-3xl pointer-events-none"></div>
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex flex-col gap-2">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-xs font-bold tracking-wide uppercase flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span className="px-3 py-1 rounded-full bg-[#9ce062]/20 backdrop-blur-md text-[#9ce062] text-xs font-extrabold tracking-wide uppercase flex items-center gap-1.5 border border-[#9ce062]/30">
+                <span className="w-2 h-2 rounded-full bg-[#9ce062] animate-pulse"></span>
                 Trip Saved Successfully
               </span>
               {trip?.id && (
-                <span className="text-[11px] text-white/70 font-mono">
+                <span className="text-[11px] text-white/60 font-mono">
                   Ref: {trip.id.slice(0, 8)}...
                 </span>
               )}
             </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
+            <h2 className="font-serif text-3xl sm:text-5xl font-bold tracking-tight text-white">
               {travel_plan.destination.name}
             </h2>
-            <p className="text-white/85 text-sm sm:text-base flex items-center gap-1.5">
-              <span className="material-symbols-outlined text-[18px]">location_on</span>
+            <p className="text-white/80 text-sm sm:text-base flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-[#9ce062] text-[18px]">location_on</span>
               {travel_plan.destination.state_country || "Verified Destination"}
             </p>
           </div>
@@ -55,14 +55,14 @@ export default function TravelPlanResult({ data, onReset }: TravelPlanResultProp
               <>
                 <Link
                   href={`/my-trips/${trip.id}#trip-flights`}
-                  className="bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm rounded-xl px-5 py-2.5 transition-all flex items-center gap-2 shadow-md"
+                  className="bg-[#9ce062] hover:bg-[#8eed5e] text-[#071a1c] font-extrabold text-sm rounded-xl px-5 py-2.5 transition-all flex items-center gap-2 shadow-md hover:-translate-y-0.5 active:translate-y-0"
                 >
                   <span className="material-symbols-outlined text-[18px]">flight</span>
                   <span>Find Flights</span>
                 </Link>
                 <Link
                   href={`/my-trips/${trip.id}#trip-trains`}
-                  className="bg-primary hover:bg-primary-container text-white font-bold text-sm rounded-xl px-5 py-2.5 transition-all flex items-center gap-2 shadow-md border border-white/20"
+                  className="bg-white/10 hover:bg-white/20 text-white font-bold text-sm rounded-xl px-5 py-2.5 transition-all flex items-center gap-2 shadow-md border border-white/15"
                 >
                   <span className="material-symbols-outlined text-[18px]">train</span>
                   <span>Find Trains</span>
@@ -71,7 +71,7 @@ export default function TravelPlanResult({ data, onReset }: TravelPlanResultProp
             )}
             <Link
               href="/my-trips"
-              className="bg-white hover:bg-white/90 text-primary font-bold text-sm rounded-xl px-5 py-2.5 transition-all flex items-center gap-2 shadow-md"
+              className="bg-white hover:bg-white/90 text-[#071a1c] font-bold text-sm rounded-xl px-5 py-2.5 transition-all flex items-center gap-2 shadow-md"
             >
               <span className="material-symbols-outlined text-[18px]">luggage</span>
               <span>Go to My Trips</span>
@@ -79,7 +79,7 @@ export default function TravelPlanResult({ data, onReset }: TravelPlanResultProp
             <Button
               onClick={onReset}
               variant="outline"
-              className="bg-white/15 hover:bg-white/25 border-white/30 text-white backdrop-blur-md font-semibold text-sm rounded-xl px-5 py-2.5 transition-all flex items-center gap-2 shadow-sm"
+              className="bg-white/10 hover:bg-white/20 border-white/20 text-white backdrop-blur-md font-semibold text-sm rounded-xl px-5 py-2.5 transition-all flex items-center gap-2 shadow-sm"
             >
               <span className="material-symbols-outlined text-[18px]">refresh</span>
               Plan Another Trip
@@ -88,24 +88,24 @@ export default function TravelPlanResult({ data, onReset }: TravelPlanResultProp
         </div>
 
         {/* Quick Details Bar */}
-        <div className="mt-6 pt-6 border-t border-white/20 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs sm:text-sm text-white/90">
+        <div className="mt-8 pt-6 border-t border-white/15 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs sm:text-sm text-white/90">
           <div>
-            <span className="text-white/60 block text-[11px] uppercase tracking-wider font-semibold">Travel Date</span>
-            <span className="font-bold text-white text-sm">{trip?.travel_date || "Upcoming"}</span>
+            <span className="text-[#9ce062] block text-[10px] uppercase tracking-wider font-extrabold">Travel Date</span>
+            <span className="font-bold text-white text-sm sm:text-base">{trip?.travel_date || "Upcoming"}</span>
           </div>
           <div>
-            <span className="text-white/60 block text-[11px] uppercase tracking-wider font-semibold">Duration</span>
-            <span className="font-bold text-white text-sm">{travel_plan.days.length} Days</span>
+            <span className="text-[#9ce062] block text-[10px] uppercase tracking-wider font-extrabold">Duration</span>
+            <span className="font-bold text-white text-sm sm:text-base">{travel_plan.days.length} Days</span>
           </div>
           <div>
-            <span className="text-white/60 block text-[11px] uppercase tracking-wider font-semibold">Target Budget</span>
-            <span className="font-bold text-white text-sm">
+            <span className="text-[#9ce062] block text-[10px] uppercase tracking-wider font-extrabold">Target Budget</span>
+            <span className="font-bold text-white text-sm sm:text-base">
               {trip?.budget ? `₹${trip.budget.toLocaleString("en-IN")}` : "Flexible"}
             </span>
           </div>
           <div>
-            <span className="text-white/60 block text-[11px] uppercase tracking-wider font-semibold">Style</span>
-            <span className="font-bold text-white text-sm capitalize">{trip?.travel_style || "Personalized"}</span>
+            <span className="text-[#9ce062] block text-[10px] uppercase tracking-wider font-extrabold">Style</span>
+            <span className="font-bold text-white text-sm sm:text-base capitalize">{trip?.travel_style || "Personalized"}</span>
           </div>
         </div>
       </div>
@@ -113,19 +113,19 @@ export default function TravelPlanResult({ data, onReset }: TravelPlanResultProp
       {/* 2. RECOMMENDATION SCORE & AI SUMMARY */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Recommendation Score Card */}
-        <div className="lg:col-span-4 bg-surface-container-lowest rounded-2xl p-6 shadow-md border border-surface-container-high/60 flex flex-col gap-4">
+        <div className="lg:col-span-4 bg-white rounded-3xl p-6 shadow-md border border-[#071a1c]/10 flex flex-col gap-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#071a1c]/70">
               Match Engine Score
             </span>
-            <span className={`px-3 py-1 rounded-full text-xs font-extrabold ${getScoreColor(score)} shadow-xs`}>
+            <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-[#071a1c] text-[#9ce062] shadow-xs">
               {score} / 100
             </span>
           </div>
 
           <div className="flex flex-col gap-1">
-            <h4 className="font-headline-sm text-lg font-bold text-on-surface">Why It Fits Your Travel Style</h4>
-            <p className="text-xs text-on-surface-variant">
+            <h4 className="text-lg font-bold text-[#071a1c]">Why It Fits Your Travel Style</h4>
+            <p className="text-xs text-[#071a1c]/70 leading-relaxed">
               Deterministic compatibility calculated across travel style, budget tier, pace, and season.
             </p>
           </div>
@@ -133,34 +133,34 @@ export default function TravelPlanResult({ data, onReset }: TravelPlanResultProp
           <div className="flex flex-col gap-2 pt-2">
             {recommendation?.reasons && recommendation.reasons.length > 0 ? (
               recommendation.reasons.map((reason, idx) => (
-                <div key={idx} className="flex items-start gap-2 text-xs text-on-surface bg-surface-container-low p-2.5 rounded-xl border border-surface-container-high/40">
-                  <span className="material-symbols-outlined text-primary text-[16px] shrink-0 mt-0.5">check_circle</span>
-                  <span>{reason}</span>
+                <div key={idx} className="flex items-start gap-2 text-xs text-[#071a1c] bg-[#f7f9f4] p-3 rounded-xl border border-[#071a1c]/10">
+                  <span className="material-symbols-outlined text-[#0f4c47] text-[16px] shrink-0 mt-0.5">check_circle</span>
+                  <span className="leading-snug">{reason}</span>
                 </div>
               ))
             ) : (
-              <p className="text-xs text-on-surface-variant italic">Strong overall match for your selected criteria.</p>
+              <p className="text-xs text-[#071a1c]/60 italic">Strong overall match for your selected criteria.</p>
             )}
           </div>
         </div>
 
         {/* AI Trip Overview Summary */}
-        <div className="lg:col-span-8 bg-surface-container-lowest rounded-2xl p-6 shadow-md border border-surface-container-high/60 flex flex-col gap-3">
+        <div className="lg:col-span-8 bg-white rounded-3xl p-6 shadow-md border border-[#071a1c]/10 flex flex-col gap-3">
           <div className="flex items-center gap-2">
             <span className="text-xl">✨</span>
-            <h3 className="font-headline-sm text-lg font-bold text-on-surface">Trip Overview</h3>
+            <h3 className="text-lg font-bold text-[#071a1c]">Trip Overview</h3>
           </div>
-          <p className="text-on-surface-variant text-sm sm:text-base leading-relaxed">
+          <p className="text-[#071a1c]/80 text-sm sm:text-base leading-relaxed">
             {travel_plan.summary}
           </p>
-          <div className="pt-3 flex flex-wrap gap-2 text-xs text-on-surface-variant">
-            <span className="px-3 py-1 rounded-lg bg-surface-container-low border border-surface-container-high/40 flex items-center gap-1">
+          <div className="pt-3 flex flex-wrap gap-2 text-xs text-[#071a1c]">
+            <span className="px-3.5 py-1.5 rounded-xl bg-[#f7f9f4] border border-[#071a1c]/10 flex items-center gap-1.5 font-medium">
               🗓️ {travel_plan.days.length} Day Schedule
             </span>
-            <span className="px-3 py-1 rounded-lg bg-surface-container-low border border-surface-container-high/40 flex items-center gap-1">
+            <span className="px-3.5 py-1.5 rounded-xl bg-[#f7f9f4] border border-[#071a1c]/10 flex items-center gap-1.5 font-medium">
               💡 {travel_plan.travel_tips.length} Local Tips
             </span>
-            <span className="px-3 py-1 rounded-lg bg-surface-container-low border border-surface-container-high/40 flex items-center gap-1">
+            <span className="px-3.5 py-1.5 rounded-xl bg-[#f7f9f4] border border-[#071a1c]/10 flex items-center gap-1.5 font-medium">
               💰 Budget Notes Included
             </span>
           </div>
@@ -171,12 +171,12 @@ export default function TravelPlanResult({ data, onReset }: TravelPlanResultProp
       <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-primary text-[24px]">calendar_today</span>
-            <h3 className="font-headline-md text-xl sm:text-2xl font-bold text-on-surface">
+            <span className="material-symbols-outlined text-[#0f4c47] text-[24px]">calendar_today</span>
+            <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#071a1c]">
               Day-by-Day Itinerary
             </h3>
           </div>
-          <span className="text-xs text-on-surface-variant font-medium">
+          <span className="text-xs text-[#071a1c]/60 font-medium">
             Sequential day timeline
           </span>
         </div>
@@ -185,24 +185,24 @@ export default function TravelPlanResult({ data, onReset }: TravelPlanResultProp
           {travel_plan.days.map((dayItem) => (
             <div
               key={dayItem.day}
-              className="bg-surface-container-lowest rounded-2xl p-6 shadow-md border border-surface-container-high/60 flex flex-col gap-4 relative overflow-hidden transition-all hover:shadow-lg"
+              className="bg-white rounded-3xl p-6 shadow-md border border-[#071a1c]/10 flex flex-col gap-4 relative overflow-hidden transition-all hover:shadow-lg"
             >
               {/* Day Header Badge */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-surface-container-high/40">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#071a1c]/10">
                 <div className="flex items-center gap-3">
-                  <span className="w-10 h-10 rounded-xl bg-primary text-white font-extrabold text-sm flex items-center justify-center shadow-sm">
+                  <span className="w-11 h-11 rounded-2xl bg-[#071a1c] text-[#9ce062] font-extrabold text-sm flex items-center justify-center shadow-sm">
                     D{dayItem.day}
                   </span>
                   <div>
-                    <span className="text-xs font-bold text-primary uppercase tracking-wider block">
+                    <span className="text-xs font-bold text-[#0f4c47] uppercase tracking-wider block">
                       Day {dayItem.day}
                     </span>
-                    <h4 className="font-headline-sm text-base sm:text-lg font-bold text-on-surface">
+                    <h4 className="text-base sm:text-lg font-bold text-[#071a1c]">
                       {dayItem.title}
                     </h4>
                   </div>
                 </div>
-                <span className="text-xs text-on-surface-variant font-medium">
+                <span className="text-xs text-[#071a1c]/60 font-medium">
                   {dayItem.activities?.length || 0} Scheduled Activities
                 </span>
               </div>
@@ -213,23 +213,23 @@ export default function TravelPlanResult({ data, onReset }: TravelPlanResultProp
                   dayItem.activities.map((act, actIdx) => (
                     <div
                       key={actIdx}
-                      className="bg-surface-container-low/70 rounded-xl p-4 flex flex-col gap-2 border border-surface-container-high/40"
+                      className="bg-[#f7f9f4] rounded-2xl p-4 flex flex-col gap-2 border border-[#071a1c]/10 hover:border-[#0f4c47]/30 transition-all"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-bold uppercase tracking-wide">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#071a1c]/10 text-[#071a1c] text-[11px] font-extrabold uppercase tracking-wide">
                           {act.time || "Activity"}
                         </span>
                       </div>
-                      <h5 className="font-bold text-sm text-on-surface">
+                      <h5 className="font-bold text-sm text-[#071a1c]">
                         {act.activity}
                       </h5>
-                      <p className="text-xs text-on-surface-variant leading-relaxed">
+                      <p className="text-xs text-[#071a1c]/70 leading-relaxed">
                         {act.description}
                       </p>
                     </div>
                   ))
                 ) : (
-                  <p className="text-xs text-on-surface-variant italic">Free exploration time.</p>
+                  <p className="text-xs text-[#071a1c]/60 italic">Free exploration time.</p>
                 )}
               </div>
             </div>
@@ -240,66 +240,66 @@ export default function TravelPlanResult({ data, onReset }: TravelPlanResultProp
       {/* 4. BUDGET NOTES & TRAVEL TIPS */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Budget Notes */}
-        <div className="bg-surface-container-lowest rounded-2xl p-6 shadow-md border border-surface-container-high/60 flex flex-col gap-3">
-          <div className="flex items-center gap-2 text-primary font-bold text-base">
-            <span className="material-symbols-outlined text-[20px]">payments</span>
+        <div className="bg-white rounded-3xl p-6 shadow-md border border-[#071a1c]/10 flex flex-col gap-3">
+          <div className="flex items-center gap-2 text-[#071a1c] font-bold text-base">
+            <span className="material-symbols-outlined text-[#0f4c47] text-[20px]">payments</span>
             <h4>Budget &amp; Cost Insights</h4>
           </div>
           <div className="flex flex-col gap-2.5 pt-1">
             {travel_plan.budget_notes && travel_plan.budget_notes.length > 0 ? (
               travel_plan.budget_notes.map((note, idx) => (
-                <div key={idx} className="flex items-start gap-2 text-xs text-on-surface-variant leading-relaxed">
-                  <span className="text-primary font-bold">•</span>
+                <div key={idx} className="flex items-start gap-2 text-xs text-[#071a1c]/80 leading-relaxed">
+                  <span className="text-[#0f4c47] font-bold">•</span>
                   <span>{note}</span>
                 </div>
               ))
             ) : (
-              <p className="text-xs text-on-surface-variant">Standard regional costs apply.</p>
+              <p className="text-xs text-[#071a1c]/60">Standard regional costs apply.</p>
             )}
           </div>
-          <p className="text-[11px] text-on-surface-variant/70 italic pt-2 border-t border-surface-container-high/40">
+          <p className="text-[11px] text-[#071a1c]/50 italic pt-2 border-t border-[#071a1c]/10">
             * AI-generated planning estimations. Actual prices may fluctuate by season and booking dates.
           </p>
         </div>
 
         {/* Travel Tips */}
-        <div className="bg-surface-container-lowest rounded-2xl p-6 shadow-md border border-surface-container-high/60 flex flex-col gap-3">
-          <div className="flex items-center gap-2 text-primary font-bold text-base">
-            <span className="material-symbols-outlined text-[20px]">lightbulb</span>
+        <div className="bg-white rounded-3xl p-6 shadow-md border border-[#071a1c]/10 flex flex-col gap-3">
+          <div className="flex items-center gap-2 text-[#071a1c] font-bold text-base">
+            <span className="material-symbols-outlined text-[#0f4c47] text-[20px]">lightbulb</span>
             <h4>Local Travel Tips &amp; Etiquette</h4>
           </div>
           <div className="flex flex-col gap-2.5 pt-1">
             {travel_plan.travel_tips && travel_plan.travel_tips.length > 0 ? (
               travel_plan.travel_tips.map((tip, idx) => (
-                <div key={idx} className="flex items-start gap-2 text-xs text-on-surface-variant leading-relaxed">
-                  <span className="text-primary font-bold">✓</span>
+                <div key={idx} className="flex items-start gap-2 text-xs text-[#071a1c]/80 leading-relaxed">
+                  <span className="text-[#0f4c47] font-bold">✓</span>
                   <span>{tip}</span>
                 </div>
               ))
             ) : (
-              <p className="text-xs text-on-surface-variant">Follow local guidelines and respectful travel practices.</p>
+              <p className="text-xs text-[#071a1c]/60">Follow local guidelines and respectful travel practices.</p>
             )}
           </div>
         </div>
       </div>
 
       {/* 5. BOTTOM ACTION BAR */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-6 bg-surface-container-low rounded-2xl border border-surface-container-high/50">
-        <div className="flex items-center gap-2 text-xs text-on-surface-variant">
-          <span className="material-symbols-outlined text-emerald-600 text-[18px]">verified</span>
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-6 bg-white rounded-3xl border border-[#071a1c]/10 shadow-sm">
+        <div className="flex items-center gap-2 text-xs text-[#071a1c]/80">
+          <span className="material-symbols-outlined text-[#0f4c47] text-[18px]">verified</span>
           <span>This plan is stored in your account database under Ref #{trip?.id ? trip.id.slice(0, 8) : "SAVED"}.</span>
         </div>
         <div className="flex items-center gap-3">
           <Link
             href="/my-trips"
-            className="bg-surface-container hover:bg-surface-container-high text-on-surface font-semibold text-sm px-5 py-2.5 rounded-xl border border-surface-container-high/60 transition-all flex items-center gap-2"
+            className="bg-[#f7f9f4] hover:bg-[#071a1c]/10 text-[#071a1c] font-semibold text-sm px-5 py-2.5 rounded-xl border border-[#071a1c]/15 transition-all flex items-center gap-2"
           >
             <span className="material-symbols-outlined text-[18px]">luggage</span>
             <span>Go to My Trips</span>
           </Link>
           <Button
             onClick={onReset}
-            className="bg-primary hover:bg-primary-container text-white font-semibold text-sm px-6 py-2.5 rounded-xl shadow-md transition-all flex items-center gap-2"
+            className="bg-[#9ce062] hover:bg-[#8eed5e] text-[#071a1c] font-bold text-sm px-6 py-2.5 rounded-xl shadow-md transition-all flex items-center gap-2 cursor-pointer hover:-translate-y-0.5 active:translate-y-0"
           >
             <span>Plan Another Trip</span>
             <span className="material-symbols-outlined text-[16px]">arrow_forward</span>

@@ -156,7 +156,7 @@ export default function LoginForm() {
       <div className="mb-6">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-on-surface-variant hover:text-primary transition-colors py-1 px-2 rounded-lg hover:bg-surface-container"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#071a1c]/70 hover:text-[#0f4c47] transition-colors py-1 px-2.5 rounded-xl hover:bg-[#071a1c]/5"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to TravelSensei</span>
@@ -164,16 +164,19 @@ export default function LoginForm() {
       </div>
 
       {/* Main Card */}
-      <div className="bg-surface-container-lowest rounded-3xl border border-surface-container-high/70 shadow-xl p-7 sm:p-9">
+      <div className="bg-white rounded-3xl border border-[#071a1c]/10 shadow-2xl p-7 sm:p-9 relative overflow-hidden">
+        {/* Decorative corner glow */}
+        <div className="absolute top-0 right-0 w-32 h-32 bg-[#9ce062]/10 rounded-full blur-2xl pointer-events-none"></div>
+
         {/* Brand & Heading */}
-        <div className="flex flex-col items-center text-center mb-7">
+        <div className="flex flex-col items-center text-center mb-7 relative z-10">
           <Link href="/" className="mb-4 hover:opacity-95 transition-opacity">
             <TravelSenseiLogo className="h-10" />
           </Link>
-          <h1 className="font-headline-lg text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight">
+          <h1 className="font-serif text-3xl font-bold text-[#071a1c] tracking-tight">
             Welcome back
           </h1>
-          <p className="font-body-sm text-on-surface-variant mt-1.5 max-w-xs">
+          <p className="text-xs sm:text-sm text-[#071a1c]/70 mt-1.5 max-w-xs">
             Sign in to continue planning your next journey.
           </p>
         </div>
@@ -182,7 +185,7 @@ export default function LoginForm() {
         {bannerNotice && (
           <div
             role="status"
-            className="mb-5 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-start gap-2.5 text-emerald-800 text-xs sm:text-sm font-semibold animate-in fade-in duration-200"
+            className="mb-5 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-start gap-2.5 text-emerald-900 text-xs sm:text-sm font-semibold animate-in fade-in duration-200"
           >
             <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
             <span className="flex-1">{bannerNotice}</span>
@@ -193,7 +196,7 @@ export default function LoginForm() {
         {resendSuccess && (
           <div
             role="status"
-            className="mb-5 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-start gap-2.5 text-emerald-800 text-xs sm:text-sm font-semibold animate-in fade-in duration-200"
+            className="mb-5 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-start gap-2.5 text-emerald-900 text-xs sm:text-sm font-semibold animate-in fade-in duration-200"
           >
             <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
             <span className="flex-1">{resendSuccess}</span>
@@ -204,11 +207,11 @@ export default function LoginForm() {
         {error && (
           <div
             role="alert"
-            className="mb-5 p-3.5 rounded-xl bg-error-container/40 border border-error/20 flex flex-col gap-2 text-error text-xs sm:text-sm font-medium animate-in fade-in duration-200"
+            className="mb-5 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex flex-col gap-2 text-rose-900 text-xs sm:text-sm font-medium animate-in fade-in duration-200"
           >
             <div className="flex items-start gap-2.5">
-              <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
-              <span className="flex-1">{error}</span>
+              <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0 mt-0.5" />
+              <span className="flex-1 font-semibold">{error}</span>
             </div>
 
             {showResendOption && email && (
@@ -217,7 +220,7 @@ export default function LoginForm() {
                 onClick={handleResendConfirmation}
                 disabled={resendLoading}
                 variant="outline"
-                className="mt-1 w-full h-8 text-xs font-bold border-error/30 text-error hover:bg-error/10 rounded-lg flex items-center justify-center gap-1.5"
+                className="mt-1 w-full h-8 text-xs font-bold border-rose-300 text-rose-800 hover:bg-rose-100 rounded-xl flex items-center justify-center gap-1.5"
               >
                 {resendLoading ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -231,14 +234,14 @@ export default function LoginForm() {
         )}
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4.5" noValidate>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4 relative z-10" noValidate>
           {/* Email Field */}
           <div className="flex flex-col gap-1.5">
             <label
               htmlFor="login-email"
-              className="font-label-lg text-xs font-bold text-on-surface flex items-center gap-1.5"
+              className="text-xs font-bold text-[#071a1c] flex items-center gap-1.5"
             >
-              <Mail className="w-3.5 h-3.5 text-primary" />
+              <Mail className="w-3.5 h-3.5 text-[#0f4c47]" />
               <span>Email</span>
             </label>
             <Input
@@ -251,7 +254,7 @@ export default function LoginForm() {
               disabled={isLoading}
               autoComplete="email"
               required
-              className="bg-surface-container-low focus:bg-surface text-sm h-11"
+              className="bg-[#f7f9f4] border-[#071a1c]/15 focus:bg-white text-sm h-11 rounded-xl text-[#071a1c] placeholder:text-[#071a1c]/40"
             />
           </div>
 
@@ -260,9 +263,9 @@ export default function LoginForm() {
             <div className="flex items-center justify-between">
               <label
                 htmlFor="login-password"
-                className="font-label-lg text-xs font-bold text-on-surface flex items-center gap-1.5"
+                className="text-xs font-bold text-[#071a1c] flex items-center gap-1.5"
               >
-                <Lock className="w-3.5 h-3.5 text-primary" />
+                <Lock className="w-3.5 h-3.5 text-[#0f4c47]" />
                 <span>Password</span>
               </label>
             </div>
@@ -277,7 +280,7 @@ export default function LoginForm() {
                 disabled={isLoading}
                 autoComplete="current-password"
                 required
-                className="bg-surface-container-low focus:bg-surface text-sm h-11 pr-11"
+                className="bg-[#f7f9f4] border-[#071a1c]/15 focus:bg-white text-sm h-11 pr-11 rounded-xl text-[#071a1c] placeholder:text-[#071a1c]/40"
               />
               <button
                 type="button"
@@ -285,12 +288,12 @@ export default function LoginForm() {
                 disabled={isLoading}
                 aria-label={showPassword ? "Hide password" : "Show password"}
                 aria-pressed={showPassword}
-                className="absolute right-0 top-0 bottom-0 px-3.5 flex items-center justify-center text-on-surface-variant hover:text-on-surface focus:outline-none focus:text-primary transition-colors disabled:opacity-50"
+                className="absolute right-0 top-0 bottom-0 px-3.5 flex items-center justify-center text-[#071a1c]/60 hover:text-[#071a1c] focus:outline-none transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {showPassword ? (
-                  <EyeOff className="w-4 h-4 text-on-surface-variant" />
+                  <EyeOff className="w-4 h-4 text-[#071a1c]/60" />
                 ) : (
-                  <Eye className="w-4 h-4 text-on-surface-variant" />
+                  <Eye className="w-4 h-4 text-[#071a1c]/60" />
                 )}
               </button>
             </div>
@@ -300,11 +303,11 @@ export default function LoginForm() {
           <Button
             type="submit"
             disabled={isLoading}
-            className="w-full h-11 mt-2 bg-primary hover:bg-primary-container text-on-primary font-bold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2"
+            className="w-full h-12 mt-2 bg-[#9ce062] hover:bg-[#8eed5e] text-[#071a1c] font-extrabold text-sm rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer hover:-translate-y-0.5 active:translate-y-0"
           >
             {isLoading ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="w-4 h-4 animate-spin text-[#071a1c]" />
                 <span>Signing in...</span>
               </>
             ) : (
@@ -314,11 +317,11 @@ export default function LoginForm() {
         </form>
 
         {/* Footer / Link to Signup */}
-        <div className="mt-6 pt-5 border-t border-surface-container-high/60 text-center text-xs font-medium text-on-surface-variant">
+        <div className="mt-6 pt-5 border-t border-[#071a1c]/10 text-center text-xs font-medium text-[#071a1c]/70 relative z-10">
           Don&apos;t have an account?{" "}
           <Link
             href="/signup"
-            className="font-bold text-primary hover:text-primary-container hover:underline transition-colors"
+            className="font-bold text-[#0f4c47] hover:underline transition-colors"
           >
             Create one
           </Link>

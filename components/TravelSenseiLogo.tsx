@@ -3,11 +3,13 @@ import React from "react";
 interface LogoProps {
   className?: string;
   iconOnly?: boolean;
+  theme?: "light" | "dark" | "default";
 }
 
-export default function TravelSenseiLogo({ className = "h-10", iconOnly = false }: LogoProps) {
+export default function TravelSenseiLogo({ className = "h-10", iconOnly = false, theme = "default" }: LogoProps) {
+  const isDark = theme === "dark";
   return (
-    <div className={`inline-flex items-center gap-3 ${className}`}>
+    <div className={`inline-flex items-center gap-2.5 ${className}`}>
       {/* TS Compass + Jet + Mountain Emblem */}
       <svg
         viewBox="0 0 500 500"
@@ -82,9 +84,14 @@ export default function TravelSenseiLogo({ className = "h-10", iconOnly = false 
       </svg>
 
       {!iconOnly && (
-        <span className="font-extrabold text-2xl tracking-tight text-on-surface font-sans">
-          TravelSensei
-        </span>
+        <div className="flex flex-col leading-none">
+          <span className={`font-extrabold text-xl sm:text-2xl tracking-tight font-sans ${isDark ? "text-white" : "text-[#071a1c]"}`}>
+            Travel<span className="text-[#9ce062]">Sensei</span>
+          </span>
+          <span className={`text-[9px] font-bold uppercase tracking-[0.25em] ${isDark ? "text-white/60" : "text-[#0f4c47]"}`}>
+            Travel & Tours
+          </span>
+        </div>
       )}
     </div>
   );

@@ -47,10 +47,10 @@ export default function CuratedCategoryTabs({
             aria-selected={isActive}
             aria-controls="curated-recommendations-list"
             onClick={() => onSelectCategory(tab.id)}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-primary ${
+            className={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#071a1c] ${
               isActive
-                ? "bg-primary text-on-primary shadow-sm font-bold scale-[1.02]"
-                : "bg-surface-container text-on-surface hover:bg-surface-container-high hover:text-on-surface"
+                ? "bg-[#071a1c] text-[#9ce062] shadow-sm scale-[1.02]"
+                : "bg-[#f7f9f4] text-[#071a1c]/80 hover:bg-[#071a1c]/10 hover:text-[#071a1c] border border-[#071a1c]/10"
             }`}
           >
             {tab.label} {tab.count > 0 ? `(${tab.count})` : ""}

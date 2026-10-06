@@ -260,41 +260,44 @@ export default function CuratedRecommendations({
   const paginatedItems = filteredItems.slice(startIndex, startIndex + CURATED_PAGE_SIZE);
 
   return (
-    <section className={`w-full py-20 bg-surface-container-low ${className}`} id="recommendations">
-      <div className="max-w-[1440px] mx-auto px-margin-mobile lg:px-margin">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
+    <section className={`w-full py-20 bg-[#f7f9f4] ${className}`} id="recommendations">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           {/* LEFT: Copy & Highlights */}
-          <div className="lg:col-span-5 flex flex-col gap-space-md">
-            <span className="font-label-sm text-label-sm uppercase tracking-widest text-primary font-bold">
-              Curated Just For You
-            </span>
-            <h2 className="font-headline-xl-mobile lg:font-headline-xl text-headline-xl-mobile lg:text-headline-xl text-on-surface font-bold leading-tight">
+          <div className="lg:col-span-5 flex flex-col gap-5">
+            <div className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#9ce062]"></span>
+              <span className="text-xs uppercase tracking-widest text-[#0f4c47] font-extrabold">
+                Curated Just For You
+              </span>
+            </div>
+            <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl text-[#071a1c] font-bold leading-tight">
               Not just recommendations.
               <br />
-              Recommendations made for you.
+              <span className="italic font-normal">Recommendations</span> made for you.
             </h2>
-            <p className="font-body-lg text-body-lg text-on-surface-variant">
+            <p className="text-base sm:text-lg text-[#071a1c]/70 leading-relaxed">
               Generic top-10 lists result in crowded tourist traps and wasted travel time. TravelSensei analyzes your selected destination, travel style, duration, and budget to surface genuine local attractions, authentic restaurants, and cultural spots.
             </p>
-            <div className="space-y-3 pt-space-xs">
-              <div className="flex items-start gap-3">
-                <span className="material-symbols-outlined text-primary text-[22px] mt-0.5">
-                  verified
+            <div className="space-y-4 pt-2">
+              <div className="flex items-start gap-3.5">
+                <span className="w-8 h-8 rounded-xl bg-[#071a1c] text-[#9ce062] flex items-center justify-center shrink-0 shadow-xs">
+                  <span className="material-symbols-outlined text-[18px]">verified</span>
                 </span>
                 <div>
-                  <h4 className="font-headline-sm text-headline-sm text-on-surface">Vibe & Tempo Alignment</h4>
-                  <p className="font-body-sm text-body-sm text-on-surface-variant">
+                  <h4 className="font-bold text-base text-[#071a1c]">Vibe &amp; Tempo Alignment</h4>
+                  <p className="text-sm text-[#071a1c]/70 leading-relaxed">
                     Whether you prefer slow morning coffees or active sightseeing, recommendations adjust to your desired pace.
                   </p>
                 </div>
               </div>
-              <div className="flex items-start gap-3">
-                <span className="material-symbols-outlined text-primary text-[22px] mt-0.5">
-                  verified
+              <div className="flex items-start gap-3.5">
+                <span className="w-8 h-8 rounded-xl bg-[#071a1c] text-[#9ce062] flex items-center justify-center shrink-0 shadow-xs">
+                  <span className="material-symbols-outlined text-[18px]">verified</span>
                 </span>
                 <div>
-                  <h4 className="font-headline-sm text-headline-sm text-on-surface">Authentic Local Discovery</h4>
-                  <p className="font-body-sm text-body-sm text-on-surface-variant">
+                  <h4 className="font-bold text-base text-[#071a1c]">Authentic Local Discovery</h4>
+                  <p className="text-sm text-[#071a1c]/70 leading-relaxed">
                     Curated directly from verified local places, historical monuments, culinary spots, and cultural venues.
                   </p>
                 </div>
@@ -304,19 +307,19 @@ export default function CuratedRecommendations({
 
           {/* RIGHT: Live Interactive Simulation Card */}
           <div className="lg:col-span-7">
-            <div className="bg-surface-container-lowest rounded-2xl p-space-lg lg:p-space-xl shadow-xl flex flex-col gap-space-md border border-surface-container-high/40">
+            <div className="bg-white rounded-3xl p-6 sm:p-8 lg:p-10 shadow-xl flex flex-col gap-5 border border-[#071a1c]/10">
               {/* Header Context Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-space-sm pb-space-sm border-b border-surface-container">
-                <div className="flex items-center gap-space-sm relative flex-wrap">
-                  <div className="w-3 h-3 rounded-full bg-primary animate-ping shrink-0"></div>
-                  <span className="font-label-lg text-label-lg text-on-surface font-bold flex items-center gap-2 flex-wrap">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#071a1c]/10">
+                <div className="flex items-center gap-3 relative flex-wrap">
+                  <div className="w-3 h-3 rounded-full bg-[#9ce062] animate-ping shrink-0"></div>
+                  <span className="text-sm sm:text-base text-[#071a1c] font-bold flex items-center gap-2 flex-wrap">
                     <span>
                       Live Simulation: {currentDestination.name}, {currentDestination.state_country} • {currentDestination.duration} Days
                     </span>
                     {currentDestination.tripId && (
                       <span
                         id="curated-my-trip-badge"
-                        className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary/15 text-primary text-[11px] font-bold tracking-normal shadow-2xs border border-primary/20"
+                        className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#9ce062]/20 text-[#071a1c] text-[11px] font-extrabold tracking-normal border border-[#9ce062]/30"
                         title="Personalized to your saved trip details"
                       >
                         <span className="material-symbols-outlined text-[13px]">luggage</span>
@@ -331,7 +334,7 @@ export default function CuratedRecommendations({
                       type="button"
                       id="destination-switch-btn"
                       onClick={() => setIsDestinationSelectorOpen(!isDestinationSelectorOpen)}
-                      className="text-xs font-semibold text-primary hover:text-primary-container underline ml-1 cursor-pointer"
+                      className="text-xs font-bold text-[#0f4c47] hover:text-[#071a1c] underline ml-1 cursor-pointer"
                       title="Switch destination simulation"
                     >
                       Change
@@ -341,21 +344,21 @@ export default function CuratedRecommendations({
                     {isDestinationSelectorOpen && (
                       <div
                         id="destination-selector-dropdown"
-                        className={`absolute top-full mt-2 w-[min(18rem,calc(100vw-24px))] max-w-[calc(100vw-24px)] bg-surface-container-lowest rounded-xl shadow-xl border border-surface-container-high z-30 p-2 animate-in fade-in zoom-in-95 duration-150 max-h-80 overflow-y-auto ${
+                        className={`absolute top-full mt-2 w-[min(18rem,calc(100vw-24px))] max-w-[calc(100vw-24px)] bg-white rounded-2xl shadow-2xl border border-[#071a1c]/15 z-30 p-2 animate-in fade-in zoom-in-95 duration-150 max-h-80 overflow-y-auto ${
                           dropdownAlignment === "left" ? "left-0" : "right-0"
                         }`}
                       >
                         {/* Section: My Saved Trips */}
-                        <div className="text-[11px] font-bold text-primary uppercase px-2 py-1 tracking-wider flex items-center justify-between">
+                        <div className="text-[11px] font-bold text-[#071a1c] uppercase px-2.5 py-1.5 tracking-wider flex items-center justify-between border-b border-[#071a1c]/10 mb-1">
                           <div className="flex items-center gap-1.5">
-                            <span className="material-symbols-outlined text-[14px]">luggage</span>
+                            <span className="material-symbols-outlined text-[15px] text-[#0f4c47]">luggage</span>
                             <span>MY SAVED TRIPS ({userTrips.length})</span>
                           </div>
                         </div>
 
                         {/* Saved Trips List */}
                         {userTrips.length > 0 ? (
-                          <div className="space-y-1 mt-1">
+                          <div className="space-y-1">
                             {userTrips.map((trip) => {
                               const isSelected = currentDestination.tripId === trip.tripId;
                               return (
@@ -363,15 +366,15 @@ export default function CuratedRecommendations({
                                   key={trip.tripId}
                                   type="button"
                                   onClick={() => handleSelectTrip(trip)}
-                                  className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors flex items-center justify-between group cursor-pointer ${
+                                  className={`w-full text-left px-3 py-2 rounded-xl text-xs font-medium transition-colors flex items-center justify-between group cursor-pointer ${
                                     isSelected
-                                      ? "bg-primary/10 text-primary font-bold border border-primary/20"
-                                      : "text-on-surface hover:bg-surface-container"
+                                      ? "bg-[#071a1c] text-white font-bold"
+                                      : "text-[#071a1c] hover:bg-[#f7f9f4]"
                                   }`}
                                 >
                                   <div className="flex flex-col min-w-0 pr-2">
-                                    <span className="truncate font-semibold text-[13px]">{trip.name}, {trip.state_country}</span>
-                                    <span className="text-[10px] text-on-surface-variant flex items-center gap-1.5 mt-0.5">
+                                    <span className={`truncate font-semibold text-[13px] ${isSelected ? "text-white" : "text-[#071a1c]"}`}>{trip.name}, {trip.state_country}</span>
+                                    <span className={`text-[10px] flex items-center gap-1.5 mt-0.5 ${isSelected ? "text-white/70" : "text-[#071a1c]/60"}`}>
                                       <span>{trip.duration} Days</span>
                                       {trip.travel_style && <span>• {trip.travel_style}</span>}
                                       {trip.travel_date && (
@@ -380,25 +383,25 @@ export default function CuratedRecommendations({
                                     </span>
                                   </div>
                                   {isSelected && (
-                                    <span className="material-symbols-outlined text-[16px] text-primary shrink-0">check</span>
+                                    <span className="material-symbols-outlined text-[16px] text-[#9ce062] shrink-0">check_circle</span>
                                   )}
                                 </button>
                               );
                             })}
                           </div>
                         ) : isLoadingTrips ? (
-                          <div className="px-3 py-3 text-[11px] text-on-surface-variant flex items-center gap-2">
-                            <span className="inline-block w-3.5 h-3.5 border-2 border-primary border-t-transparent rounded-full animate-spin"></span>
+                          <div className="px-3 py-3 text-[11px] text-[#071a1c]/70 flex items-center gap-2">
+                            <span className="inline-block w-3.5 h-3.5 border-2 border-[#0f4c47] border-t-transparent rounded-full animate-spin"></span>
                             <span>Loading your trips...</span>
                           </div>
                         ) : (
                           /* Empty State */
-                          <div className="px-3 py-4 text-center text-xs text-on-surface-variant">
-                            <span className="material-symbols-outlined text-[20px] text-on-surface-variant/60 block mb-1 mx-auto">
+                          <div className="px-3 py-4 text-center text-xs text-[#071a1c]/70">
+                            <span className="material-symbols-outlined text-[22px] text-[#071a1c]/40 block mb-1 mx-auto">
                               luggage
                             </span>
-                            <p className="font-semibold text-on-surface">No saved trips yet</p>
-                            <p className="text-[11px] text-on-surface-variant mt-0.5">
+                            <p className="font-bold text-[#071a1c]">No saved trips yet</p>
+                            <p className="text-[11px] text-[#071a1c]/60 mt-0.5">
                               Plan and save a trip to view personalized recommendations.
                             </p>
                           </div>
@@ -420,17 +423,17 @@ export default function CuratedRecommendations({
               <div id="curated-recommendations-list" className="min-h-[220px]">
                 {isLoading ? (
                   /* Loading Skeletons (4 cards) */
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-md" id="curated-loading-skeleton">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4" id="curated-loading-skeleton">
                     {[1, 2, 3, 4].map((i) => (
                       <div
                         key={i}
-                        className="bg-surface-container-low rounded-xl p-3.5 sm:p-4 flex gap-3.5 items-start animate-pulse"
+                        className="bg-[#f7f9f4] rounded-2xl p-4 flex gap-4 items-start animate-pulse border border-[#071a1c]/10"
                       >
-                        <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg bg-surface-container-high/60 shrink-0"></div>
+                        <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-[#071a1c]/10 shrink-0"></div>
                         <div className="flex flex-col gap-2 flex-1 pt-1">
-                          <div className="h-4 bg-surface-container-high/70 rounded-md w-3/4"></div>
-                          <div className="h-3 bg-surface-container-high/50 rounded-md w-1/2"></div>
-                          <div className="h-3 bg-surface-container-high/40 rounded-md w-5/6"></div>
+                          <div className="h-4 bg-[#071a1c]/10 rounded-md w-3/4"></div>
+                          <div className="h-3 bg-[#071a1c]/10 rounded-md w-1/2"></div>
+                          <div className="h-3 bg-[#071a1c]/5 rounded-md w-5/6"></div>
                         </div>
                       </div>
                     ))}
@@ -439,7 +442,7 @@ export default function CuratedRecommendations({
                   /* Error State */
                   <div
                     id="curated-error-state"
-                    className="bg-rose-50 border border-rose-200 rounded-xl p-6 text-center flex flex-col items-center justify-center gap-3 text-rose-900"
+                    className="bg-rose-50 border border-rose-200 rounded-2xl p-6 text-center flex flex-col items-center justify-center gap-3 text-rose-900"
                   >
                     <span className="material-symbols-outlined text-rose-600 text-[28px]">
                       error_outline
@@ -453,7 +456,7 @@ export default function CuratedRecommendations({
                     <button
                       type="button"
                       onClick={() => fetchCuratedData(currentDestination)}
-                      className="px-4 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg transition-colors cursor-pointer shadow-sm"
+                      className="px-4 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer shadow-sm"
                     >
                       Retry
                     </button>
@@ -462,22 +465,22 @@ export default function CuratedRecommendations({
                   /* Empty State */
                   <div
                     id="curated-empty-state"
-                    className="bg-surface-container-low rounded-xl p-8 text-center flex flex-col items-center justify-center gap-2 text-on-surface-variant"
+                    className="bg-[#f7f9f4] rounded-2xl p-8 text-center flex flex-col items-center justify-center gap-2 text-[#071a1c]/70 border border-[#071a1c]/10"
                   >
-                    <span className="material-symbols-outlined text-[32px] text-on-surface-variant/60">
+                    <span className="material-symbols-outlined text-[32px] text-[#071a1c]/40">
                       travel_explore
                     </span>
-                    <p className="text-sm font-semibold text-on-surface">
+                    <p className="text-sm font-bold text-[#071a1c]">
                       No curated places found for this category.
                     </p>
-                    <p className="text-xs text-on-surface-variant max-w-sm">
+                    <p className="text-xs text-[#071a1c]/60 max-w-sm">
                       Try selecting &quot;All Picks&quot; or explore another destination to see real attractions, restaurants, and events.
                     </p>
                     {activeCategory !== "all" && (
                       <button
                         type="button"
                         onClick={() => handleCategorySelect("all")}
-                        className="mt-2 text-xs font-bold text-primary hover:underline cursor-pointer"
+                        className="mt-2 text-xs font-bold text-[#0f4c47] hover:underline cursor-pointer"
                       >
                         View All Picks
                       </button>
@@ -485,8 +488,8 @@ export default function CuratedRecommendations({
                   </div>
                 ) : (
                   /* Real Cards Grid (Exactly 4 per page) */
-                  <div className="flex flex-col gap-space-md">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+                  <div className="flex flex-col gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       {paginatedItems.map((item) => (
                         <CuratedRecommendationCard
                           key={item.id}
@@ -499,7 +502,7 @@ export default function CuratedRecommendations({
                     {/* Pagination Controls */}
                     <div
                       id="curated-pagination-controls"
-                      className="flex items-center justify-center gap-3 pt-3 mt-1 border-t border-surface-container/60"
+                      className="flex items-center justify-center gap-3 pt-4 mt-2 border-t border-[#071a1c]/10"
                     >
                       <button
                         type="button"
@@ -507,10 +510,10 @@ export default function CuratedRecommendations({
                         onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
                         disabled={safePage <= 1}
                         aria-label="Previous recommendation page"
-                        className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                        className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
                           safePage <= 1
-                            ? "opacity-40 cursor-not-allowed bg-surface-container/40 text-on-surface-variant/60"
-                            : "bg-surface-container hover:bg-surface-container-high text-on-surface cursor-pointer shadow-xs active:scale-95"
+                            ? "opacity-40 cursor-not-allowed bg-[#f7f9f4] text-[#071a1c]/40"
+                            : "bg-[#f7f9f4] hover:bg-[#071a1c]/10 text-[#071a1c] cursor-pointer shadow-xs active:scale-95 border border-[#071a1c]/10"
                         }`}
                       >
                         <span className="material-symbols-outlined text-[16px]">arrow_back</span>
@@ -519,7 +522,7 @@ export default function CuratedRecommendations({
 
                       <span
                         id="curated-pagination-indicator"
-                        className="text-xs font-bold text-on-surface px-3 py-1 rounded-lg bg-surface-container-low border border-surface-container tracking-wider shadow-xs"
+                        className="text-xs font-bold text-[#071a1c] px-4 py-1.5 rounded-xl bg-[#f7f9f4] border border-[#071a1c]/10 tracking-wider shadow-xs"
                       >
                         {safePage} / {totalPages}
                       </span>
@@ -530,10 +533,10 @@ export default function CuratedRecommendations({
                         onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
                         disabled={safePage >= totalPages}
                         aria-label="Next recommendation page"
-                        className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                        className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
                           safePage >= totalPages
-                            ? "opacity-40 cursor-not-allowed bg-surface-container/40 text-on-surface-variant/60"
-                            : "bg-surface-container hover:bg-surface-container-high text-on-surface cursor-pointer shadow-xs active:scale-95"
+                            ? "opacity-40 cursor-not-allowed bg-[#f7f9f4] text-[#071a1c]/40"
+                            : "bg-[#f7f9f4] hover:bg-[#071a1c]/10 text-[#071a1c] cursor-pointer shadow-xs active:scale-95 border border-[#071a1c]/10"
                         }`}
                       >
                         <span>Next</span>

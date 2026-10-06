@@ -60,7 +60,7 @@ export default function DeleteTripDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200"
       role="dialog"
       aria-modal="true"
       aria-labelledby="delete-trip-dialog-title"
@@ -70,22 +70,22 @@ export default function DeleteTripDialog({
         }
       }}
     >
-      <div className="bg-surface-container-lowest rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-surface-container-high/80 flex flex-col gap-5 relative animate-in zoom-in-95 duration-200">
+      <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-[#071a1c]/15 flex flex-col gap-5 relative animate-in zoom-in-95 duration-200">
         {/* Header Icon & Title */}
         <div className="flex items-start gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center flex-shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 border border-rose-100">
             <span className="material-symbols-outlined text-[28px]">delete_forever</span>
           </div>
           <div className="flex flex-col gap-1">
             <h3
               id="delete-trip-dialog-title"
-              className="font-headline-sm text-xl font-extrabold text-on-surface"
+              className="font-serif text-xl sm:text-2xl font-bold text-[#071a1c]"
             >
               Delete this trip?
             </h3>
-            <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#071a1c]/70 leading-relaxed">
               This action cannot be undone. Your trip to{" "}
-              <strong className="text-on-surface font-semibold">{destinationName}</strong>{" "}
+              <strong className="text-[#071a1c] font-bold">{destinationName}</strong>{" "}
               and its entire daily itinerary will be permanently removed.
             </p>
           </div>
@@ -93,16 +93,16 @@ export default function DeleteTripDialog({
 
         {/* Trip Meta Summary Card */}
         {(destinationLocation || formattedDate) && (
-          <div className="p-3.5 rounded-2xl bg-surface-container-low border border-surface-container-high/60 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="p-3.5 rounded-2xl bg-[#f7f9f4] border border-[#071a1c]/10 flex flex-wrap items-center justify-between gap-2 text-xs">
             {destinationLocation && (
-              <span className="flex items-center gap-1 text-on-surface-variant font-medium">
-                <span className="material-symbols-outlined text-primary text-[15px]">location_on</span>
+              <span className="flex items-center gap-1 text-[#071a1c]/70 font-medium">
+                <span className="material-symbols-outlined text-[#0f4c47] text-[15px]">location_on</span>
                 {destinationLocation}
               </span>
             )}
             {formattedDate && (
-              <span className="flex items-center gap-1 text-on-surface font-semibold">
-                <span className="material-symbols-outlined text-primary text-[15px]">calendar_month</span>
+              <span className="flex items-center gap-1 text-[#071a1c] font-bold">
+                <span className="material-symbols-outlined text-[#0f4c47] text-[15px]">calendar_month</span>
                 {formattedDate}
               </span>
             )}
@@ -113,7 +113,7 @@ export default function DeleteTripDialog({
         {errorMessage && (
           <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
             <span className="material-symbols-outlined text-rose-600 text-base">error</span>
-            <span className="flex-1">{errorMessage}</span>
+            <span className="flex-1 font-semibold">{errorMessage}</span>
           </div>
         )}
 
@@ -123,7 +123,7 @@ export default function DeleteTripDialog({
             type="button"
             onClick={onClose}
             disabled={isDeleting}
-            className="px-4 py-2.5 rounded-xl border border-surface-container-high bg-surface-container hover:bg-surface-container-high text-on-surface text-xs sm:text-sm font-semibold transition-colors disabled:opacity-50 cursor-pointer"
+            className="px-4 py-2.5 rounded-xl border border-[#071a1c]/15 bg-[#f7f9f4] hover:bg-[#071a1c]/10 text-[#071a1c] text-xs sm:text-sm font-semibold transition-colors disabled:opacity-50 cursor-pointer"
           >
             Cancel
           </button>

@@ -79,7 +79,7 @@ export default function AccountMenu({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-[42px] h-[42px] rounded-full bg-surface-container hover:bg-primary/10 text-primary border border-surface-container-high flex items-center justify-center cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
+        className="w-[40px] h-[40px] rounded-full bg-white/10 hover:bg-[#9ce062] text-white hover:text-[#071a1c] border border-white/20 flex items-center justify-center cursor-pointer transition-all focus:outline-none focus:ring-2 focus:ring-[#9ce062]"
         title="My Trips & Account"
         aria-expanded={isOpen}
         aria-haspopup="true"
@@ -93,19 +93,19 @@ export default function AccountMenu({
         <div
           role="menu"
           aria-orientation="vertical"
-          className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-24px)] rounded-2xl bg-surface-container-lowest border border-surface-container-high/70 shadow-xl py-2 z-50 animate-in fade-in zoom-in-95 duration-150"
+          className="absolute right-0 mt-2 w-64 max-w-[calc(100vw-24px)] rounded-2xl bg-white border border-[#071a1c]/15 shadow-2xl py-2 z-50 animate-in fade-in zoom-in-95 duration-150"
         >
           {/* User Info Header */}
-          <div className="px-4 py-3 border-b border-surface-container-high/60 flex flex-col gap-0.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant/70">
+          <div className="px-4 py-3 border-b border-[#071a1c]/10 flex flex-col gap-0.5">
+            <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#071a1c]/60">
               Signed in as
             </span>
             {user?.full_name && (
-              <span className="text-sm font-bold text-on-surface truncate">
+              <span className="text-sm font-bold text-[#071a1c] truncate">
                 {user.full_name}
               </span>
             )}
-            <span className="text-xs text-on-surface-variant truncate">
+            <span className="text-xs text-[#071a1c]/70 truncate font-medium">
               {user?.email || "User Account"}
             </span>
           </div>
@@ -116,21 +116,21 @@ export default function AccountMenu({
               href="/my-trips"
               onClick={() => setIsOpen(false)}
               role="menuitem"
-              className="flex items-center gap-2.5 px-4 py-2.5 text-xs sm:text-sm font-semibold text-on-surface hover:bg-surface-container hover:text-primary transition-colors"
+              className="flex items-center gap-2.5 px-4 py-2.5 text-xs sm:text-sm font-bold text-[#071a1c] hover:bg-[#f7f9f4] hover:text-[#0f4c47] transition-colors"
             >
-              <Compass className="w-4 h-4 text-primary" />
+              <Compass className="w-4 h-4 text-[#0f4c47]" />
               <span>My Trips</span>
             </Link>
           </div>
 
           {/* Divider & Logout Action */}
-          <div className="pt-1 border-t border-surface-container-high/60">
+          <div className="pt-1 border-t border-[#071a1c]/10">
             <button
               type="button"
               onClick={handleLogout}
               disabled={isLoggingOut}
               role="menuitem"
-              className="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs sm:text-sm font-semibold text-error hover:bg-error-container/30 transition-colors cursor-pointer disabled:opacity-50"
+              className="w-full flex items-center gap-2.5 px-4 py-2.5 text-xs sm:text-sm font-bold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer disabled:opacity-50"
             >
               {isLoggingOut ? (
                 <>
