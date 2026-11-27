@@ -103,8 +103,11 @@ export async function GET(request: Request) {
             .select("*");
 
           if (Array.isArray(dbDests) && dbDests.length > 0) {
+            const catalogDests = (dbDests as Destination[]).filter(
+              (d) => !d.description?.startsWith("Custom destination:")
+            );
             const recommendations = generateHybridRecommendations(
-              dbDests as Destination[],
+              catalogDests,
               {
                 travel_style: travelStyle,
                 budget,

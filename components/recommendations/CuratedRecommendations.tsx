@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
+import { fetchJsonCached } from "@/lib/client/fetchCache";
 import {
   CuratedItem,
   CuratedCategory,
@@ -80,18 +81,16 @@ export default function CuratedRecommendations({
       try {
         setIsLoadingTrips(true);
         const [tripsRes, destsRes] = await Promise.all([
-          fetch("/api/trips"),
-          fetch("/api/destinations"),
+          fetchJsonCached<{ success?: boolean; trips?: Array<{ id: string; destination_id: string; travel_style?: string; budget?: number; travel_date?: string; status?: string }> }>("/api/trips", 30000),
+          fetchJsonCached<{ success?: boolean; destinations?: Destination[] }>("/api/destinations", 300000),
         ]);
 
         if (!tripsRes.ok || !destsRes.ok) {
           return;
         }
 
-        const [tripsData, destsData] = await Promise.all([
-          tripsRes.json(),
-          destsRes.json(),
-        ]);
+        const tripsData = tripsRes.data;
+        const destsData = destsRes.data;
 
         if (
           isMounted &&
@@ -224,7 +223,10 @@ export default function CuratedRecommendations({
 
   // Fetch on mount or destination change
   useEffect(() => {
-    fetchCuratedData(currentDestination);
+    const timer = setTimeout(() => {
+      void fetchCuratedData(currentDestination);
+    }, 0);
+    return () => clearTimeout(timer);
   }, [currentDestination, fetchCuratedData]);
 
   const handleSelectTrip = (trip: DestinationPreset) => {

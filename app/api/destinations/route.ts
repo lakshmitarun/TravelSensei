@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { isAdminUser } from "@/lib/auth/admin";
 import { enrichDestination, Destination } from "@/lib/recommendations";
 
 const ALLOWED_BUDGET_LEVELS = new Set(["budget", "moderate", "premium"]);
@@ -180,6 +181,16 @@ export async function POST(request: Request) {
       );
     }
 
+    if (!isAdminUser(user)) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Forbidden: administrator privileges required.",
+        },
+        { status: 403 }
+      );
+    }
+
     // 2. Parse and validate request body
     const body = await request.json().catch(() => ({}));
     const { name, state_country, description, latitude, longitude } = body;
@@ -311,6 +322,16 @@ export async function PATCH(request: Request) {
           message: "Authentication required",
         },
         { status: 401 }
+      );
+    }
+
+    if (!isAdminUser(user)) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Forbidden: administrator privileges required.",
+        },
+        { status: 403 }
       );
     }
 
@@ -472,6 +493,16 @@ export async function DELETE(request: Request) {
           message: "Authentication required",
         },
         { status: 401 }
+      );
+    }
+
+    if (!isAdminUser(user)) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Forbidden: administrator privileges required.",
+        },
+        { status: 403 }
       );
     }
 

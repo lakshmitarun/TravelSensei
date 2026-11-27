@@ -232,6 +232,31 @@ function normalizeFareResponse(
   };
 }
 
+export const FLIGHT_SEARCH_TIMEOUT_MS = 25000;
+const FLIGHT_CACHE_TTL_MS = 2 * 60 * 1000; // 2 minutes
+const FLIGHT_CACHE = new Map<string, { data: FlightSearchResponseData; expiresAt: number }>();
+const FLIGHT_IN_FLIGHT = new Map<string, Promise<FlightSearchResponseData>>();
+
+function buildFlightCacheKey(params: FlightSearchRequest): string {
+  return [
+    params.origin.toUpperCase(),
+    params.destination.toUpperCase(),
+    params.departure_date,
+    params.return_date || "",
+    params.adults ?? 1,
+    params.children ?? 0,
+    params.cabin_class || "economy",
+    (params.market || "IN").toUpperCase(),
+    params.allow_self_transfer ? "1" : "0",
+    params.max_stops ?? "",
+  ].join("|");
+}
+
+export function clearFlightCache(): void {
+  FLIGHT_CACHE.clear();
+  FLIGHT_IN_FLIGHT.clear();
+}
+
 export async function searchAirports(query: string, limit: number = 10): Promise<Airport[]> {
   const { apiKey, baseUrl } = getIgnavConfig();
   const trimmed = query.trim();
@@ -299,6 +324,9 @@ export async function searchOneWay(params: FlightSearchRequest): Promise<FlightS
     payload.max_stops = params.max_stops;
   }
 
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), FLIGHT_SEARCH_TIMEOUT_MS);
+
   let res: Response;
   try {
     res = await fetch(url, {
@@ -309,10 +337,16 @@ export async function searchOneWay(params: FlightSearchRequest): Promise<FlightS
         Accept: "application/json",
       },
       body: JSON.stringify(payload),
+      signal: controller.signal,
       cache: "no-store",
     });
   } catch (err: unknown) {
+    if (err instanceof Error && err.name === "AbortError") {
+      throw new IgnavApiError(504, "Flight search timed out. Please try again.", "GATEWAY_TIMEOUT");
+    }
     throw new IgnavApiError(503, "Failed to connect to flight provider.", "NETWORK_ERROR");
+  } finally {
+    clearTimeout(timeoutId);
   }
 
   if (!res.ok) {
@@ -349,6 +383,9 @@ export async function searchRoundTrip(params: FlightSearchRequest): Promise<Flig
     payload.max_stops = params.max_stops;
   }
 
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), FLIGHT_SEARCH_TIMEOUT_MS);
+
   let res: Response;
   try {
     res = await fetch(url, {
@@ -359,10 +396,16 @@ export async function searchRoundTrip(params: FlightSearchRequest): Promise<Flig
         Accept: "application/json",
       },
       body: JSON.stringify(payload),
+      signal: controller.signal,
       cache: "no-store",
     });
   } catch (err: unknown) {
+    if (err instanceof Error && err.name === "AbortError") {
+      throw new IgnavApiError(504, "Flight search timed out. Please try again.", "GATEWAY_TIMEOUT");
+    }
     throw new IgnavApiError(503, "Failed to connect to flight provider.", "NETWORK_ERROR");
+  } finally {
+    clearTimeout(timeoutId);
   }
 
   if (!res.ok) {
@@ -380,8 +423,30 @@ export async function searchRoundTrip(params: FlightSearchRequest): Promise<Flig
 }
 
 export async function searchFlights(params: FlightSearchRequest): Promise<FlightSearchResponseData> {
-  if (params.return_date && params.return_date.trim().length > 0) {
-    return searchRoundTrip(params);
+  const key = buildFlightCacheKey(params);
+  const cached = FLIGHT_CACHE.get(key);
+  if (cached && Date.now() < cached.expiresAt) {
+    return cached.data;
   }
-  return searchOneWay(params);
+
+  const existing = FLIGHT_IN_FLIGHT.get(key);
+  if (existing) {
+    return existing;
+  }
+
+  const promise = (
+    params.return_date && params.return_date.trim().length > 0
+      ? searchRoundTrip(params)
+      : searchOneWay(params)
+  )
+    .then((data) => {
+      FLIGHT_CACHE.set(key, { data, expiresAt: Date.now() + FLIGHT_CACHE_TTL_MS });
+      return data;
+    })
+    .finally(() => {
+      FLIGHT_IN_FLIGHT.delete(key);
+    });
+
+  FLIGHT_IN_FLIGHT.set(key, promise);
+  return promise;
 }

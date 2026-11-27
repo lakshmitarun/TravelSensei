@@ -2,6 +2,11 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { generateRecommendations, Destination } from "@/lib/recommendations";
 import { generateAITravelPlan } from "@/lib/ai";
+import {
+  resolveOrCreateCustomDestination,
+  CustomDestinationError,
+} from "@/lib/destinations/custom";
+import { checkRateLimit, rateLimitResponse } from "@/lib/security/rateLimit";
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
@@ -42,6 +47,14 @@ export async function POST(request: Request) {
           message: "Authentication required",
         },
         { status: 401 }
+      );
+    }
+
+    const aiRateLimit = checkRateLimit(`ai:travel-plan:${user.id}`, 10, 10 * 60 * 1000);
+    if (!aiRateLimit.allowed) {
+      return rateLimitResponse(
+        aiRateLimit.retryAfterSeconds,
+        "AI itinerary generation limit reached. Please wait a few minutes before generating another plan."
       );
     }
 
@@ -224,34 +237,25 @@ export async function POST(request: Request) {
     }
 
     if (!destination && destinationName) {
-      // Look up destination in database by name
-      const { data: matchedByName } = await supabase
-        .from("destinations")
-        .select("id, name, state_country, description, latitude, longitude, created_at")
-        .ilike("name", destinationName)
-        .maybeSingle();
-
-      if (matchedByName) {
-        destination = matchedByName as Destination;
-      } else {
-        // Create new destination entry in database so it can be saved and linked to user trips
-        const { data: createdDest, error: insertError } = await supabase
-          .from("destinations")
-          .insert({
-            name: destinationName,
-            state_country: destinationStateCountry || null,
-            description: `Curated destination for ${destinationName}`,
-            latitude: typeof destinationLat === "number" && isFinite(destinationLat) ? destinationLat : 0,
-            longitude: typeof destinationLng === "number" && isFinite(destinationLng) ? destinationLng : 0,
-          })
-          .select("id, name, state_country, description, latitude, longitude, created_at")
-          .single();
-
-        if (!insertError && createdDest) {
-          destination = createdDest as Destination;
-        } else if (insertError) {
-          console.error("Failed to insert new destination:", insertError.message);
+      try {
+        destination = await resolveOrCreateCustomDestination(supabase, user.id, {
+          name: destinationName,
+          stateCountry: destinationStateCountry,
+          latitude: destinationLat,
+          longitude: destinationLng,
+        });
+      } catch (err: unknown) {
+        if (err instanceof CustomDestinationError) {
+          return NextResponse.json(
+            {
+              success: false,
+              message: err.message,
+              error: { code: err.code, message: err.message },
+            },
+            { status: err.status }
+          );
         }
+        throw err;
       }
     }
 

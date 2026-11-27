@@ -92,6 +92,10 @@ export default function RestaurantSearch({
           setRestaurants([]);
           if (res.status === 401) {
             setError("Please sign in to view nearby restaurants.");
+          } else if (res.status === 504) {
+            setError(
+              "The restaurant provider timed out. Please try again in a moment."
+            );
           } else {
             setError(
               json.error?.message ||
@@ -107,7 +111,9 @@ export default function RestaurantSearch({
         setRestaurants([]);
         setError("Nearby restaurant service is temporarily unavailable.");
       } finally {
-        setIsLoading(false);
+        if (!signal?.aborted) {
+          setIsLoading(false);
+        }
       }
     },
     []
@@ -224,15 +230,17 @@ export default function RestaurantSearch({
   // Initial load for Destination (runs on mount or when destination coords change)
   useEffect(() => {
     if (locationSource === "destination" && isValidCoordinate(latitude, longitude)) {
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort();
-      }
       const controller = new AbortController();
-      abortControllerRef.current = controller;
-
-      fetchRestaurantsForCoords(latitude!, longitude!, radius, controller.signal);
+      const timer = setTimeout(() => {
+        if (abortControllerRef.current) {
+          abortControllerRef.current.abort();
+        }
+        abortControllerRef.current = controller;
+        fetchRestaurantsForCoords(latitude!, longitude!, radius, controller.signal);
+      }, 0);
 
       return () => {
+        clearTimeout(timer);
         controller.abort();
       };
     }
@@ -611,7 +619,7 @@ export default function RestaurantSearch({
       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-on-surface-variant/80 pt-2 border-t border-surface-container-high/30">
         <span className="flex items-center gap-1">
           <span className="material-symbols-outlined text-[14px]">info</span>
-          <span>Restaurant data © OpenStreetMap contributors via Overpass API</span>
+          <span>Restaurant data © Geoapify &amp; OpenStreetMap contributors</span>
         </span>
         <span className="text-[10px] font-mono text-on-surface-variant/60">
           {locationSource === "near_me"

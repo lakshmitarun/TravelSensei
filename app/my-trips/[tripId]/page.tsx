@@ -28,10 +28,12 @@ export default function TripDetailPage() {
 
   useEffect(() => {
     if (!tripId) {
-      setErrorStatus(400);
-      setErrorMessage("Invalid trip identifier.");
-      setIsLoading(false);
-      return;
+      const timer = setTimeout(() => {
+        setErrorStatus(400);
+        setErrorMessage("Invalid trip identifier.");
+        setIsLoading(false);
+      }, 0);
+      return () => clearTimeout(timer);
     }
 
     async function fetchTripData() {
@@ -169,15 +171,25 @@ export default function TripDetailPage() {
       />
 
       {/* 2. MAIN CONTENT CONTAINER */}
-      <main className="w-full py-6 sm:py-8 pb-20 flex-1 max-w-[960px] mx-auto px-4 sm:px-6 flex flex-col gap-4">
-        {/* Left: Back to Home link */}
-        <div className="flex items-center justify-between">
+      <main className="w-full pt-24 sm:pt-28 pb-20 flex-1 max-w-[960px] mx-auto px-4 sm:px-6 flex flex-col gap-4">
+        {/* Top Navigation Row: Back to My Trips & Home */}
+        <div className="flex items-center justify-between gap-4">
+          <Link
+            href="/my-trips"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-[#f0f5ec] text-[#071a1c] hover:text-[#0f4c47] text-xs sm:text-sm font-bold shadow-xs hover:shadow-md border border-[#071a1c]/10 transition-all duration-200 cursor-pointer group"
+            aria-label="Back to My Trips"
+          >
+            <span className="material-symbols-outlined text-[18px] text-[#0f4c47] group-hover:-translate-x-0.5 transition-transform">
+              arrow_back
+            </span>
+            <span>Back to My Trips</span>
+          </Link>
+
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#071a1c]/70 hover:text-[#0f4c47] transition-colors py-1 cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#071a1c]/60 hover:text-[#0f4c47] transition-colors py-1 cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[18px]">arrow_back</span>
-            <span>Back to Home</span>
+            <span>Home</span>
           </Link>
         </div>
 

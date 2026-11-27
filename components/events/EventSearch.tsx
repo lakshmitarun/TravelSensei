@@ -362,6 +362,10 @@ export default function EventSearch({
         });
 
         const results = await Promise.allSettled(fetchPromises);
+        if (signal?.aborted) {
+          return;
+        }
+
         const collected: EventItem[] = [];
         let hadAuthError = false;
         let hadRateLimitError = false;
@@ -371,7 +375,10 @@ export default function EventSearch({
           if (result.status === "fulfilled") {
             collected.push(...result.value);
           } else {
-            const reason = result.reason as { message?: string; status?: number } | undefined;
+            const reason = result.reason as { name?: string; message?: string; status?: number } | undefined;
+            if (reason?.name === "AbortError") {
+              continue;
+            }
             const msg = reason?.message || "";
             const status = reason?.status;
             if (msg === "AUTH_REQUIRED" || status === 401) {
@@ -426,7 +433,9 @@ export default function EventSearch({
         setHasSearched(true);
         setError("Network error loading events. Please check your connection.");
       } finally {
-        setIsLoading(false);
+        if (!signal?.aborted) {
+          setIsLoading(false);
+        }
       }
     },
     []
@@ -434,29 +443,37 @@ export default function EventSearch({
 
   // Auto-search whenever queryCities, country, or selectedCategory changes
   useEffect(() => {
-    if (!queryCities || queryCities.length === 0) {
-      setEvents([]);
-      setHasSearched(true);
-      return;
-    }
-
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-    }
-
     const controller = new AbortController();
-    abortControllerRef.current = controller;
+    const timer = setTimeout(() => {
+      if (!queryCities || queryCities.length === 0) {
+        setEvents([]);
+        setHasSearched(true);
+        return;
+      }
 
-    fetchDestinationEvents(queryCities, country, selectedCategory, controller.signal);
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+      }
+
+      abortControllerRef.current = controller;
+
+      fetchDestinationEvents(queryCities, country, selectedCategory, controller.signal);
+    }, 0);
 
     return () => {
+      clearTimeout(timer);
       controller.abort();
     };
   }, [queryCities, country, selectedCategory, fetchDestinationEvents]);
 
   const handleRetry = () => {
     if (queryCities && queryCities.length > 0) {
-      fetchDestinationEvents(queryCities, country, selectedCategory);
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+      }
+      const controller = new AbortController();
+      abortControllerRef.current = controller;
+      fetchDestinationEvents(queryCities, country, selectedCategory, controller.signal);
     }
   };
 

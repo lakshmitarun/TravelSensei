@@ -65,45 +65,54 @@ export default function WebsiteReviewModal({
 
   // Sync state when initialReview or modal open state changes
   useEffect(() => {
-    if (isOpen) {
+    if (!isOpen) return;
+    let cancelled = false;
+
+    const syncModalState = async () => {
+      setValidationError(null);
+      setServerError(null);
+      setSuccessMessage(null);
+      setShowDeleteConfirm(false);
+
       if (initialReview) {
         setExistingReview(initialReview);
         setRating(initialReview.rating);
         setComment(initialReview.comment);
-      } else if (isAuthenticated) {
-        // Fetch user's own existing review if not provided via props
-        fetchMyReview();
+        return;
+      }
+
+      if (isAuthenticated) {
+        setIsLoadingInitial(true);
+        try {
+          const res = await fetch("/api/website-reviews?mine=true");
+          if (res.ok && !cancelled) {
+            const data = await res.json();
+            if (data?.success && data?.review) {
+              setExistingReview(data.review);
+              setRating(data.review.rating);
+              setComment(data.review.comment);
+            }
+          }
+        } catch {
+          // Silent failure on auto-fetch; user can still submit or retry
+        } finally {
+          if (!cancelled) {
+            setIsLoadingInitial(false);
+          }
+        }
       } else {
         setExistingReview(null);
         setRating(0);
         setComment("");
       }
-      setValidationError(null);
-      setServerError(null);
-      setSuccessMessage(null);
-      setShowDeleteConfirm(false);
-    }
-  }, [isOpen, initialReview, isAuthenticated]);
+    };
 
-  // Fetch current user review from API
-  const fetchMyReview = async () => {
-    setIsLoadingInitial(true);
-    try {
-      const res = await fetch("/api/website-reviews?mine=true");
-      if (res.ok) {
-        const data = await res.json();
-        if (data?.success && data?.review) {
-          setExistingReview(data.review);
-          setRating(data.review.rating);
-          setComment(data.review.comment);
-        }
-      }
-    } catch {
-      // Graceful fallback if offline
-    } finally {
-      setIsLoadingInitial(false);
-    }
-  };
+    void syncModalState();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, initialReview, isAuthenticated]);
 
   // Close with Escape key
   const handleKeyDown = useCallback(

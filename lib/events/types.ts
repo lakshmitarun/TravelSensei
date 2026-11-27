@@ -26,7 +26,7 @@ export interface EventItem {
   currency: string | null;
   status: string | null;
   source: string | null;
-  provider: "stungevents";
+  provider: "ticketmaster" | "stungevents";
 }
 
 export interface EventsQueryParams {
@@ -46,7 +46,7 @@ export interface EventsResponseData {
   total: number;
   page: number;
   limit: number;
-  provider: "stungevents";
+  provider: "ticketmaster" | "stungevents";
 }
 
 export interface EventApiError {

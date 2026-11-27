@@ -23,6 +23,13 @@ import { EventSearch } from "@/components/events";
 import { MapCoordinate, RouteProfile } from "@/lib/maps/types";
 import { GeocodingLocation } from "@/lib/geocoding/types";
 import { format, parseISO, addDays } from "date-fns";
+import {
+  getTripDateRange,
+  getTripStatus,
+  getDaySchedule,
+  calculateTripProgress,
+  TripStatus,
+} from "@/lib/trips/dates";
 
 interface TripDetailsProps {
   trip: TripItem;
@@ -64,30 +71,56 @@ export default function TripDetails({
   const destName = destination?.name || "Destination";
   const destLocation = destination?.state_country || "Verified Location";
 
-  let formattedDate = trip.travel_date;
-  try {
-    if (trip.travel_date) {
-      formattedDate = format(parseISO(trip.travel_date), "dd MMMM yyyy");
-    }
-  } catch {
-    formattedDate = trip.travel_date;
-  }
+  // Real Itinerary and Completion state
+  const [currentItineraries, setCurrentItineraries] = useState<ItineraryItem[]>(itineraries);
+  const [selectedDayNumber, setSelectedDayNumber] = useState<number>(1);
+  const [viewMode, setViewMode] = useState<"day" | "all">("day");
+  const [updatingItineraryId, setUpdatingItineraryId] = useState<string | null>(null);
+  const [updateError, setUpdateError] = useState<string | null>(null);
+
+  // Sync state when incoming prop changes
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setCurrentItineraries(itineraries);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [itineraries]);
 
   // Ensure itineraries are sorted by day_number ascending
-  const sortedItineraries = [...itineraries].sort((a, b) => a.day_number - b.day_number);
+  const sortedItineraries = [...currentItineraries].sort((a, b) => a.day_number - b.day_number);
 
-  // Compute departure and return date suggestions
-  const departureDateSuggestion = trip.travel_date || "";
-  let returnDateSuggestion = "";
-  try {
+  // Compute duration, date range, status and progress
+  const totalDays = Math.max(1, sortedItineraries.length || 1);
+  const dateRange = getTripDateRange(trip.travel_date, totalDays);
+  const status: TripStatus = getTripStatus(trip.travel_date, totalDays, currentItineraries);
+  const progress = calculateTripProgress(currentItineraries);
+
+  // Calculate day numbers from 1 to totalDays
+  const allDayNumbers = Array.from({ length: totalDays }, (_, i) => i + 1);
+
+  // Highlight and select current calendar day when in progress, or default to Day 1
+  useEffect(() => {
     if (trip.travel_date && sortedItineraries.length > 0) {
-      const departureParsed = parseISO(trip.travel_date);
-      const returnParsed = addDays(departureParsed, sortedItineraries.length);
-      returnDateSuggestion = format(returnParsed, "yyyy-MM-dd");
+      const todayDay = sortedItineraries.find((it) => {
+        const sched = getDaySchedule(trip.travel_date, it.day_number);
+        return sched.isToday;
+      });
+      const timer = setTimeout(() => {
+        if (todayDay) {
+          setSelectedDayNumber(todayDay.day_number);
+        } else {
+          setSelectedDayNumber(sortedItineraries[0].day_number);
+        }
+      }, 0);
+      return () => clearTimeout(timer);
     }
-  } catch {
-    returnDateSuggestion = "";
-  }
+  }, [trip.travel_date, trip.id]);
+
+  const formattedDate = dateRange.formattedRange;
+
+  // Compute departure and return date suggestions for travel services
+  const departureDateSuggestion = trip.travel_date || "";
+  const returnDateSuggestion = dateRange.endDateStr || "";
 
   // Single active transportation state: "flights" | "trains" | "hotels" | "route" | "currency" | "restaurants" | "attractions" | "events" | null (default null)
   type ActiveTransport = "flights" | "trains" | "hotels" | "route" | "currency" | "restaurants" | "attractions" | "events" | null;
@@ -195,27 +228,26 @@ export default function TripDetails({
 
   // Debounced Open-Meteo Geocoding Autocomplete
   useEffect(() => {
-    if (selectedLocation && originQuery.trim() === selectedLocation.name) {
-      setSuggestions([]);
-      setShowSuggestions(false);
-      setIsSearchingOrigin(false);
-      return;
-    }
-
     const trimmed = originQuery.trim();
-    if (trimmed.length < 2) {
-      setSuggestions([]);
-      setShowSuggestions(false);
-      setIsSearchingOrigin(false);
-      setSearchError(null);
-      setHasSearched(false);
-      return;
+    if (
+      (selectedLocation && trimmed === selectedLocation.name) ||
+      trimmed.length < 2
+    ) {
+      const resetTimer = setTimeout(() => {
+        setSuggestions([]);
+        setShowSuggestions(false);
+        setIsSearchingOrigin(false);
+        if (trimmed.length < 2) {
+          setSearchError(null);
+          setHasSearched(false);
+        }
+      }, 0);
+      return () => clearTimeout(resetTimer);
     }
-
-    setIsSearchingOrigin(true);
-    setSearchError(null);
 
     const timer = setTimeout(async () => {
+      setIsSearchingOrigin(true);
+      setSearchError(null);
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
       }
@@ -535,6 +567,146 @@ export default function TripDetails({
     }
   };
 
+  // Activity and Day Completion Handlers
+  const handleToggleActivity = async (dayNumber: number, activityIndex: number) => {
+    const targetItin = currentItineraries.find((it) => it.day_number === dayNumber);
+    if (!targetItin || !targetItin.id) return;
+
+    const currentSchedule = targetItin.schedule_data || {};
+    const currentActivities = Array.isArray(currentSchedule.activities)
+      ? [...currentSchedule.activities]
+      : [];
+
+    if (activityIndex < 0 || activityIndex >= currentActivities.length) return;
+
+    const currentActivity = currentActivities[activityIndex];
+    const newCompleted = !currentActivity.completed;
+
+    const updatedActivities = currentActivities.map((act, i) =>
+      i === activityIndex ? { ...act, completed: newCompleted } : act
+    );
+
+    const allCompleted =
+      updatedActivities.length > 0 && updatedActivities.every((a) => Boolean(a.completed));
+
+    const updatedScheduleData = {
+      ...currentSchedule,
+      completed: allCompleted,
+      activities: updatedActivities,
+    };
+
+    const prevItineraries = currentItineraries;
+    setCurrentItineraries((prev) =>
+      prev.map((it) =>
+        it.id === targetItin.id ? { ...it, schedule_data: updatedScheduleData } : it
+      )
+    );
+    setUpdatingItineraryId(targetItin.id);
+    setUpdateError(null);
+
+    try {
+      const res = await fetch("/api/itineraries", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: targetItin.id,
+          schedule_data: updatedScheduleData,
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        setCurrentItineraries(prevItineraries);
+        setUpdateError(data.message || "Failed to update activity. Please retry.");
+      } else if (data.itinerary) {
+        setCurrentItineraries((prev) =>
+          prev.map((it) => (it.id === targetItin.id ? data.itinerary : it))
+        );
+      }
+    } catch (err: unknown) {
+      setCurrentItineraries(prevItineraries);
+      setUpdateError("Network error while updating activity.");
+    } finally {
+      setUpdatingItineraryId(null);
+    }
+  };
+
+  const handleToggleDay = async (dayNumber: number) => {
+    const targetItin = currentItineraries.find((it) => it.day_number === dayNumber);
+    if (!targetItin || !targetItin.id) return;
+
+    const currentSchedule = targetItin.schedule_data || {};
+    const currentActivities = Array.isArray(currentSchedule.activities)
+      ? [...currentSchedule.activities]
+      : [];
+
+    const isCurrentlyDone =
+      Boolean(currentSchedule.completed) ||
+      (currentActivities.length > 0 && currentActivities.every((a) => Boolean(a.completed)));
+    const newDone = !isCurrentlyDone;
+
+    const updatedActivities = currentActivities.map((act) => ({
+      ...act,
+      completed: newDone,
+    }));
+
+    const updatedScheduleData = {
+      ...currentSchedule,
+      completed: newDone,
+      activities: updatedActivities,
+    };
+
+    const prevItineraries = currentItineraries;
+    setCurrentItineraries((prev) =>
+      prev.map((it) =>
+        it.id === targetItin.id ? { ...it, schedule_data: updatedScheduleData } : it
+      )
+    );
+    setUpdatingItineraryId(targetItin.id);
+    setUpdateError(null);
+
+    try {
+      const res = await fetch("/api/itineraries", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: targetItin.id,
+          schedule_data: updatedScheduleData,
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        setCurrentItineraries(prevItineraries);
+        setUpdateError(data.message || "Failed to update day. Please retry.");
+      } else if (data.itinerary) {
+        setCurrentItineraries((prev) =>
+          prev.map((it) => (it.id === targetItin.id ? data.itinerary : it))
+        );
+      }
+    } catch (err: unknown) {
+      setCurrentItineraries(prevItineraries);
+      setUpdateError("Network error while updating day.");
+    } finally {
+      setUpdatingItineraryId(null);
+    }
+  };
+
+  const handlePrevDay = () => {
+    if (selectedDayNumber > 1) {
+      setSelectedDayNumber((prev) => prev - 1);
+    }
+  };
+
+  const handleNextDay = () => {
+    if (selectedDayNumber < totalDays) {
+      setSelectedDayNumber((prev) => prev + 1);
+    }
+  };
+
+  const selectedItinerary = currentItineraries.find((it) => it.day_number === selectedDayNumber);
+  const selectedDaySchedule = getDaySchedule(trip.travel_date, selectedDayNumber);
+
   return (
     <div className="w-full bg-surface-container-lowest rounded-2xl sm:rounded-3xl p-6 sm:p-8 shadow-xl border border-surface-container-high/60 flex flex-col gap-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       {/* 1. Destination Header Row */}
@@ -585,10 +757,10 @@ export default function TripDetails({
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 p-4 rounded-xl bg-surface-container-low border border-surface-container-high/50 text-xs">
         <div className="flex flex-col gap-0.5">
           <span className="text-[10px] uppercase font-bold text-on-surface-variant tracking-wider">
-            Travel Date
+            Travel Dates
           </span>
           <span className="font-bold text-on-surface text-sm sm:text-base">
-            {formattedDate}
+            {dateRange.formattedRange}
           </span>
         </div>
 
@@ -597,7 +769,7 @@ export default function TripDetails({
             Duration
           </span>
           <span className="font-bold text-on-surface text-sm sm:text-base">
-            {sortedItineraries.length} {sortedItineraries.length === 1 ? "Day" : "Days"}
+            {dateRange.formattedDuration}
           </span>
         </div>
 
@@ -612,11 +784,22 @@ export default function TripDetails({
 
         <div className="flex flex-col gap-0.5">
           <span className="text-[10px] uppercase font-bold text-on-surface-variant tracking-wider">
-            Status
+            Trip Status
           </span>
-          <span className="font-bold text-on-surface text-sm sm:text-base capitalize">
-            {trip.status || "Ready"}
-          </span>
+          <div className="flex items-center gap-1.5 pt-0.5">
+            <span
+              className={`w-2 h-2 rounded-full ${
+                status === "In Progress"
+                  ? "bg-emerald-500 animate-pulse"
+                  : status === "Upcoming"
+                  ? "bg-[#0f4c47]"
+                  : "bg-slate-400"
+              }`}
+            />
+            <span className="font-bold text-on-surface text-sm sm:text-base">
+              {status}
+            </span>
+          </div>
         </div>
       </div>
 
@@ -1194,31 +1377,280 @@ export default function TripDetails({
         )}
       </div>
 
-      {/* 4. ITINERARY DAYS TIMELINE */}
-      <div className="flex flex-col gap-6">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <span className="material-symbols-outlined text-primary text-[26px]">calendar_today</span>
-            <h2 className="font-headline-md text-2xl sm:text-3xl font-extrabold text-on-surface">
-              Your Itinerary
-            </h2>
+      {/* 4. ITINERARY DAYS TIMELINE & PROGRESS */}
+      <div className="flex flex-col gap-6" id="trip-itinerary-timeline">
+        {/* Header with Title and Overall Progress */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 bg-surface-container-lowest rounded-3xl border border-surface-container-high/50 shadow-sm">
+          <div className="flex items-center gap-3.5">
+            <div className="w-12 h-12 rounded-2xl bg-[#071a1c] text-[#9ce062] flex items-center justify-center shadow-md">
+              <span className="material-symbols-outlined text-[26px]">calendar_month</span>
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-extrabold text-[#0f4c47] uppercase tracking-wider">
+                  Trip Itinerary
+                </span>
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${
+                    status === "In Progress"
+                      ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
+                      : status === "Upcoming"
+                      ? "bg-[#9ce062]/25 text-[#071a1c] border border-[#9ce062]/40"
+                      : "bg-slate-100 text-slate-700 border border-slate-200"
+                  }`}
+                >
+                  {status}
+                </span>
+              </div>
+              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#071a1c]">
+                Daily Schedule & Progress
+              </h2>
+            </div>
           </div>
-          <span className="text-xs text-on-surface-variant font-medium">
-            Sequential day timeline
-          </span>
+
+          {/* Progress Overview Summary */}
+          {sortedItineraries.length > 0 && (
+            <div className="flex flex-col sm:items-end gap-1.5">
+              <div className="flex items-center gap-2 text-xs">
+                <span className="text-[#071a1c]/70 font-semibold">Overall Progress:</span>
+                <span className="font-extrabold text-[#071a1c]">
+                  {progress.totalActivities > 0
+                    ? `${progress.completedActivities} of ${progress.totalActivities} activities (${progress.percentComplete}%)`
+                    : `${progress.completedDays} of ${progress.totalDays} days`}
+                </span>
+              </div>
+              <div className="w-full sm:w-48 bg-slate-100 h-2 rounded-full overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all duration-500 ${
+                    progress.percentComplete === 100
+                      ? "bg-emerald-600"
+                      : status === "In Progress"
+                      ? "bg-[#9ce062]"
+                      : "bg-[#0f4c47]"
+                  }`}
+                  style={{ width: `${progress.percentComplete}%` }}
+                />
+              </div>
+            </div>
+          )}
         </div>
+
+        {/* Error notification if update failed */}
+        {updateError && (
+          <div className="p-4 bg-rose-50 border border-rose-200 rounded-2xl flex items-center justify-between gap-4 text-rose-900 text-xs sm:text-sm">
+            <div className="flex items-center gap-2">
+              <span className="material-symbols-outlined text-rose-600 text-lg">error</span>
+              <span>{updateError}</span>
+            </div>
+            <button
+              onClick={() => setUpdateError(null)}
+              className="text-rose-700 hover:text-rose-900 font-bold cursor-pointer"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
 
         {sortedItineraries.length > 0 ? (
           <div className="flex flex-col gap-6">
-            {sortedItineraries.map((itinerary) => (
-              <ItineraryDay
-                key={itinerary.id || itinerary.day_number}
-                itinerary={itinerary}
-                destinationName={destName}
-              />
-            ))}
+            {/* DAY SELECTOR / TIMELINE TABS */}
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center justify-between text-xs text-[#071a1c]/70 px-1">
+                <span className="font-bold flex items-center gap-1">
+                  <span className="material-symbols-outlined text-[16px] text-[#0f4c47]">timeline</span>
+                  <span>Select Day</span>
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setViewMode("day")}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                      viewMode === "day"
+                        ? "bg-[#071a1c] text-[#9ce062]"
+                        : "text-[#071a1c]/70 hover:text-[#071a1c]"
+                    }`}
+                  >
+                    Day View
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode("all")}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                      viewMode === "all"
+                        ? "bg-[#071a1c] text-[#9ce062]"
+                        : "text-[#071a1c]/70 hover:text-[#071a1c]"
+                    }`}
+                  >
+                    All Days
+                  </button>
+                </div>
+              </div>
+
+              {/* Scrollable Day Selector Strip - mobile safe, no overflow */}
+              <div className="w-full overflow-x-auto pb-2 pt-1 -mx-1 px-1 flex items-center gap-2.5 scroll-smooth no-scrollbar">
+                {allDayNumbers.map((dNum) => {
+                  const scheduleInfo = getDaySchedule(trip.travel_date, dNum);
+                  const itinForDay = currentItineraries.find((it) => it.day_number === dNum);
+                  const isDayDone = itinForDay
+                    ? Boolean(itinForDay.schedule_data?.completed) ||
+                      (Array.isArray(itinForDay.schedule_data?.activities) &&
+                        itinForDay.schedule_data.activities.length > 0 &&
+                        itinForDay.schedule_data.activities.every((a) => Boolean(a.completed)))
+                    : false;
+                  const isSelected = selectedDayNumber === dNum && viewMode === "day";
+
+                  return (
+                    <button
+                      key={dNum}
+                      type="button"
+                      onClick={() => {
+                        setSelectedDayNumber(dNum);
+                        setViewMode("day");
+                      }}
+                      className={`shrink-0 min-w-[110px] sm:min-w-[130px] p-3 rounded-2xl flex flex-col gap-1 border transition-all text-left cursor-pointer ${
+                        isSelected
+                          ? "bg-[#071a1c] text-white border-[#071a1c] shadow-lg ring-2 ring-[#9ce062]"
+                          : isDayDone
+                          ? "bg-emerald-50/80 text-emerald-900 border-emerald-200 hover:bg-emerald-100"
+                          : "bg-white text-[#071a1c] border-slate-200 hover:border-[#0f4c47]/40 hover:bg-slate-50"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1 w-full">
+                        <span
+                          className={`text-xs font-extrabold uppercase tracking-wide ${
+                            isSelected
+                              ? "text-[#9ce062]"
+                              : isDayDone
+                              ? "text-emerald-700"
+                              : "text-[#0f4c47]"
+                          }`}
+                        >
+                          Day {dNum}
+                        </span>
+
+                        {/* Status Icon */}
+                        {isDayDone ? (
+                          <span className="material-symbols-outlined text-[16px] text-emerald-600">
+                            check_circle
+                          </span>
+                        ) : scheduleInfo.isToday ? (
+                          <span className="w-2 h-2 rounded-full bg-[#9ce062] animate-pulse"></span>
+                        ) : null}
+                      </div>
+
+                      <span
+                        className={`text-xs sm:text-sm font-bold truncate ${
+                          isSelected ? "text-white" : "text-[#071a1c]"
+                        }`}
+                      >
+                        {scheduleInfo.formattedMedium || `Day ${dNum}`}
+                      </span>
+
+                      {/* Today Chip */}
+                      {scheduleInfo.isToday && (
+                        <span
+                          className={`text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded-full w-fit ${
+                            isSelected
+                              ? "bg-[#9ce062] text-[#071a1c]"
+                              : "bg-[#071a1c] text-[#9ce062]"
+                          }`}
+                        >
+                          Today
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* FOCUSED DAY VIEW */}
+            {viewMode === "day" ? (
+              <div className="flex flex-col gap-6">
+                {selectedItinerary ? (
+                  <ItineraryDay
+                    key={selectedItinerary.id || selectedItinerary.day_number}
+                    itinerary={selectedItinerary}
+                    destinationName={destName}
+                    formattedDate={selectedDaySchedule.formattedFull}
+                    isToday={selectedDaySchedule.isToday}
+                    onToggleActivity={(actIdx) => handleToggleActivity(selectedDayNumber, actIdx)}
+                    onToggleDay={() => handleToggleDay(selectedDayNumber)}
+                    isUpdating={updatingItineraryId === selectedItinerary.id}
+                  />
+                ) : (
+                  /* Empty state for this specific day */
+                  <div className="bg-surface-container-lowest rounded-3xl p-8 sm:p-12 text-center shadow-md border border-surface-container-high/50 flex flex-col items-center gap-4">
+                    <span className="material-symbols-outlined text-on-surface-variant text-[44px]">
+                      calendar_today
+                    </span>
+                    <div className="flex flex-col gap-1">
+                      <h3 className="font-serif text-xl sm:text-2xl font-bold text-on-surface">
+                        Day {selectedDayNumber} ({selectedDaySchedule.formattedMedium})
+                      </h3>
+                      <p className="text-xs sm:text-sm text-on-surface-variant max-w-md">
+                        No activities have been recorded for Day {selectedDayNumber} yet. You can use the AI planner to generate day-by-day plans.
+                      </p>
+                    </div>
+                    <Link
+                      href="/planning"
+                      className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-bold shadow-md transition-all mt-1"
+                    >
+                      Plan Activities
+                    </Link>
+                  </div>
+                )}
+
+                {/* Previous & Next Day Navigation Footer Controls */}
+                <div className="flex items-center justify-between p-4 bg-surface-container-low rounded-2xl border border-surface-container-high/50">
+                  <button
+                    type="button"
+                    onClick={handlePrevDay}
+                    disabled={selectedDayNumber <= 1}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-[#071a1c] border border-slate-200 transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+                    <span>Previous Day</span>
+                  </button>
+
+                  <span className="text-xs font-extrabold text-[#071a1c]/80">
+                    Day {selectedDayNumber} of {totalDays}
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={handleNextDay}
+                    disabled={selectedDayNumber >= totalDays}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-[#071a1c] border border-slate-200 transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                  >
+                    <span>Next Day</span>
+                    <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                  </button>
+                </div>
+              </div>
+            ) : (
+              /* ALL DAYS TIMELINE VIEW */
+              <div className="flex flex-col gap-6">
+                {sortedItineraries.map((itinerary) => {
+                  const scheduleInfo = getDaySchedule(trip.travel_date, itinerary.day_number);
+                  return (
+                    <ItineraryDay
+                      key={itinerary.id || itinerary.day_number}
+                      itinerary={itinerary}
+                      destinationName={destName}
+                      formattedDate={scheduleInfo.formattedFull}
+                      isToday={scheduleInfo.isToday}
+                      onToggleActivity={(actIdx) => handleToggleActivity(itinerary.day_number, actIdx)}
+                      onToggleDay={() => handleToggleDay(itinerary.day_number)}
+                      isUpdating={updatingItineraryId === itinerary.id}
+                    />
+                  );
+                })}
+              </div>
+            )}
           </div>
         ) : (
+          /* Entire Trip has zero itinerary rows */
           <div className="bg-surface-container-lowest rounded-3xl p-10 text-center shadow-md border border-surface-container-high/50 flex flex-col items-center gap-4">
             <span className="material-symbols-outlined text-on-surface-variant text-[48px]">event_busy</span>
             <h3 className="font-headline-sm text-lg font-bold text-on-surface">

@@ -1,9 +1,24 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { createClient as createDirectClient } from "@supabase/supabase-js";
+import { ensurePublicUserProfile } from "@/lib/auth/profileSync";
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitResponse,
+} from "@/lib/security/rateLimit";
+import { getTrustedAppOrigin } from "@/lib/auth/origin";
 
 export async function POST(request: Request) {
   try {
+    const ip = getClientIp(request);
+    const limit = checkRateLimit(`auth:signup:${ip}`, 10, 15 * 60 * 1000);
+    if (!limit.allowed) {
+      return rateLimitResponse(
+        limit.retryAfterSeconds,
+        "Too many signup attempts. Please wait a few minutes before trying again."
+      );
+    }
+
     const body = await request.json();
     const { email, password, full_name } = body;
 
@@ -60,12 +75,7 @@ export async function POST(request: Request) {
     }
 
     const supabase = await createClient();
-
-    const origin =
-      request.headers.get("origin") ||
-      request.headers.get("referer") ||
-      "http://localhost:3000";
-    const redirectUrl = `${new URL(origin).origin}/auth/confirm`;
+    const redirectUrl = `${getTrustedAppOrigin(request)}/auth/confirm`;
 
     // 2. Register user in Supabase Auth
     const { data: authData, error: authError } = await supabase.auth.signUp({
@@ -87,12 +97,15 @@ export async function POST(request: Request) {
         authError.message.includes("already exists") ||
         authError.status === 422
       ) {
+        // Generic response prevents email enumeration while preserving confirmation UX
         return NextResponse.json(
           {
-            success: false,
-            error: "An account with this email already exists.",
+            success: true,
+            requireConfirmation: true,
+            message:
+              "If this email is eligible, a confirmation link has been sent. Please check your inbox and spam folder, or sign in if you already have an account.",
           },
-          { status: 409 }
+          { status: 200 }
         );
       }
 
@@ -125,41 +138,28 @@ export async function POST(request: Request) {
       );
     }
 
+    // Supabase Auth returns an obfuscated user with empty identities[] when the email already exists.
+    // Return a generic 200 response without writing to public.users to prevent email enumeration and UUID conflicts.
+    if (Array.isArray(authData.user.identities) && authData.user.identities.length === 0) {
+      return NextResponse.json(
+        {
+          success: true,
+          requireConfirmation: true,
+          message:
+            "If this email is eligible, a confirmation link has been sent. Please check your inbox and spam folder, or sign in if you already have an account.",
+        },
+        { status: 200 }
+      );
+    }
+
     const authUserId = authData.user.id;
     const userEmail = authData.user.email || email.trim();
 
-    // 3. Synchronize user profile into public.users using authUserId
-    const dbClient = createDirectClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        auth: {
-          persistSession: false,
-          autoRefreshToken: false,
-        },
-      }
-    );
-
-    const { error: dbError } = await dbClient
-      .from("users")
-      .upsert(
-        {
-          id: authUserId,
-          email: userEmail,
-          full_name: full_name.trim(),
-        },
-        { onConflict: "id" }
-      );
-
-    if (dbError) {
-      console.error("Failed to sync user with public.users:", dbError.message);
-      return NextResponse.json(
-        {
-          success: false,
-          error: "User registered but failed to sync user profile.",
-        },
-        { status: 500 }
-      );
+    // 3. Synchronize user profile into public.users when an authenticated session exists.
+    // When email confirmation is pending (session === null), the auth.users database trigger
+    // (on_auth_user_created) creates the profile securely without requiring anonymous INSERT on public.users.
+    if (authData.session) {
+      await ensurePublicUserProfile(supabase, authData.user, full_name.trim());
     }
 
     return NextResponse.json(

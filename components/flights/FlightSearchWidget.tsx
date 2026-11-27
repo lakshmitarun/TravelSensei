@@ -69,23 +69,17 @@ export default function FlightSearchWidget({
 
   // Sync initial props
   useEffect(() => {
-    if (initialOrigin) setOrigin(initialOrigin);
-  }, [initialOrigin]);
-
-  useEffect(() => {
-    if (initialDestination) setDestination(initialDestination);
-  }, [initialDestination]);
-
-  useEffect(() => {
-    if (initialDepartureDate) setDepartureDate(initialDepartureDate);
-  }, [initialDepartureDate]);
-
-  useEffect(() => {
-    if (initialReturnDate) {
-      setReturnDate(initialReturnDate);
-      setTripType("round-trip");
-    }
-  }, [initialReturnDate]);
+    const timer = setTimeout(() => {
+      if (initialOrigin) setOrigin(initialOrigin);
+      if (initialDestination) setDestination(initialDestination);
+      if (initialDepartureDate) setDepartureDate(initialDepartureDate);
+      if (initialReturnDate) {
+        setReturnDate(initialReturnDate);
+        setTripType("round-trip");
+      }
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [initialOrigin, initialDestination, initialDepartureDate, initialReturnDate]);
 
   // Today's date string for min date constraints
   const todayStr = new Date().toISOString().split("T")[0];

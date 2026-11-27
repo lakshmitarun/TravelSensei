@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { fetchJsonCached } from "@/lib/client/fetchCache";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Menu as MenuIcon,
@@ -49,25 +50,31 @@ export default function Navbar({
 
   useEffect(() => {
     if (propIsAuthenticated === undefined) {
+      let isMounted = true;
       async function checkAuth() {
         try {
-          const res = await fetch("/api/auth/me");
-          if (res.ok) {
-            const data = await res.json();
-            if (data?.success && data?.user) {
-              setInternalAuth(true);
-              setInternalUser(data.user);
-              return;
-            }
+          const res = await fetchJsonCached<{ success?: boolean; user?: { id: string; email: string; full_name?: string | null } }>(
+            "/api/auth/me",
+            30000
+          );
+          if (!isMounted) return;
+          if (res.ok && res.data?.success && res.data?.user) {
+            setInternalAuth(true);
+            setInternalUser(res.data.user);
+            return;
           }
           setInternalAuth(false);
           setInternalUser(null);
         } catch {
+          if (!isMounted) return;
           setInternalAuth(false);
           setInternalUser(null);
         }
       }
       checkAuth();
+      return () => {
+        isMounted = false;
+      };
     }
   }, [propIsAuthenticated]);
 

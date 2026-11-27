@@ -49,22 +49,30 @@ export default function FlightResultsList({
   // Loading State Skeletons
   if (isLoading) {
     return (
-      <div className={`flex flex-col gap-6 animate-pulse ${className}`}>
-        <div className="h-12 bg-surface-container-low rounded-2xl w-full"></div>
-        <div className="grid grid-cols-1 gap-4">
-          {[1, 2, 3].map((i) => (
-            <div
-              key={i}
-              className="h-56 bg-surface-container-low rounded-3xl border border-surface-container-high/40 p-6 flex flex-col justify-between"
-            >
-              <div className="flex justify-between items-center">
-                <div className="h-6 bg-surface-container w-32 rounded-lg"></div>
-                <div className="h-8 bg-surface-container w-28 rounded-lg"></div>
+      <div className={`flex flex-col gap-6 ${className}`}>
+        <div className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-surface-container-low border border-surface-container-high/50">
+          <div className="w-4 h-4 rounded-full border-2 border-primary border-t-transparent animate-spin shrink-0" />
+          <span className="text-xs font-semibold text-on-surface-variant">
+            Searching live airline fares... This usually takes 5–12 seconds.
+          </span>
+        </div>
+        <div className="flex flex-col gap-4 animate-pulse">
+          <div className="h-12 bg-surface-container-low rounded-2xl w-full"></div>
+          <div className="grid grid-cols-1 gap-4">
+            {[1, 2, 3].map((i) => (
+              <div
+                key={i}
+                className="h-56 bg-surface-container-low rounded-3xl border border-surface-container-high/40 p-6 flex flex-col justify-between"
+              >
+                <div className="flex justify-between items-center">
+                  <div className="h-6 bg-surface-container w-32 rounded-lg"></div>
+                  <div className="h-8 bg-surface-container w-28 rounded-lg"></div>
+                </div>
+                <div className="h-16 bg-surface-container w-full rounded-xl my-4"></div>
+                <div className="h-4 bg-surface-container w-48 rounded"></div>
               </div>
-              <div className="h-16 bg-surface-container w-full rounded-xl my-4"></div>
-              <div className="h-4 bg-surface-container w-48 rounded"></div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     );

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -31,16 +31,29 @@ export default function SignupForm() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showExistingResend, setShowExistingResend] = useState(false);
 
   // Email confirmation state
   const [isConfirmationSent, setIsConfirmationSent] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
   const [resendStatus, setResendStatus] = useState<string | null>(null);
   const [resendError, setResendError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setTimeout(() => {
+      setResendCooldown((prev) => Math.max(0, prev - 1));
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [resendCooldown]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
+    setShowExistingResend(false);
+    setResendStatus(null);
+    setResendError(null);
 
     // 1. Client-side validation
     const trimmedName = fullName.trim();
@@ -99,13 +112,7 @@ export default function SignupForm() {
       const data = await response.json().catch(() => null);
 
       if (!response.ok || !data?.success) {
-        if (
-          response.status === 409 ||
-          data?.error?.includes("already exists") ||
-          data?.error?.includes("already registered")
-        ) {
-          setError("An account with this email already exists.");
-        } else if (response.status === 429) {
+        if (response.status === 429) {
           setError("Signup rate limit reached. Please wait a moment and try again.");
         } else {
           setError(data?.error || data?.message || "Failed to create account. Please try again.");
@@ -114,23 +121,26 @@ export default function SignupForm() {
         return;
       }
 
-      // 2. Check if a session was immediately established
-      try {
-        const meRes = await fetch("/api/auth/me");
-        if (meRes.ok) {
-          const meData = await meRes.json();
-          if (meData?.success && meData?.user) {
-            router.push("/my-trips");
-            router.refresh();
-            return;
+      // 2. If email confirmation is NOT required and session was immediately established
+      if (!data?.requireConfirmation) {
+        try {
+          const meRes = await fetch("/api/auth/me");
+          if (meRes.ok) {
+            const meData = await meRes.json();
+            if (meData?.success && meData?.user) {
+              router.push("/");
+              router.refresh();
+              return;
+            }
           }
+        } catch (err) {
+          console.warn("Session check after signup:", err);
         }
-      } catch (err) {
-        console.warn("Session check after signup:", err);
       }
 
-      // 3. Show the dedicated Email Confirmation UI
+      // 3. Show the dedicated Email Confirmation UI with resend cooldown
       setIsConfirmationSent(true);
+      setResendCooldown(60);
       setIsLoading(false);
     } catch (err: unknown) {
       setError("A network error occurred. Please check your connection and try again.");
@@ -139,7 +149,7 @@ export default function SignupForm() {
   };
 
   const handleResendConfirmation = async () => {
-    if (!email.trim() || resendLoading) return;
+    if (!email.trim() || resendLoading || resendCooldown > 0) return;
     setResendLoading(true);
     setResendStatus(null);
     setResendError(null);
@@ -158,7 +168,10 @@ export default function SignupForm() {
           data?.error || "Failed to resend confirmation email. Please wait a moment."
         );
       } else {
-        setResendStatus("Confirmation email resent! Please check your inbox and spam.");
+        setResendStatus(
+          data?.message || "Confirmation email resent! Please check your inbox and spam."
+        );
+        setResendCooldown(60);
       }
     } catch {
       setResendError("Network error. Please try again.");
@@ -237,14 +250,19 @@ export default function SignupForm() {
               <Button
                 type="button"
                 onClick={handleResendConfirmation}
-                disabled={resendLoading}
+                disabled={resendLoading || resendCooldown > 0}
                 variant="outline"
-                className="w-full h-11 text-xs sm:text-sm font-bold border-[#071a1c]/20 text-[#071a1c] hover:bg-[#071a1c]/5 rounded-xl flex items-center justify-center gap-2"
+                className="w-full h-11 text-xs sm:text-sm font-bold border-[#071a1c]/20 text-[#071a1c] hover:bg-[#071a1c]/5 rounded-xl flex items-center justify-center gap-2 disabled:opacity-60"
               >
                 {resendLoading ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
                     <span>Sending email...</span>
+                  </>
+                ) : resendCooldown > 0 ? (
+                  <>
+                    <RefreshCw className="w-4 h-4" />
+                    <span>Resend in {resendCooldown}s</span>
                   </>
                 ) : (
                   <>
@@ -258,7 +276,7 @@ export default function SignupForm() {
                 href="/login"
                 className="w-full h-11 rounded-xl bg-[#9ce062] hover:bg-[#8eed5e] text-[#071a1c] font-extrabold text-xs sm:text-sm shadow-md flex items-center justify-center transition-all cursor-pointer"
               >
-                Go to Sign In
+                Back to Sign In
               </Link>
             </div>
 
@@ -284,10 +302,42 @@ export default function SignupForm() {
             {error && (
               <div
                 role="alert"
-                className="mb-5 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex items-start gap-2.5 text-rose-900 text-xs sm:text-sm font-medium animate-in fade-in duration-200 relative z-10"
+                className="mb-5 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex flex-col gap-2 text-rose-900 text-xs sm:text-sm font-medium animate-in fade-in duration-200 relative z-10"
               >
-                <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5 text-rose-600" />
-                <span className="flex-1 font-semibold">{error}</span>
+                <div className="flex items-start gap-2.5">
+                  <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5 text-rose-600" />
+                  <span className="flex-1 font-semibold">{error}</span>
+                </div>
+
+                {showExistingResend && email.trim() && (
+                  <Button
+                    type="button"
+                    onClick={handleResendConfirmation}
+                    disabled={resendLoading || resendCooldown > 0}
+                    variant="outline"
+                    className="mt-1 w-full h-8 text-xs font-bold border-rose-300 text-rose-800 hover:bg-rose-100 rounded-xl flex items-center justify-center gap-1.5 disabled:opacity-60"
+                  >
+                    {resendLoading ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <RefreshCw className="w-3.5 h-3.5" />
+                    )}
+                    <span>
+                      {resendCooldown > 0
+                        ? `Resend confirmation in ${resendCooldown}s`
+                        : `Resend confirmation email to ${email.trim()}`}
+                    </span>
+                  </Button>
+                )}
+
+                {resendStatus && (
+                  <p className="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-2.5 py-1.5">
+                    {resendStatus}
+                  </p>
+                )}
+                {resendError && (
+                  <p className="text-xs font-semibold text-rose-800">{resendError}</p>
+                )}
               </div>
             )}
 

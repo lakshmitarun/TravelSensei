@@ -180,8 +180,11 @@ export async function POST(request: Request) {
       }
     }
 
-    // 6. Generate and rank recommendations via Hybrid ML + Rule-based engine (with deterministic fallback)
-    const cleanDestinations = finalDestinations.map(enrichDestination);
+    // 6. Exclude user-created custom destinations so they never pollute curated recommendations
+    const catalogDestinations = finalDestinations.filter(
+      (d) => !d.description?.startsWith("Custom destination:")
+    );
+    const cleanDestinations = catalogDestinations.map(enrichDestination);
     let recommendations;
     try {
       recommendations = generateHybridRecommendations(cleanDestinations, {

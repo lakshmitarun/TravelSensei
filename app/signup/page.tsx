@@ -17,7 +17,7 @@ export default function SignupPage() {
         if (res.ok) {
           const data = await res.json();
           if (data?.success && data?.user) {
-            router.replace("/my-trips");
+            router.replace("/");
             return;
           }
         }

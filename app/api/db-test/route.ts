@@ -4,8 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 export async function GET() {
   try {
     const supabase = await createClient();
-    // Perform a safe read-only query on the existing `users` table
-    const { error } = await supabase.from("users").select("id").limit(1);
+    // Perform a safe read-only query on the public `destinations` catalog table
+    const { error } = await supabase.from("destinations").select("id").limit(1);
 
     if (error) {
       // Safe error message without exposing credentials

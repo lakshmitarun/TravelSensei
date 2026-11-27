@@ -59,7 +59,7 @@ export default function TrainResultsList({
       default:
         return list;
     }
-  }, [data?.trains, sortBy]);
+  }, [data, sortBy]);
 
   // Loading skeleton state
   if (isLoading) {

@@ -150,29 +150,32 @@ export default function AttractionPhoto({
   }, []);
 
   useEffect(() => {
-    if (initialPhotoUrl !== undefined) {
-      setPhotoUrl(initialPhotoUrl);
-      setIsLoading(false);
-      return;
-    }
+    const timer = setTimeout(() => {
+      if (initialPhotoUrl !== undefined) {
+        setPhotoUrl(initialPhotoUrl);
+        setIsLoading(false);
+        return;
+      }
 
-    if (attractionPhotoCache.has(cacheKey)) {
-      const cached = attractionPhotoCache.get(cacheKey) ?? null;
-      setPhotoUrl(cached);
-      setIsLoading(false);
-      onPhotoLoaded?.(cached);
-      return;
-    }
+      if (attractionPhotoCache.has(cacheKey)) {
+        const cached = attractionPhotoCache.get(cacheKey) ?? null;
+        setPhotoUrl(cached);
+        setIsLoading(false);
+        onPhotoLoaded?.(cached);
+        return;
+      }
 
-    setIsLoading(true);
-    setImageError(false);
+      setIsLoading(true);
+      setImageError(false);
 
-    fetchRepresentativeAttractionPhoto(query).then((url) => {
-      if (!isMountedRef.current) return;
-      setPhotoUrl(url);
-      setIsLoading(false);
-      onPhotoLoaded?.(url);
-    });
+      fetchRepresentativeAttractionPhoto(query).then((url) => {
+        if (!isMountedRef.current) return;
+        setPhotoUrl(url);
+        setIsLoading(false);
+        onPhotoLoaded?.(url);
+      });
+    }, 0);
+    return () => clearTimeout(timer);
   }, [query, cacheKey, initialPhotoUrl, onPhotoLoaded]);
 
   // Loading skeleton state

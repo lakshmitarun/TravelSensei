@@ -70,11 +70,14 @@ export default function TrainSearchForm({
   }>({});
 
   useEffect(() => {
-    if (initialFromStation) setFromStation(initialFromStation);
-    if (initialToStation) setToStation(initialToStation);
-    if (initialDepartureDate && initialDepartureDate >= todayStr) {
-      setJourneyDate(initialDepartureDate);
-    }
+    const timer = setTimeout(() => {
+      if (initialFromStation) setFromStation(initialFromStation);
+      if (initialToStation) setToStation(initialToStation);
+      if (initialDepartureDate && initialDepartureDate >= todayStr) {
+        setJourneyDate(initialDepartureDate);
+      }
+    }, 0);
+    return () => clearTimeout(timer);
   }, [initialFromStation, initialToStation, initialDepartureDate, todayStr]);
 
   const handleSwapStations = () => {

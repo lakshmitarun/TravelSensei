@@ -16,6 +16,7 @@ import {
   getAttractionSearchStrategy,
   getCategoryGroupsForStrategy,
   deduplicateAndRankAttractions,
+  isValidTouristAttraction,
 } from "./strategy";
 
 export const PRIMARY_GEOAPIFY_URL = "https://api.geoapify.com";
@@ -242,8 +243,6 @@ export function normalizeGeoapifyResponse(
     const rawName =
       typeof properties.name === "string" && properties.name.trim()
         ? properties.name.trim()
-        : typeof properties.formatted === "string" && properties.formatted.trim()
-        ? properties.formatted.trim().split(",")[0]
         : "Unnamed Attraction";
 
     const formatted =
@@ -379,18 +378,21 @@ export async function getNearbyAttractions(
   // Determine strategy & category groups
   const isExplicitCategories =
     Array.isArray(params.categories) && params.categories.length > 0;
-  const strategy = isExplicitCategories
-    ? "custom"
-    : getAttractionSearchStrategy(params.destinationName, params.stateCountry, {
-        destinationType: params.destinationType,
-        travelStyles: params.travelStyles,
-        activities: params.activities,
-        description: params.description,
-      });
+  const resolvedStrategy = getAttractionSearchStrategy(
+    params.destinationName,
+    params.stateCountry,
+    {
+      destinationType: params.destinationType,
+      travelStyles: params.travelStyles,
+      activities: params.activities,
+      description: params.description,
+    }
+  );
+  const strategyLabel = isExplicitCategories ? "custom" : resolvedStrategy;
 
   const contextKey = isExplicitCategories
     ? (params.categories || []).join(",")
-    : `${strategy}:${params.destinationName || ""}`;
+    : `${strategyLabel}:${params.destinationName || ""}`;
 
   // 1. Check in-memory cache
   const cacheKey = buildAttractionsCacheKey(latitude, longitude, radius, limit, contextKey);
@@ -402,7 +404,7 @@ export async function getNearbyAttractions(
   // 2. Prepare Category Groups
   const categoryGroups: string[][] = isExplicitCategories
     ? [params.categories!]
-    : getCategoryGroupsForStrategy(strategy as any);
+    : getCategoryGroupsForStrategy(resolvedStrategy);
 
   // 3. Execute fetches with AbortController timeout
   const controller = new AbortController();
@@ -450,10 +452,10 @@ export async function getNearbyAttractions(
       return emptyData;
     }
 
-    // 4. Merge, deduplicate, and diversity-rank results
+    // 4. Merge, validate, deduplicate, and diversity-rank results
     const rankedAttractions = isExplicitCategories
-      ? successfulGroups[0].slice(0, limit)
-      : deduplicateAndRankAttractions(successfulGroups, strategy as any, limit);
+      ? successfulGroups[0].filter(isValidTouristAttraction).slice(0, limit)
+      : deduplicateAndRankAttractions(successfulGroups, resolvedStrategy, limit);
 
     const normalizedData: AttractionsResponseData = {
       attractions: rankedAttractions,

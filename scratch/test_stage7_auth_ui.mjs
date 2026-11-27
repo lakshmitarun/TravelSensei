@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import { pathToFileURL } from "url";
 import { createClient } from "@supabase/supabase-js";
 
 const BASE_URL = "http://localhost:3000";
@@ -163,8 +164,8 @@ async function runStage7Tests() {
   // Test 9: Authenticated User Redirect Logic on Auth Pages
   // -------------------------------------------------------------
   console.log("\n--- Test 9: Authenticated User Redirects ---");
-  assert(loginPageCode.includes('fetch("/api/auth/me")') && loginPageCode.includes('router.replace("/my-trips")'), "LoginPage redirects authenticated users to /my-trips");
-  assert(signupPageCode.includes('fetch("/api/auth/me")') && signupPageCode.includes('router.replace("/my-trips")'), "SignupPage redirects authenticated users to /my-trips");
+  assert(loginPageCode.includes('fetch("/api/auth/me")') && loginPageCode.includes("getSafeRedirectPath"), "LoginPage redirects authenticated users safely");
+  assert(signupPageCode.includes('fetch("/api/auth/me")') && signupPageCode.includes('router.replace("/")'), "SignupPage redirects authenticated users to homepage /");
 
   // -------------------------------------------------------------
   // Test 10: Security Checks (No localStorage tokens, no secret leak)
@@ -183,9 +184,12 @@ async function runStage7Tests() {
   console.log("\n--- Test 11: Header Auth State Integration ---");
   const homePagePath = path.join(workspaceRoot, "app", "page.tsx");
   const homePageCode = fs.readFileSync(homePagePath, "utf-8");
-  assert(homePageCode.includes('href="/login"') && homePageCode.includes('href="/signup"'), "Header contains Login and Sign Up links for logged out users");
-  assert(homePageCode.includes('href="/my-trips"'), "Header contains My Trips link for logged in users");
-  assert(homePageCode.includes('isAuthenticated'), "Header dynamically tracks isAuthenticated state");
+  const navbarPath = path.join(workspaceRoot, "components", "Navbar.tsx");
+  const navbarCode = fs.readFileSync(navbarPath, "utf-8");
+  assert(homePageCode.includes("<Navbar"), "Homepage renders Navbar component");
+  assert(navbarCode.includes('href="/login"') && navbarCode.includes('href="/signup"'), "Navbar contains Login and Sign Up links for logged out users");
+  assert(navbarCode.includes('href="/my-trips"'), "Navbar contains My Trips link for logged in users");
+  assert(homePageCode.includes("isAuthenticated") && navbarCode.includes("isAuth"), "Header dynamically tracks authentication state");
 
   // -------------------------------------------------------------
   // Test 12: Backend Auth API Regression
@@ -238,6 +242,188 @@ async function runStage7Tests() {
   console.log("\n--- Test 14: Stage 6 Saved Trips Regression ---");
   const unauthTripsRes = await fetch(`${BASE_URL}/api/trips`);
   assert(unauthTripsRes.status === 401, "Unauthenticated trips access correctly returns 401");
+
+  // -------------------------------------------------------------
+  // Test 15: Auth Redirect Policy, Open-Redirect & Loop Prevention
+  // -------------------------------------------------------------
+  console.log("\n--- Test 15: Auth Redirect Policy & Security ---");
+  const confirmRouteCode = fs.readFileSync(path.join(workspaceRoot, "app", "auth", "confirm", "route.ts"), "utf-8");
+  const accountMenuCode = fs.readFileSync(path.join(workspaceRoot, "components", "auth", "AccountMenu.tsx"), "utf-8");
+  const redirectHelper = await import(
+    pathToFileURL(path.join(workspaceRoot, "lib", "auth", "redirect.ts")).href
+  );
+  const { getSafeRedirectPath } = redirectHelper;
+
+  assert(signupFormCode.includes('router.push("/")') && !signupFormCode.includes('router.push("/my-trips")'), "SignupForm redirects newly registered users to /");
+  assert(loginFormCode.includes("getSafeRedirectPath") && !loginFormCode.includes('router.push("/my-trips")'), "LoginForm uses getSafeRedirectPath with / default");
+  assert(confirmRouteCode.includes("getSafeRedirectPath") && !confirmRouteCode.includes('?? "/my-trips"'), "Email verification callback defaults to / and sanitizes next");
+  assert(accountMenuCode.includes('router.push("/")'), "Logout redirects to homepage /");
+
+  assert(getSafeRedirectPath(null) === "/", "Default redirect falls back to /");
+  assert(getSafeRedirectPath("/my-trips") === "/my-trips", "Preserves /my-trips protected destination");
+  assert(getSafeRedirectPath("/planning?dest=goa") === "/planning?dest=goa", "Preserves /planning destination with query");
+  assert(getSafeRedirectPath("https://evil.com") === "/", "Blocks external https:// redirect");
+  assert(getSafeRedirectPath("//evil.com") === "/", "Blocks protocol-relative // redirect");
+  assert(getSafeRedirectPath("/\\evil.com") === "/", "Blocks backslash /\\ redirect");
+  assert(getSafeRedirectPath("javascript:alert(1)") === "/", "Blocks javascript: URI redirect");
+  assert(getSafeRedirectPath("/login") === "/", "Prevents /login redirect loop");
+  assert(getSafeRedirectPath("/signup?foo=1") === "/", "Prevents /signup redirect loop");
+
+  // -------------------------------------------------------------
+  // Test 16: Forgot Password & Reset Password Flows
+  // -------------------------------------------------------------
+  console.log("\n--- Test 16: Forgot Password & Reset Password ---");
+  const forgotPagePath = path.join(workspaceRoot, "app", "forgot-password", "page.tsx");
+  const resetPagePath = path.join(workspaceRoot, "app", "reset-password", "page.tsx");
+  const forgotFormPath = path.join(workspaceRoot, "components", "auth", "ForgotPasswordForm.tsx");
+  const resetFormPath = path.join(workspaceRoot, "components", "auth", "ResetPasswordForm.tsx");
+  const forgotApiPath = path.join(workspaceRoot, "app", "api", "auth", "forgot-password", "route.ts");
+  const resetApiPath = path.join(workspaceRoot, "app", "api", "auth", "reset-password", "route.ts");
+
+  assert(fs.existsSync(forgotPagePath) && fs.existsSync(resetPagePath), "Forgot & Reset Password pages exist");
+  assert(fs.existsSync(forgotFormPath) && fs.existsSync(resetFormPath), "Forgot & Reset Password forms exist");
+  assert(fs.existsSync(forgotApiPath) && fs.existsSync(resetApiPath), "Forgot & Reset Password API routes exist");
+  assert(loginFormCode.includes('href="/forgot-password"') && loginFormCode.includes("Forgot Password?"), "LoginForm includes Forgot Password? link");
+  assert(confirmRouteCode.includes("recovery_expired"), "Auth confirm handles expired recovery links");
+
+  const forgotApiCode = fs.readFileSync(forgotApiPath, "utf-8");
+  const resetApiCode = fs.readFileSync(resetApiPath, "utf-8");
+  assert(forgotApiCode.includes("checkRateLimit") && resetApiCode.includes("checkRateLimit"), "Forgot & Reset APIs enforce rate limiting");
+
+  // Live API checks
+  const forgotInvalidRes = await fetch(`${BASE_URL}/api/auth/forgot-password`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: "bad-email" }),
+  });
+  assert(forgotInvalidRes.status === 400, "POST /api/auth/forgot-password rejects invalid email with 400");
+
+  const resetUnauthRes = await fetch(`${BASE_URL}/api/auth/reset-password`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password: "newpassword123" }),
+  });
+  assert(resetUnauthRes.status === 401, "POST /api/auth/reset-password rejects unauthenticated session with 401");
+
+  // -------------------------------------------------------------
+  // Test 17: Signup Email Verification & Resend Flow
+  // -------------------------------------------------------------
+  console.log("\n--- Test 17: Signup Email Verification & Resend ---");
+  const signupApiCode = fs.readFileSync(
+    path.join(workspaceRoot, "app", "api", "auth", "signup", "route.ts"),
+    "utf-8"
+  );
+  const resendApiCode = fs.readFileSync(
+    path.join(workspaceRoot, "app", "api", "auth", "resend-confirmation", "route.ts"),
+    "utf-8"
+  );
+  const { getTrustedAppOrigin } = await import(
+    pathToFileURL(path.join(workspaceRoot, "lib", "auth", "origin.ts")).href
+  );
+
+  assert(signupFormCode.includes("Check your email"), "SignupForm renders 'Check your email' heading");
+  assert(signupFormCode.includes("resendCooldown") && signupFormCode.includes("Resend in"), "SignupForm enforces resend cooldown");
+  assert(signupFormCode.includes("Back to Sign In"), "SignupForm includes Back to Sign In link");
+  assert(signupApiCode.includes("getTrustedAppOrigin") && resendApiCode.includes("getTrustedAppOrigin"), "Signup & Resend APIs use trusted app origin");
+  assert(confirmRouteCode.includes("isRecoveryFlow") && confirmRouteCode.includes("verification_failed"), "Auth confirm distinguishes signup confirmation vs recovery");
+  assert(loginFormCode.includes("{showResendOption && (") && loginFormCode.includes("Resend confirmation email"), "LoginForm shows resend option on expired/unconfirmed link");
+
+  const fakeReq = new Request("https://travelsensei.example.com/api/auth/signup");
+  assert(getTrustedAppOrigin(fakeReq) === "https://travelsensei.example.com", "getTrustedAppOrigin derives origin from request URL");
+
+  const resendInvalidRes = await fetch(`${BASE_URL}/api/auth/resend-confirmation`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: "invalid-email" }),
+  });
+  assert(resendInvalidRes.status === 400, "POST /api/auth/resend-confirmation rejects invalid email with 400");
+
+  const invalidTokenRes = await fetch(`${BASE_URL}/auth/confirm?token_hash=invalid_hash&type=signup`, {
+    redirect: "manual",
+  });
+  assert(
+    invalidTokenRes.status === 307 &&
+      (invalidTokenRes.headers.get("location") || "").includes("/login?error=verification_failed"),
+    "GET /auth/confirm redirects invalid signup token to /login?error=verification_failed"
+  );
+
+  // -------------------------------------------------------------
+  // Test 18: User Profile Sync & Duplicate Registration Handling
+  // -------------------------------------------------------------
+  console.log("\n--- Test 18: Profile Sync & Duplicate Signup Handling ---");
+  const profileSyncPath = path.join(workspaceRoot, "lib", "auth", "profileSync.ts");
+  const migrationPath = path.join(
+    workspaceRoot,
+    "supabase",
+    "migrations",
+    "20261127103000_sync_auth_users_to_public_users.sql"
+  );
+  assert(fs.existsSync(profileSyncPath), "lib/auth/profileSync.ts exists");
+  assert(fs.existsSync(migrationPath), "Profile sync trigger SQL migration exists");
+
+  const migrationSql = fs.readFileSync(migrationPath, "utf-8");
+  assert(
+    migrationSql.includes("BEGIN;") &&
+      migrationSql.includes("COMMIT;") &&
+      migrationSql.includes("SECURITY DEFINER") &&
+      migrationSql.includes("SET search_path = ''") &&
+      migrationSql.includes("REVOKE ALL ON FUNCTION public.handle_auth_user_created() FROM PUBLIC") &&
+      migrationSql.includes("ON CONFLICT (id)") &&
+      !migrationSql.includes("pg_catalog.nullif") &&
+      !migrationSql.includes("WHEN unique_violation") &&
+      migrationSql.includes("v_unexpected_trigger"),
+    "Trigger migration uses valid NULLIF, transaction, SECURITY DEFINER, fixed search_path, restricted EXECUTE, trigger safeguard, and does not swallow unique_violation"
+  );
+  assert(
+    signupApiCode.includes("identities.length === 0") &&
+      !signupApiCode.includes("alreadyExists: true") &&
+      signupApiCode.includes("requireConfirmation: true"),
+    "Signup API prevents email enumeration on duplicate Supabase users via generic 200 response"
+  );
+  assert(
+    confirmRouteCode.includes("ensurePublicUserProfile") &&
+      confirmRouteCode.includes("redirectResponse.cookies.set"),
+    "Auth confirm syncs missing profile and persists cookies directly onto redirectResponse"
+  );
+
+  // Verify spoofed x-forwarded-host is rejected by getTrustedAppOrigin
+  const spoofedReq = new Request("https://travelsensei.example.com/api/auth/signup", {
+    headers: { "x-forwarded-host": "evil.attacker.com", "x-forwarded-proto": "https" },
+  });
+  assert(
+    getTrustedAppOrigin(spoofedReq) === "https://travelsensei.example.com",
+    "getTrustedAppOrigin rejects spoofed x-forwarded-host header"
+  );
+
+  const { ensurePublicUserProfile } = await import(
+    pathToFileURL(profileSyncPath).href
+  );
+  // Mock Supabase client testing missing profile recovery & idempotency
+  let insertedPayload = null;
+  const mockSupabaseMissing = {
+    from: () => ({
+      select: () => ({
+        eq: () => ({
+          maybeSingle: async () => ({ data: null, error: null }),
+        }),
+      }),
+      insert: async (payload) => {
+        insertedPayload = payload;
+        return { error: null };
+      },
+    }),
+  };
+  const recovered = await ensurePublicUserProfile(mockSupabaseMissing, {
+    id: "user-123",
+    email: "recovered@example.com",
+    user_metadata: { full_name: "Recovered User" },
+  });
+  assert(
+    recovered.fullName === "Recovered User" &&
+      insertedPayload?.id === "user-123" &&
+      insertedPayload?.email === "recovered@example.com",
+    "ensurePublicUserProfile recovers missing public.users profile idempotently"
+  );
 
   console.log("\n=================================================");
   console.log(`STAGE 7 TESTS COMPLETE: ${passedTests}/${totalTests} PASSED`);

@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import LoginForm from "@/components/auth/LoginForm";
+import { getSafeRedirectPath } from "@/lib/auth/redirect";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -17,7 +18,11 @@ export default function LoginPage() {
         if (res.ok) {
           const data = await res.json();
           if (data?.success && data?.user) {
-            router.replace("/my-trips");
+            const redirectParam =
+              typeof window !== "undefined"
+                ? new URLSearchParams(window.location.search).get("redirect")
+                : null;
+            router.replace(getSafeRedirectPath(redirectParam, "/"));
             return;
           }
         }

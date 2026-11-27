@@ -1,8 +1,23 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitResponse,
+} from "@/lib/security/rateLimit";
+import { getTrustedAppOrigin } from "@/lib/auth/origin";
 
 export async function POST(request: Request) {
   try {
+    const ip = getClientIp(request);
+    const limit = checkRateLimit(`auth:resend:${ip}`, 5, 15 * 60 * 1000);
+    if (!limit.allowed) {
+      return rateLimitResponse(
+        limit.retryAfterSeconds,
+        "Too many requests. Please wait a moment before requesting another email."
+      );
+    }
+
     const body = await request.json();
     const { email } = body;
 
@@ -27,12 +42,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const origin =
-      request.headers.get("origin") ||
-      request.headers.get("referer") ||
-      "http://localhost:3000";
-    const redirectUrl = `${new URL(origin).origin}/auth/confirm`;
-
+    const redirectUrl = `${getTrustedAppOrigin(request)}/auth/confirm`;
     const supabase = await createClient();
 
     const { error } = await supabase.auth.resend({
@@ -46,7 +56,7 @@ export async function POST(request: Request) {
     if (error) {
       console.error("Supabase resend confirmation error:", error.message, error.status);
 
-      if (error.message.includes("rate limit") || error.status === 429) {
+      if (error.message.toLowerCase().includes("rate limit") || error.status === 429) {
         return NextResponse.json(
           {
             success: false,
@@ -55,20 +65,14 @@ export async function POST(request: Request) {
           { status: 429 }
         );
       }
-
-      return NextResponse.json(
-        {
-          success: false,
-          error: error.message || "Failed to resend confirmation email.",
-        },
-        { status: 400 }
-      );
     }
 
+    // Generic 200 prevents email enumeration for non-rate-limit cases
     return NextResponse.json(
       {
         success: true,
-        message: "Confirmation email sent! Please check your inbox and spam folder.",
+        message:
+          "If an unconfirmed account exists for this email, a confirmation link has been sent! Please check your inbox and spam folder.",
       },
       { status: 200 }
     );

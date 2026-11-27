@@ -147,16 +147,19 @@ export async function GET(request: Request) {
     }
 
     // 5. Query StungEvents server provider
-    const eventsData = await getEvents({
-      city: cityRes.val,
-      country: countryRes.val,
-      category: categoryRes.val,
-      startDate: startDateRes.val,
-      endDate: endDateRes.val,
-      query: queryRes.val,
-      limit: limitRes.val,
-      page: pageRes.val,
-    });
+    const eventsData = await getEvents(
+      {
+        city: cityRes.val,
+        country: countryRes.val,
+        category: categoryRes.val,
+        startDate: startDateRes.val,
+        endDate: endDateRes.val,
+        query: queryRes.val,
+        limit: limitRes.val,
+        page: pageRes.val,
+      },
+      { signal: request.signal }
+    );
 
     return NextResponse.json({
       success: true,

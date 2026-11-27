@@ -22,7 +22,8 @@ export default function EventDetailModal({
 
   // Reset image error state when opened for a different event
   useEffect(() => {
-    setImageError(false);
+    const timer = setTimeout(() => setImageError(false), 0);
+    return () => clearTimeout(timer);
   }, [event?.id]);
 
   // Handle ESC key to close modal

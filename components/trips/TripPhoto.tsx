@@ -938,38 +938,41 @@ export default function TripPhoto({
   }, []);
 
   useEffect(() => {
-    if (!destination) {
-      setIsLoading(false);
-      return;
-    }
+    const timer = setTimeout(() => {
+      if (!destination) {
+        setIsLoading(false);
+        return;
+      }
 
-    if (tripPhotoCache.has(cacheKey)) {
-      const cached = tripPhotoCache.get(cacheKey) ?? null;
-      setPhotoUrl(cached);
-      setIsLoading(false);
-      onPhotoLoaded?.(cached);
-      return;
-    }
+      if (tripPhotoCache.has(cacheKey)) {
+        const cached = tripPhotoCache.get(cacheKey) ?? null;
+        setPhotoUrl(cached);
+        setIsLoading(false);
+        onPhotoLoaded?.(cached);
+        return;
+      }
 
-    setIsLoading(true);
-    setImageError(false);
+      setIsLoading(true);
+      setImageError(false);
 
-    const promise =
-      type === "destination"
-        ? fetchDestinationHeroPhoto(destination, country, {
-            destinationType,
-            travelStyles,
-            activities,
-            description,
-          })
-        : fetchRepresentativeActivityPhoto(actQuery);
+      const promise =
+        type === "destination"
+          ? fetchDestinationHeroPhoto(destination, country, {
+              destinationType,
+              travelStyles,
+              activities,
+              description,
+            })
+          : fetchRepresentativeActivityPhoto(actQuery);
 
-    promise.then((url) => {
-      if (!isMountedRef.current) return;
-      setPhotoUrl(url);
-      setIsLoading(false);
-      onPhotoLoaded?.(url);
-    });
+      promise.then((url) => {
+        if (!isMountedRef.current) return;
+        setPhotoUrl(url);
+        setIsLoading(false);
+        onPhotoLoaded?.(url);
+      });
+    }, 0);
+    return () => clearTimeout(timer);
   }, [
     type,
     destination,

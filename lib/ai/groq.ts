@@ -225,17 +225,27 @@ export async function generateAITravelPlan(options: GeneratePlanOptions): Promis
   const model = getGroqModel();
   const { systemPrompt, userPrompt } = buildGroqPrompts(options);
 
+  const GROQ_TIMEOUT_MS = 25000;
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), GROQ_TIMEOUT_MS);
+
   try {
-    const completion = await groq.chat.completions.create({
-      model,
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: userPrompt },
-      ],
-      response_format: { type: "json_object" },
-      temperature: 0.5,
-      max_tokens: 2500,
-    });
+    const completion = await groq.chat.completions.create(
+      {
+        model,
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userPrompt },
+        ],
+        response_format: { type: "json_object" },
+        temperature: 0.5,
+        max_tokens: 2500,
+      },
+      {
+        signal: controller.signal,
+        timeout: GROQ_TIMEOUT_MS,
+      }
+    );
 
     const choice = completion.choices?.[0];
     const rawContent = choice?.message?.content;
@@ -278,5 +288,7 @@ export async function generateAITravelPlan(options: GeneratePlanOptions): Promis
     const sanitizedErr = new Error("Failed to generate travel plan from AI provider.");
     (sanitizedErr as unknown as { code: string }).code = "GROQ_PROVIDER_ERROR";
     throw sanitizedErr;
+  } finally {
+    clearTimeout(timeoutId);
   }
 }

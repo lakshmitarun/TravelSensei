@@ -64,17 +64,20 @@ export default function AttractionDetailModal({
   }, []);
 
   useEffect(() => {
-    if (isOpen && attraction) {
-      // Reset navigation state and errors when opened for a new/different attraction
-      setIsLocating(false);
-      setLocationError(null);
-      fetchDetails(attraction.place_id || attraction.id);
-    } else {
-      setDetails(null);
-      setError(null);
-      setIsLocating(false);
-      setLocationError(null);
-    }
+    const timer = setTimeout(() => {
+      if (isOpen && attraction) {
+        // Reset navigation state and errors when opened for a new/different attraction
+        setIsLocating(false);
+        setLocationError(null);
+        fetchDetails(attraction.place_id || attraction.id);
+      } else {
+        setDetails(null);
+        setError(null);
+        setIsLocating(false);
+        setLocationError(null);
+      }
+    }, 0);
+    return () => clearTimeout(timer);
   }, [isOpen, attraction, fetchDetails]);
 
   // Handle ESC key to close modal
@@ -117,24 +120,24 @@ export default function AttractionDetailModal({
   // Factual "Why visit?" sections strictly derived from provider data
   const hasHistoric = Boolean(
     details?.historic &&
-      (details.historic.type ||
-        details.historic.period ||
-        details.historic.importance ||
-        details.historic.startDate ||
-        details.historic.endDate)
+    (details.historic.type ||
+      details.historic.period ||
+      details.historic.importance ||
+      details.historic.startDate ||
+      details.historic.endDate)
   );
 
   const hasHeritage = Boolean(
     details?.heritage &&
-      (details.heritage.description || details.heritage.operator || details.heritage.website)
+    (details.heritage.description || details.heritage.operator || details.heritage.website)
   );
 
   const hasFactualWhyVisit = Boolean(
     details &&
-      (details.description ||
-        hasHistoric ||
-        hasHeritage ||
-        (details.categories && details.categories.length > 0))
+    (details.description ||
+      hasHistoric ||
+      hasHeritage ||
+      (details.categories && details.categories.length > 0))
   );
 
   // Request browser geolocation on demand for directions (NOT stored)

@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { getSafeRedirectPath } from "@/lib/auth/redirect";
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -30,7 +31,26 @@ export async function updateSession(request: NextRequest) {
   );
 
   // Refresh session token if expired by calling getUser()
-  await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const { pathname, search } = request.nextUrl;
+  const isProtectedPage =
+    pathname === "/my-trips" ||
+    pathname.startsWith("/my-trips/") ||
+    pathname === "/planning" ||
+    pathname.startsWith("/planning/");
+
+  if (!user && isProtectedPage) {
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = "/login";
+    const safeTarget = getSafeRedirectPath(`${pathname}${search}`, "");
+    if (safeTarget) {
+      loginUrl.searchParams.set("redirect", safeTarget);
+    }
+    return NextResponse.redirect(loginUrl);
+  }
 
   return supabaseResponse;
 }

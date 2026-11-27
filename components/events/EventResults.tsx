@@ -159,7 +159,9 @@ export default function EventResults({
         </div>
 
         <span className="text-[11px] font-medium text-on-surface-variant">
-          Live events from StungEvents
+          {events[0]?.provider === "ticketmaster"
+            ? "Live events from Ticketmaster"
+            : "Live events from StungEvents"}
         </span>
       </div>
 

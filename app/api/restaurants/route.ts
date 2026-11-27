@@ -119,18 +119,35 @@ export async function GET(request: Request) {
       );
     }
 
-    const restaurantsData = await getNearbyRestaurants({
-      latitude: latRes.val!,
-      longitude: lngRes.val!,
-      radius: radiusRes.val,
-      limit: limitRes.val,
-    });
+    const restaurantsData = await getNearbyRestaurants(
+      {
+        latitude: latRes.val!,
+        longitude: lngRes.val!,
+        radius: radiusRes.val,
+        limit: limitRes.val,
+      },
+      { signal: request.signal }
+    );
 
     return NextResponse.json({
       success: true,
       data: restaurantsData,
     });
   } catch (error: unknown) {
+    if (error instanceof Error && error.name === "AbortError") {
+      return NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: "REQUEST_ABORTED",
+            message: "Request was cancelled.",
+          },
+          message: "Request was cancelled.",
+        },
+        { status: 499 }
+      );
+    }
+
     if (error instanceof OverpassRestaurantError) {
       return NextResponse.json(
         {

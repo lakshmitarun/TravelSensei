@@ -34,7 +34,7 @@ export interface RestaurantsResponseData {
   restaurants: RestaurantItem[];
   count: number;
   radiusMeters: number;
-  provider: "openstreetmap-overpass";
+  provider: "geoapify" | "openstreetmap-overpass";
 }
 
 export interface RestaurantApiError {

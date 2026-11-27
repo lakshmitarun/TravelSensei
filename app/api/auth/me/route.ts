@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { ensurePublicUserProfile } from "@/lib/auth/profileSync";
 
 export async function GET() {
   try {
@@ -33,18 +34,7 @@ export async function GET() {
     }
 
     if (!publicUser) {
-      try {
-        await supabase.from("users").upsert(
-          {
-            id: user.id,
-            email: user.email || "",
-            full_name: user.user_metadata?.full_name || null,
-          },
-          { onConflict: "id" }
-        );
-      } catch (upsertErr) {
-        console.warn("Could not sync public.users on me route:", upsertErr);
-      }
+      await ensurePublicUserProfile(supabase, user);
     }
 
     const safeProfile = {

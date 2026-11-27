@@ -241,8 +241,9 @@ function normalizeTrain(
   };
 }
 
-// In-memory query cache for station searches to respect RailRadar rate limits
+// In-memory query cache & in-flight deduplication for station searches to respect RailRadar rate limits
 const stationSearchCache = new Map<string, { data: RawRailRadarStation[]; timestamp: number }>();
+const stationInFlight = new Map<string, Promise<RawRailRadarStation[]>>();
 const STATION_CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
 
 // Non-passenger infrastructure patterns: freight sidings, panel cabins, goods yards, industrial sidings
@@ -394,42 +395,54 @@ async function fetchRawStationsFromProvider(
     return cached.data;
   }
 
-  // Fetch with limit 40 so major terminals aren't truncated by prefix sorting
-  const url = `${baseUrl}/lookup/search/stations?q=${encodeURIComponent(trimmedQuery)}&limit=40`;
-
-  let res: Response;
-  try {
-    res = await fetch(url, {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        Accept: "application/json",
-      },
-      cache: "no-store",
-    });
-  } catch {
-    throw new RailRadarApiError(503, "Failed to connect to train provider.", "NETWORK_ERROR");
+  const existingInFlight = stationInFlight.get(cacheKey);
+  if (existingInFlight) {
+    return existingInFlight;
   }
 
-  if (!res.ok) {
-    let errorData: Record<string, unknown> | undefined;
+  const promise = (async () => {
+    // Fetch with limit 40 so major terminals aren't truncated by prefix sorting
+    const url = `${baseUrl}/lookup/search/stations?q=${encodeURIComponent(trimmedQuery)}&limit=40`;
+
+    let res: Response;
     try {
-      errorData = (await res.json()) as Record<string, unknown>;
+      res = await fetch(url, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          Accept: "application/json",
+        },
+        cache: "no-store",
+      });
     } catch {
-      // ignore json parse error
+      throw new RailRadarApiError(503, "Failed to connect to train provider.", "NETWORK_ERROR");
     }
-    throw mapRailRadarError(res.status, errorData);
-  }
 
-  const rawJson = (await res.json()) as Record<string, unknown> | RawRailRadarStation[];
-  const rawList: RawRailRadarStation[] = Array.isArray(rawJson)
-    ? rawJson
-    : Array.isArray(rawJson?.data)
-    ? (rawJson.data as RawRailRadarStation[])
-    : [];
+    if (!res.ok) {
+      let errorData: Record<string, unknown> | undefined;
+      try {
+        errorData = (await res.json()) as Record<string, unknown>;
+      } catch {
+        // ignore json parse error
+      }
+      throw mapRailRadarError(res.status, errorData);
+    }
 
-  stationSearchCache.set(cacheKey, { data: rawList, timestamp: Date.now() });
-  return rawList;
+    const rawJson = (await res.json()) as Record<string, unknown> | RawRailRadarStation[];
+    const rawList: RawRailRadarStation[] = Array.isArray(rawJson)
+      ? rawJson
+      : Array.isArray(rawJson?.data)
+      ? (rawJson.data as RawRailRadarStation[])
+      : [];
+
+    stationSearchCache.set(cacheKey, { data: rawList, timestamp: Date.now() });
+    return rawList;
+  })().finally(() => {
+    stationInFlight.delete(cacheKey);
+  });
+
+  stationInFlight.set(cacheKey, promise);
+  return promise;
 }
 
 export async function searchStations(query: string, limit: number = 10): Promise<TrainStation[]> {

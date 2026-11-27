@@ -3,7 +3,13 @@
 import React from "react";
 import Link from "next/link";
 import { Destination } from "@/lib/recommendations/types";
-import { format, parseISO } from "date-fns";
+import { ItineraryItem } from "./ItineraryDay";
+import {
+  getTripDateRange,
+  getTripStatus,
+  calculateTripProgress,
+  TripStatus,
+} from "@/lib/trips/dates";
 
 export interface TripItem {
   id: string;
@@ -19,25 +25,30 @@ export interface TripItem {
 interface TripCardProps {
   trip: TripItem;
   destination?: Destination;
+  itineraries?: ItineraryItem[];
   onDeleteClick?: (trip: TripItem) => void;
   isDeleting?: boolean;
 }
 
-export default function TripCard({ trip, destination, onDeleteClick, isDeleting }: TripCardProps) {
+export default function TripCard({
+  trip,
+  destination,
+  itineraries = [],
+  onDeleteClick,
+  isDeleting,
+}: TripCardProps) {
   const destName = destination?.name || "Travel Destination";
   const destLocation = destination?.state_country || "Confirmed Location";
 
-  // Safe date formatting
-  let formattedTravelDate = trip.travel_date;
-  try {
-    if (trip.travel_date) {
-      formattedTravelDate = format(parseISO(trip.travel_date), "dd MMM yyyy");
-    }
-  } catch {
-    formattedTravelDate = trip.travel_date;
-  }
+  // Calculate duration from itineraries length (or at least 1 day)
+  const durationDays = Math.max(1, itineraries.length || 1);
+  const dateRange = getTripDateRange(trip.travel_date, durationDays);
+  const status: TripStatus = getTripStatus(trip.travel_date, durationDays, itineraries);
+  const progress = calculateTripProgress(itineraries);
 
-  const isPlanned = trip.status?.toLowerCase() === "planned";
+  const isInProgress = status === "In Progress";
+  const isCompleted = status === "Completed";
+  const isUpcoming = status === "Upcoming";
 
   return (
     <div className="group bg-white rounded-3xl p-6 sm:p-7 shadow-md hover:shadow-2xl transition-all duration-300 border border-[#071a1c]/10 flex flex-col justify-between gap-6 relative overflow-hidden">
@@ -47,17 +58,29 @@ export default function TripCard({ trip, destination, onDeleteClick, isDeleting 
       <div className="flex flex-col gap-4 relative z-10">
         {/* Top Status & Style Badge Row */}
         <div className="flex items-center justify-between gap-2">
+          {/* Dynamic Date-Based Status Badge */}
           <span
             className={`px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5 ${
-              isPlanned
-                ? "bg-[#9ce062]/20 text-[#071a1c] border border-[#9ce062]/30"
-                : "bg-[#f7f9f4] text-[#071a1c]/70 border border-[#071a1c]/10"
+              isInProgress
+                ? "bg-emerald-100 text-emerald-900 border border-emerald-300 shadow-xs"
+                : isUpcoming
+                ? "bg-[#9ce062]/25 text-[#071a1c] border border-[#9ce062]/40"
+                : "bg-slate-100 text-slate-700 border border-slate-200"
             }`}
           >
-            <span className={`w-1.5 h-1.5 rounded-full ${isPlanned ? "bg-[#0f4c47] animate-pulse" : "bg-[#071a1c]/40"}`}></span>
-            {trip.status || "Planned"}
+            <span
+              className={`w-2 h-2 rounded-full ${
+                isInProgress
+                  ? "bg-emerald-600 animate-pulse"
+                  : isUpcoming
+                  ? "bg-[#0f4c47]"
+                  : "bg-slate-400"
+              }`}
+            ></span>
+            {status}
           </span>
 
+          {/* Travel Style Badge */}
           <span className="px-3 py-1 rounded-full bg-[#071a1c] text-white text-xs font-bold capitalize">
             {trip.travel_style || "Personalized"}
           </span>
@@ -78,10 +101,13 @@ export default function TripCard({ trip, destination, onDeleteClick, isDeleting 
         <div className="grid grid-cols-2 gap-3 pt-3 border-t border-[#071a1c]/10 text-xs">
           <div className="flex flex-col">
             <span className="text-[10px] uppercase tracking-wider text-[#071a1c]/60 font-extrabold">
-              Travel Date
+              Dates & Duration
             </span>
-            <span className="font-bold text-[#071a1c] text-sm pt-0.5">
-              {formattedTravelDate}
+            <span className="font-bold text-[#071a1c] text-xs sm:text-sm pt-0.5">
+              {dateRange.formattedRange}
+            </span>
+            <span className="text-[11px] text-[#0f4c47] font-semibold">
+              {dateRange.formattedDuration}
             </span>
           </div>
 
@@ -94,9 +120,43 @@ export default function TripCard({ trip, destination, onDeleteClick, isDeleting 
             </span>
           </div>
         </div>
+
+        {/* Progress Summary Section */}
+        {itineraries.length > 0 && (
+          <div className="flex flex-col gap-1.5 pt-2 border-t border-[#071a1c]/5">
+            <div className="flex items-center justify-between text-[11px]">
+              <span className="font-bold text-[#071a1c]/80 flex items-center gap-1">
+                <span className="material-symbols-outlined text-[14px] text-emerald-700">
+                  trending_up
+                </span>
+                Progress
+              </span>
+              <span className="font-extrabold text-[#071a1c]">
+                {progress.totalActivities > 0 ? (
+                  `${progress.completedActivities}/${progress.totalActivities} activities (${progress.percentComplete}%)`
+                ) : (
+                  `${progress.completedDays}/${progress.totalDays} days`
+                )}
+              </span>
+            </div>
+
+            <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all duration-500 ${
+                  progress.percentComplete === 100
+                    ? "bg-emerald-600"
+                    : isInProgress
+                    ? "bg-[#9ce062]"
+                    : "bg-[#0f4c47]"
+                }`}
+                style={{ width: `${progress.percentComplete}%` }}
+              />
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* Action CTA */}
+      {/* Action CTA Row */}
       <div className="pt-3 border-t border-[#071a1c]/10 flex items-center justify-between gap-3 relative z-10">
         {onDeleteClick ? (
           <button
@@ -117,9 +177,13 @@ export default function TripCard({ trip, destination, onDeleteClick, isDeleting 
 
         <Link
           href={`/my-trips/${trip.id}`}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#9ce062] hover:bg-[#8eed5e] text-[#071a1c] text-xs font-extrabold shadow-sm hover:shadow-md transition-all group-hover:translate-x-0.5 cursor-pointer ml-auto"
+          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold shadow-sm hover:shadow-md transition-all group-hover:translate-x-0.5 cursor-pointer ml-auto ${
+            isInProgress
+              ? "bg-[#9ce062] hover:bg-[#8eed5e] text-[#071a1c]"
+              : "bg-[#071a1c] hover:bg-[#0f4c47] text-white"
+          }`}
         >
-          <span>View Trip</span>
+          <span>{isInProgress ? "Continue Trip" : "View Itinerary"}</span>
           <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
         </Link>
       </div>

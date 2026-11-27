@@ -80,24 +80,18 @@ export default function HotelSearchForm({
 
   // Sync props if they change
   useEffect(() => {
-    if (initialDestination) setDestination(initialDestination);
-  }, [initialDestination]);
-
-  useEffect(() => {
-    if (initialCountryCode) setCountryCode(initialCountryCode);
-  }, [initialCountryCode]);
-
-  useEffect(() => {
-    if (initialCheckinDate && initialCheckinDate >= todayStr) {
-      setCheckin(initialCheckinDate);
-    }
-  }, [initialCheckinDate, todayStr]);
-
-  useEffect(() => {
-    if (initialCheckoutDate) {
-      setCheckout(initialCheckoutDate);
-    }
-  }, [initialCheckoutDate]);
+    const timer = setTimeout(() => {
+      if (initialDestination) setDestination(initialDestination);
+      if (initialCountryCode) setCountryCode(initialCountryCode);
+      if (initialCheckinDate && initialCheckinDate >= todayStr) {
+        setCheckin(initialCheckinDate);
+      }
+      if (initialCheckoutDate) {
+        setCheckout(initialCheckoutDate);
+      }
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [initialDestination, initialCountryCode, initialCheckinDate, initialCheckoutDate, todayStr]);
 
   const validate = (): boolean => {
     const newErrors: typeof errors = {};

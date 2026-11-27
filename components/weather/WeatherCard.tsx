@@ -123,16 +123,21 @@ export default function WeatherCard({
 
   useEffect(() => {
     if (!hasValidCoordinates) {
-      setWeatherData(null);
-      setIsLoading(false);
-      setError(null);
-      return;
+      const resetTimer = setTimeout(() => {
+        setWeatherData(null);
+        setIsLoading(false);
+        setError(null);
+      }, 0);
+      return () => clearTimeout(resetTimer);
     }
 
     const controller = new AbortController();
-    fetchWeather(controller.signal);
+    const timer = setTimeout(() => {
+      void fetchWeather(controller.signal);
+    }, 0);
 
     return () => {
+      clearTimeout(timer);
       controller.abort();
     };
   }, [hasValidCoordinates, fetchWeather]);

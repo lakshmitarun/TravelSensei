@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { ensurePublicUserProfile } from "@/lib/auth/profileSync";
 
 export async function GET(request: Request) {
   try {
@@ -71,14 +72,27 @@ export async function GET(request: Request) {
       );
     }
 
-    // 3. Enrich reviews with author profiles from public.users with session metadata fallback
+    // 3. Enrich reviews with author profiles via narrowly scoped public RPC (never exposes email)
     let enrichedReviews = reviews || [];
     if (enrichedReviews.length > 0) {
       const userIds = Array.from(new Set(enrichedReviews.map((r) => r.user_id)));
-      const { data: profiles } = await supabase
-        .from("users")
-        .select("id, full_name, avatar_url")
-        .in("id", userIds);
+      type AuthorProfile = { id: string; full_name: string | null; avatar_url: string | null };
+      let profiles: AuthorProfile[] | null = null;
+
+      const { data: rpcProfiles, error: rpcError } = await supabase.rpc(
+        "get_public_review_authors",
+        { p_user_ids: userIds }
+      );
+
+      if (!rpcError && Array.isArray(rpcProfiles)) {
+        profiles = rpcProfiles as AuthorProfile[];
+      } else {
+        const { data: tableProfiles } = await supabase
+          .from("users")
+          .select("id, full_name, avatar_url")
+          .in("id", userIds);
+        profiles = (tableProfiles as AuthorProfile[] | null) ?? null;
+      }
 
       const profileMap = new Map((profiles || []).map((p) => [p.id, p]));
 
@@ -234,22 +248,8 @@ export async function POST(request: Request) {
       );
     }
 
-    // Non-blocking profile sync to public.users if metadata is available
-    if (user.user_metadata?.full_name) {
-      try {
-        await supabase.from("users").upsert(
-          {
-            id: user.id,
-            email: user.email || "",
-            full_name: user.user_metadata.full_name,
-            avatar_url: user.user_metadata?.avatar_url || null,
-          },
-          { onConflict: "id" }
-        );
-      } catch {
-        // Non-blocking
-      }
-    }
+    // Non-blocking profile sync to public.users if missing
+    await ensurePublicUserProfile(supabase, user);
 
     return NextResponse.json(
       {

@@ -3,13 +3,14 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
-import { TripCard, TripItem, DeleteTripDialog } from "@/components/trips";
+import { TripCard, TripItem, DeleteTripDialog, ItineraryItem } from "@/components/trips";
 import { Destination } from "@/lib/recommendations/types";
 import { Button } from "@/components/ui/button";
 
 export default function MyTripsPage() {
   const [trips, setTrips] = useState<TripItem[]>([]);
   const [destinationsMap, setDestinationsMap] = useState<Record<string, Destination>>({});
+  const [itinerariesMap, setItinerariesMap] = useState<Record<string, ItineraryItem[]>>({});
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const [currentUser, setCurrentUser] = useState<{ id: string; email: string; full_name?: string | null } | null>(null);
@@ -47,15 +48,17 @@ export default function MyTripsPage() {
         setIsAuthenticated(true);
         setCurrentUser(authData?.user || null);
 
-        // 2. Fetch user's trips and public destination catalog in parallel
-        const [tripsRes, destsRes] = await Promise.all([
+        // 2. Fetch user's trips, itineraries, and public destination catalog in parallel
+        const [tripsRes, destsRes, itinsRes] = await Promise.all([
           fetch("/api/trips"),
           fetch("/api/destinations"),
+          fetch("/api/itineraries"),
         ]);
 
-        const [tripsData, destsData] = await Promise.all([
+        const [tripsData, destsData, itinsData] = await Promise.all([
           tripsRes.json(),
           destsRes.json(),
+          itinsRes.json().catch(() => ({})),
         ]);
 
         if (destsRes.ok && destsData.success && Array.isArray(destsData.destinations)) {
@@ -64,6 +67,17 @@ export default function MyTripsPage() {
             map[d.id] = d;
           }
           setDestinationsMap(map);
+        }
+
+        if (itinsRes.ok && itinsData.success && Array.isArray(itinsData.itineraries)) {
+          const map: Record<string, ItineraryItem[]> = {};
+          for (const it of itinsData.itineraries) {
+            if (!map[it.trip_id]) {
+              map[it.trip_id] = [];
+            }
+            map[it.trip_id].push(it);
+          }
+          setItinerariesMap(map);
         }
 
         if (tripsRes.ok && tripsData.success && Array.isArray(tripsData.trips)) {
@@ -261,6 +275,7 @@ export default function MyTripsPage() {
                   key={trip.id}
                   trip={trip}
                   destination={destinationsMap[trip.destination_id]}
+                  itineraries={itinerariesMap[trip.id] || []}
                   onDeleteClick={(t) => {
                     setSelectedTripToDelete(t);
                     setDeleteError(null);

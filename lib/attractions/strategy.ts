@@ -249,6 +249,73 @@ function areCoordinatesVeryClose(
   return dLat < 0.0005 && dLon < 0.0005;
 }
 
+const EXCLUDED_CATEGORY_PREFIXES = [
+  "commercial",
+  "shop",
+  "service",
+  "office",
+  "building.residential",
+  "accommodation",
+  "catering",
+  "healthcare",
+  "education",
+  "parking",
+  "industrial",
+  "transport",
+];
+
+const STRONG_TOURIST_CATEGORIES = [
+  "tourism.sights",
+  "tourism.attraction",
+  "entertainment.museum",
+  "entertainment.culture",
+  "natural",
+  "beach",
+  "leisure.park",
+];
+
+const EXCLUDED_NAME_PATTERN =
+  /\b(home|house|residence|residency|villa|apartment|apartments|flat|pg|hostel|shop|store|mart|supermarket|kirana|bakery|pharmacy|medical|clinic|hospital|salon|parlour|parlor|tailor|boutique|garments|jewellers|jewelers|electronics|hardware|traders|enterprises|agency|agencies|consultancy|solutions|pvt\s*ltd|llp|bank|atm|petrol|fuel|garage|workshop|showroom)\b/i;
+
+const LANDMARK_ALLOWLIST_PATTERN =
+  /\b(opera house|lighthouse|light house|boat house|boathouse|custom house|state house|palace|fort|museum|temple|church|mosque|shrine|monument|memorial|park|garden|lake|waterfall|beach|viewpoint|sanctuary|aquarium|zoo|gallery)\b/i;
+
+const BARE_ADDRESS_PATTERN = /^(plot|flat|door|h\.?\s*no\.?|#?\d+[-\/\w]*)$/i;
+
+/**
+ * Validates that a candidate place is a genuine tourist attraction
+ * and not a private residence, ordinary shop, or commercial business.
+ */
+export function isValidTouristAttraction(item: AttractionItem): boolean {
+  if (!item || typeof item.name !== "string") return false;
+  const rawName = item.name.trim();
+  if (!rawName || rawName.length < 2) return false;
+
+  const lower = rawName.toLowerCase();
+  if (lower === "unnamed" || lower === "unnamed attraction") return false;
+  if (BARE_ADDRESS_PATTERN.test(rawName)) return false;
+
+  const cats = Array.isArray(item.categories) ? item.categories : [];
+  const hasTouristCategory = cats.some((c) =>
+    STRONG_TOURIST_CATEGORIES.some((tc) => c === tc || c.startsWith(`${tc}.`))
+  );
+  const hasExcludedCategory = cats.some((c) =>
+    EXCLUDED_CATEGORY_PREFIXES.some((ec) => c === ec || c.startsWith(`${ec}.`))
+  );
+
+  // Exclude commercial/residential/business POIs unless they carry a strong tourist category
+  if (hasExcludedCategory && !hasTouristCategory) {
+    return false;
+  }
+
+  // Exclude private residences & ordinary businesses unless clearly a landmark
+  if (EXCLUDED_NAME_PATTERN.test(rawName) && !LANDMARK_ALLOWLIST_PATTERN.test(rawName)) {
+    return false;
+  }
+
+  return true;
+}
+
 /**
  * Merges candidate items from multiple category queries, deduplicates by place_id,
  * normalized name, and coordinates, and performs a diversity-aware ranking.
@@ -262,13 +329,12 @@ export function deduplicateAndRankAttractions(
   const seenNames = new Set<string>();
   const uniqueCandidates: AttractionItem[] = [];
 
-  // 1. Flatten and deduplicate candidates
+  // 1. Flatten, validate, and deduplicate candidates
   for (const group of candidateGroups) {
     if (!Array.isArray(group)) continue;
     for (const item of group) {
-      if (!item || !item.name || typeof item.name !== "string") continue;
+      if (!isValidTouristAttraction(item)) continue;
       const rawName = item.name.trim();
-      if (!rawName || rawName.toLowerCase() === "unnamed" || rawName.toLowerCase() === "unnamed attraction") continue;
 
       const normName = normalizeAttractionName(rawName);
       if (normName.length < 2) continue;

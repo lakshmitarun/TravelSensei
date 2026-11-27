@@ -162,27 +162,27 @@ export default function TravelPlannerForm({
 
   // Debounced Open-Meteo Geocoding Autocomplete for Destinations
   useEffect(() => {
-    if (selectedDestination && destinationSearchQuery.trim() === selectedDestination.name) {
-      setSuggestions([]);
-      setIsDropdownOpen(false);
-      setIsSearching(false);
-      return;
-    }
-
     const trimmed = destinationSearchQuery.trim();
-    if (trimmed.length < 2) {
-      setSuggestions([]);
-      setIsSearching(false);
-      setIsDropdownOpen(false);
-      setSearchError(null);
-      return;
-    }
+    const shouldClear =
+      (selectedDestination && trimmed === selectedDestination.name) ||
+      trimmed.length < 2;
 
-    setIsSearching(true);
-    setSearchError(null);
+    if (shouldClear) {
+      const resetTimer = setTimeout(() => {
+        setSuggestions([]);
+        setIsDropdownOpen(false);
+        setIsSearching(false);
+        if (trimmed.length < 2) {
+          setSearchError(null);
+        }
+      }, 0);
+      return () => clearTimeout(resetTimer);
+    }
 
     const controller = new AbortController();
     const timer = setTimeout(async () => {
+      setIsSearching(true);
+      setSearchError(null);
       try {
         const res = await fetch(
           `/api/geocoding/search?q=${encodeURIComponent(trimmed)}&count=10&language=en`,
@@ -191,7 +191,17 @@ export default function TravelPlannerForm({
         const json = await res.json().catch(() => ({}));
 
         if (res.ok && json.success && Array.isArray(json.data?.results)) {
-          const geocoded: SelectedDestinationData[] = json.data.results.map((r: any) => {
+          type GeocodingResult = {
+            id: string | number;
+            name: string;
+            admin1?: string;
+            country?: string;
+            latitude: number;
+            longitude: number;
+          };
+          const geocoded: SelectedDestinationData[] = (
+            json.data.results as GeocodingResult[]
+          ).map((r) => {
             const stateCountryParts = [r.admin1, r.country].filter(Boolean);
             const stateCountry = Array.from(new Set(stateCountryParts)).join(", ");
 

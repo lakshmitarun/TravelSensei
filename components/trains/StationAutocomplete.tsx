@@ -38,14 +38,19 @@ export default function StationAutocomplete({
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const clientCacheRef = useRef<Map<string, TrainStation[]>>(new Map());
 
   // Synchronize input text with external value prop
   useEffect(() => {
-    if (value) {
-      setQuery(`${value.city ? `${value.city} - ` : ""}${value.name} (${value.code})`);
-    } else if (!isOpen) {
-      setQuery("");
-    }
+    const timer = setTimeout(() => {
+      if (value) {
+        setQuery(`${value.city ? `${value.city} - ` : ""}${value.name} (${value.code})`);
+      } else if (!isOpen) {
+        setQuery("");
+      }
+    }, 0);
+    return () => clearTimeout(timer);
   }, [value, isOpen]);
 
   // Handle outside clicks to close dropdown and reset unselected text
@@ -65,10 +70,21 @@ export default function StationAutocomplete({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [value]);
 
-  // Debounced station search fetch
+  // Cleanup timers and in-flight requests on unmount
+  useEffect(() => {
+    return () => {
+      if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+      if (abortControllerRef.current) abortControllerRef.current.abort();
+    };
+  }, []);
+
+  // Debounced station search fetch with client cache, AbortController, and 429 handling
   const fetchStations = (searchTerm: string) => {
     if (debounceTimerRef.current) {
       clearTimeout(debounceTimerRef.current);
+    }
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
     }
 
     const trimmed = searchTerm.trim();
@@ -78,34 +94,59 @@ export default function StationAutocomplete({
       return;
     }
 
+    const cacheKey = trimmed.toLowerCase();
+    const cached = clientCacheRef.current.get(cacheKey);
+    if (cached) {
+      setSuggestions(cached);
+      setHighlightedIndex(-1);
+      setFetchError(null);
+      setIsLoading(false);
+      return;
+    }
+
     setIsLoading(true);
     setFetchError(null);
 
     debounceTimerRef.current = setTimeout(async () => {
+      const controller = new AbortController();
+      abortControllerRef.current = controller;
+
       try {
-        const res = await fetch(`/api/trains/stations?q=${encodeURIComponent(trimmed)}&limit=10`);
+        const res = await fetch(`/api/trains/stations?q=${encodeURIComponent(trimmed)}&limit=10`, {
+          signal: controller.signal,
+        });
         const data = await res.json().catch(() => ({}));
+
+        if (controller.signal.aborted) return;
 
         if (res.ok && data.success && Array.isArray(data.data)) {
           // Double-protect against any inactive stations client-side
           const activeOnly = data.data.filter((s: TrainStation) => s.isActive !== false);
+          clientCacheRef.current.set(cacheKey, activeOnly);
           setSuggestions(activeOnly);
           setHighlightedIndex(-1);
         } else {
           setSuggestions([]);
           if (res.status === 401) {
             setFetchError("Please sign in to search stations.");
+          } else if (res.status === 429) {
+            setFetchError("Station search is temporarily rate-limited. Please wait a moment and try again.");
           } else {
             setFetchError(data.message || "Failed to search stations.");
           }
         }
-      } catch {
+      } catch (err: unknown) {
+        if (err instanceof Error && err.name === "AbortError") {
+          return;
+        }
         setSuggestions([]);
         setFetchError("Network error searching stations.");
       } finally {
-        setIsLoading(false);
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+        }
       }
-    }, 300);
+    }, 350);
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -201,9 +242,11 @@ export default function StationAutocomplete({
           value={query}
           onChange={handleInputChange}
           onFocus={() => {
-            if (query.trim().length >= 2) {
+            if (!value && query.trim().length >= 2) {
               setIsOpen(true);
-              fetchStations(query);
+              if (suggestions.length === 0) {
+                fetchStations(query);
+              }
             }
           }}
           onKeyDown={handleKeyDown}

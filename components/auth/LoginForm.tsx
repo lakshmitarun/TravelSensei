@@ -17,6 +17,7 @@ import {
 import TravelSenseiLogo from "@/components/TravelSenseiLogo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { getSafeRedirectPath } from "@/lib/auth/redirect";
 
 export default function LoginForm() {
   const router = useRouter();
@@ -25,23 +26,28 @@ export default function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const verificationFailed = searchParams?.get("error") === "verification_failed";
+  const isConfirmed = searchParams?.get("confirmed") === "true";
+  const isPasswordReset = searchParams?.get("reset") === "success";
+
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [bannerNotice, setBannerNotice] = useState<string | null>(null);
-  const [showResendOption, setShowResendOption] = useState(false);
+  const [error, setError] = useState<string | null>(() =>
+    verificationFailed
+      ? "Email verification link was invalid or expired. Please sign in or request a new confirmation email."
+      : null
+  );
+  const [bannerNotice] = useState<string | null>(() => {
+    if (isPasswordReset) {
+      return "Password updated successfully! You can now sign in with your new password.";
+    }
+    if (isConfirmed) {
+      return "Email verified successfully! You can now sign in to your account.";
+    }
+    return null;
+  });
+  const [showResendOption, setShowResendOption] = useState(verificationFailed);
   const [resendLoading, setResendLoading] = useState(false);
   const [resendSuccess, setResendSuccess] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (searchParams?.get("error") === "verification_failed") {
-      setError(
-        "Email verification link was invalid or expired. Please sign in or request a new confirmation email."
-      );
-      setShowResendOption(true);
-    } else if (searchParams?.get("confirmed") === "true") {
-      setBannerNotice("Email verified successfully! You can now sign in to your account.");
-    }
-  }, [searchParams]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -114,8 +120,9 @@ export default function LoginForm() {
         console.warn("Failed session confirmation check:", err);
       }
 
-      // Redirect to /my-trips on success
-      router.push("/my-trips");
+      // Redirect to preserved destination (if safe) or homepage "/" by default
+      const targetPath = getSafeRedirectPath(searchParams?.get("redirect"), "/");
+      router.push(targetPath);
       router.refresh();
     } catch (err: unknown) {
       setError("A network error occurred. Please check your connection and try again.");
@@ -214,20 +221,24 @@ export default function LoginForm() {
               <span className="flex-1 font-semibold">{error}</span>
             </div>
 
-            {showResendOption && email && (
+            {showResendOption && (
               <Button
                 type="button"
                 onClick={handleResendConfirmation}
-                disabled={resendLoading}
+                disabled={resendLoading || !email.trim()}
                 variant="outline"
-                className="mt-1 w-full h-8 text-xs font-bold border-rose-300 text-rose-800 hover:bg-rose-100 rounded-xl flex items-center justify-center gap-1.5"
+                className="mt-1 w-full h-8 text-xs font-bold border-rose-300 text-rose-800 hover:bg-rose-100 rounded-xl flex items-center justify-center gap-1.5 disabled:opacity-60"
               >
                 {resendLoading ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 ) : (
                   <RefreshCw className="w-3.5 h-3.5" />
                 )}
-                <span>Resend confirmation email to {email}</span>
+                <span>
+                  {email.trim()
+                    ? `Resend confirmation email to ${email.trim()}`
+                    : "Enter your email below, then click to resend confirmation"}
+                </span>
               </Button>
             )}
           </div>
@@ -296,6 +307,14 @@ export default function LoginForm() {
                   <Eye className="w-4 h-4 text-[#071a1c]/60" />
                 )}
               </button>
+            </div>
+            <div className="flex justify-end">
+              <Link
+                href="/forgot-password"
+                className="text-xs font-bold text-[#0f4c47] hover:underline transition-colors"
+              >
+                Forgot Password?
+              </Link>
             </div>
           </div>
 

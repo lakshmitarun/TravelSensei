@@ -82,7 +82,10 @@ export default function RouteMapContainer({
   );
 
   useEffect(() => {
-    fetchDirections(profile);
+    const timer = setTimeout(() => {
+      void fetchDirections(profile);
+    }, 0);
+    return () => clearTimeout(timer);
   }, [profile, fetchDirections]);
 
   const primaryRoute = routeData?.routes?.[0];

@@ -248,7 +248,7 @@ export async function planJourneyRoutes(
   const byCity = params.byCity ?? false;
 
   const directRoutes: JourneyRoute[] = [];
-  let connectingRoutes: JourneyRoute[] = [];
+  const connectingRoutes: JourneyRoute[] = [];
 
   let originStation: JourneyStationOrPort = { code: originCode, name: originCode };
   let destStation: JourneyStationOrPort = { code: destCode, name: destCode };

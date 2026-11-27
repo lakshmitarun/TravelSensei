@@ -9,6 +9,7 @@ import AccountMenu from "@/components/auth/AccountMenu";
 import { WorldMap } from "@/components/ui/WorldMap";
 import { Star, Sparkles, Edit3 } from "lucide-react";
 import { WebsiteReviewModal, type WebsiteReview } from "@/components/reviews";
+import { SmartSchedulesSection } from "@/components/trips";
 
 const HERO_MAP_ROUTES = [
   // 1. Europe ↔ USA
@@ -136,7 +137,10 @@ export default function Home() {
       }
     }
     checkAuth();
-    fetchWebsiteReviews();
+    const timer = setTimeout(() => {
+      void fetchWebsiteReviews();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [fetchWebsiteReviews]);
 
   return (
@@ -496,11 +500,11 @@ export default function Home() {
                 <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-serif text-[#071a1c] tracking-tight">
                   Take the Trip
                   <span className="block font-script text-5xl sm:text-6xl lg:text-7xl text-[#145e57] italic font-normal my-1">
-                    You've Always Dreamed Of
+                    You&apos;ve Always Dreamed Of
                   </span>
                 </h2>
                 <p className="text-sm sm:text-base text-[#4a6360] max-w-xl">
-                  Whether you're seeking adventure, relaxation, or cultural experiences, we have the perfect journey for you.
+                  Whether you&apos;re seeking adventure, relaxation, or cultural experiences, we have the perfect journey for you.
                 </p>
               </div>
 
@@ -685,108 +689,11 @@ export default function Home() {
             </div>
           </section>
 
-          {/* 6. SMART DAY SCHEDULE SPLIT */}
-          <section className="w-full py-24 bg-[#f7f9f4]">
-            <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-                <div className="lg:col-span-7 order-2 lg:order-1">
-                  <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col gap-6 border border-[#e2e8df]">
-                    <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#edf2ea]">
-                      <div className="flex items-center gap-2.5">
-                        <span className="px-3 py-1 rounded-full bg-[#071a1c] text-[#9ce062] text-xs font-bold uppercase tracking-wider">
-                          DAY 01
-                        </span>
-                        <h3 className="text-lg font-bold text-[#071a1c] font-serif">
-                          Old City Heritage & Flavors
-                        </h3>
-                      </div>
-                      <div className="flex items-center gap-2 text-xs font-medium text-[#4a6360]">
-                        <span className="flex items-center gap-1">
-                          <span className="material-symbols-outlined text-[15px] text-[#0f4c47]">directions_walk</span>
-                          4.2 km total
-                        </span>
-                        <span>•</span>
-                        <span className="flex items-center gap-1">
-                          <span className="material-symbols-outlined text-[15px] text-[#0f4c47]">battery_charging_full</span>
-                          Low Fatigue
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="relative pl-6 space-y-4 before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-0.5 before:bg-[#edf2ea]">
-                      <div className="relative flex items-start gap-4">
-                        <div className="absolute -left-[30px] w-6 h-6 rounded-full bg-[#0f4c47] text-white flex items-center justify-center text-[12px] shadow-sm">
-                          <span className="material-symbols-outlined text-[14px]">restaurant</span>
-                        </div>
-                        <div className="flex-1 bg-[#f7f9f4] p-3.5 rounded-2xl flex items-center justify-between">
-                          <div>
-                            <span className="text-[10.5px] font-bold text-[#0f4c47] tracking-wider uppercase">09:00 AM • Breakfast</span>
-                            <h5 className="text-sm font-bold text-[#071a1c]">Minerva Coffee House</h5>
-                            <p className="text-xs text-[#4a6360]">Crisp ghee dosa & classic South Indian filter coffee</p>
-                          </div>
-                          <span className="text-xs font-bold px-2.5 py-1 bg-white rounded-lg text-[#071a1c] shadow-xs">₹250 pp</span>
-                        </div>
-                      </div>
-
-                      <div className="relative flex items-start gap-4">
-                        <div className="absolute -left-[30px] w-6 h-6 rounded-full bg-[#0f4c47] text-white flex items-center justify-center text-[12px] shadow-sm">
-                          <span className="material-symbols-outlined text-[14px]">photo_camera</span>
-                        </div>
-                        <div className="flex-1 bg-[#f7f9f4] p-3.5 rounded-2xl flex items-center justify-between">
-                          <div>
-                            <span className="text-[10.5px] font-bold text-[#0f4c47] tracking-wider uppercase">10:00 AM • Sightseeing</span>
-                            <h5 className="text-sm font-bold text-[#071a1c]">Charminar & Laad Bazaar</h5>
-                            <p className="text-xs text-[#4a6360]">Heritage exploration and lac bangles craftsmanship</p>
-                          </div>
-                          <span className="text-xs font-bold px-2.5 py-1 bg-white rounded-lg text-[#071a1c] shadow-xs">₹40 ticket</span>
-                        </div>
-                      </div>
-
-                      <div className="relative flex items-start gap-4">
-                        <div className="absolute -left-[30px] w-6 h-6 rounded-full bg-[#0a7ea4] text-white flex items-center justify-center text-[12px] shadow-sm">
-                          <span className="material-symbols-outlined text-[14px]">lunch_dining</span>
-                        </div>
-                        <div className="flex-1 bg-[#f7f9f4] p-3.5 rounded-2xl flex items-center justify-between">
-                          <div>
-                            <span className="text-[10.5px] font-bold text-[#0a7ea4] tracking-wider uppercase">12:30 PM • Famous Lunch</span>
-                            <h5 className="text-sm font-bold text-[#071a1c]">Hotel Shadab</h5>
-                            <p className="text-xs text-[#4a6360]">Authentic Mutton Dum Biryani with mirchi ka salan</p>
-                          </div>
-                          <span className="text-xs font-bold px-2.5 py-1 bg-white rounded-lg text-[#071a1c] shadow-xs">₹450 pp</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="lg:col-span-5 flex flex-col gap-4 order-1 lg:order-2">
-                  <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#0f4c47]">
-                    Smart Schedules
-                  </span>
-                  <h2 className="text-3xl sm:text-4xl font-bold font-serif text-[#071a1c] leading-tight">
-                    An itinerary that actually fits your trip.
-                  </h2>
-                  <p className="text-sm sm:text-base text-[#4a6360] leading-relaxed">
-                    No more rushing across town during peak rush hours or discovering closed gates. TravelSensei groups points of interest sequentially along physical traffic corridors, inserting realistic 30-minute buffers.
-                  </p>
-                  <div className="space-y-2.5 pt-2">
-                    <div className="flex items-center gap-2.5 text-[#071a1c] font-medium text-sm">
-                      <span className="material-symbols-outlined text-[#0f4c47] text-[20px]">check_circle</span>
-                      <span>Dynamic opening/closing hours verification</span>
-                    </div>
-                    <div className="flex items-center gap-2.5 text-[#071a1c] font-medium text-sm">
-                      <span className="material-symbols-outlined text-[#0f4c47] text-[20px]">check_circle</span>
-                      <span>Predictive pedestrian walking fatigue index</span>
-                    </div>
-                    <div className="flex items-center gap-2.5 text-[#071a1c] font-medium text-sm">
-                      <span className="material-symbols-outlined text-[#0f4c47] text-[20px]">check_circle</span>
-                      <span>Automatic wet-weather backup suggestions</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
+          {/* 6. SMART DAY SCHEDULE SPLIT (DYNAMIC REAL USER TRIPS) */}
+          <SmartSchedulesSection
+            isAuthenticated={isAuthenticated}
+            currentUser={currentUser}
+          />
 
           {/* 7. ALL-IN-ONE TRAVEL SUITE */}
           <section className="w-full py-20 bg-white" id="suite">
@@ -986,7 +893,7 @@ export default function Home() {
                             ))}
                           </div>
                           <p className="text-sm text-[#4a6360] italic leading-relaxed">
-                            "{rev.comment}"
+                            &ldquo;{rev.comment}&rdquo;
                           </p>
                         </div>
 
@@ -1059,56 +966,6 @@ export default function Home() {
             </div>
           </section>
 
-          {/* 9. "GET MORE TRAVEL INSPIRATION" NEWSLETTER BANNER (Pinterest Reference Banner) */}
-          <section className="w-full py-10 bg-white">
-            <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
-              <div className="bg-[#071a1c] rounded-3xl p-8 sm:p-12 text-white shadow-2xl border border-white/10 flex flex-col lg:flex-row items-center justify-between gap-8">
-                {/* Left: Passport Icon + Script Headline */}
-                <div className="flex items-center gap-5">
-                  <div className="w-16 h-16 rounded-2xl bg-[#092224] border border-white/15 flex items-center justify-center text-[#9ce062] shrink-0 shadow-lg">
-                    <span className="material-symbols-outlined text-[32px]">menu_book</span>
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="font-script text-3xl sm:text-4xl text-[#9ce062] font-normal leading-none">
-                      Get More Travel
-                    </span>
-                    <span className="font-serif text-2xl sm:text-3xl text-white font-bold leading-tight">
-                      Inspiration
-                    </span>
-                  </div>
-                </div>
-
-                {/* Center: Brief text */}
-                <p className="text-xs sm:text-sm text-white/75 max-w-sm text-center lg:text-left">
-                  Subscribe to our curated newsletter for exclusive destinations, hidden travel gems, and AI itinerary tips.
-                </p>
-
-                {/* Right: Email Input & Lime Pill Button */}
-                <form 
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    alert("Thank you for subscribing to TravelSensei updates!");
-                  }} 
-                  className="flex flex-col sm:flex-row items-center gap-2.5 w-full lg:w-auto"
-                >
-                  <input
-                    type="email"
-                    placeholder="Your email address"
-                    required
-                    className="h-12 px-5 rounded-full bg-white text-[#071a1c] text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#9ce062] w-full sm:w-72 shadow-inner"
-                  />
-                  <button
-                    type="submit"
-                    className="h-12 px-7 rounded-full bg-[#9ce062] hover:bg-[#8eed5e] text-[#071a1c] font-bold text-sm shadow-md transition-all duration-200 hover:scale-105 active:scale-95 shrink-0 flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <span>Join Now</span>
-                    <span>→</span>
-                  </button>
-                </form>
-              </div>
-            </div>
-          </section>
-
           {/* 10. TRUST BADGES STRIP (Pinterest Reference Bottom Strip) */}
           <section className="w-full py-12 bg-[#f7f9f4] border-t border-[#e2e8df]">
             <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
@@ -1154,7 +1011,7 @@ export default function Home() {
                   <h5 className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#071a1c]">
                     24/7 Support
                   </h5>
-                  <span className="text-xs text-[#4a6360]">We're here whenever you need.</span>
+                  <span className="text-xs text-[#4a6360]">We&apos;re here whenever you need.</span>
                 </div>
 
                 {/* 5. Sustainable Travel */}

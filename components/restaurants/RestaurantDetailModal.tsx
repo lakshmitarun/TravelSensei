@@ -48,8 +48,11 @@ export default function RestaurantDetailModal({
 
   // Reset errors when modal opens/closes
   useEffect(() => {
-    setIsLocating(false);
-    setLocationError(null);
+    const timer = setTimeout(() => {
+      setIsLocating(false);
+      setLocationError(null);
+    }, 0);
+    return () => clearTimeout(timer);
   }, [restaurant]);
 
   if (!restaurant) return null;

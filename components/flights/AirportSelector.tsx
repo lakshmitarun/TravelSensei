@@ -39,11 +39,14 @@ export default function AirportSelector({
 
   // Sync internal input text when value prop changes externally
   useEffect(() => {
-    if (value) {
-      setQuery(`${value.city ? `${value.city} - ` : ""}${value.name} (${value.code})`);
-    } else if (!isOpen) {
-      setQuery("");
-    }
+    const timer = setTimeout(() => {
+      if (value) {
+        setQuery(`${value.city ? `${value.city} - ` : ""}${value.name} (${value.code})`);
+      } else if (!isOpen) {
+        setQuery("");
+      }
+    }, 0);
+    return () => clearTimeout(timer);
   }, [value, isOpen]);
 
   // Handle outside clicks to close dropdown

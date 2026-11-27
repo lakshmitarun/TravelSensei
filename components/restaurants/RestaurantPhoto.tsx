@@ -153,29 +153,32 @@ export default function RestaurantPhoto({
   }, []);
 
   useEffect(() => {
-    if (initialPhotoUrl !== undefined) {
-      setPhotoUrl(initialPhotoUrl);
-      setIsLoading(false);
-      return;
-    }
+    const timer = setTimeout(() => {
+      if (initialPhotoUrl !== undefined) {
+        setPhotoUrl(initialPhotoUrl);
+        setIsLoading(false);
+        return;
+      }
 
-    if (photoCache.has(cacheKey)) {
-      const cached = photoCache.get(cacheKey) ?? null;
-      setPhotoUrl(cached);
-      setIsLoading(false);
-      onPhotoLoaded?.(cached);
-      return;
-    }
+      if (photoCache.has(cacheKey)) {
+        const cached = photoCache.get(cacheKey) ?? null;
+        setPhotoUrl(cached);
+        setIsLoading(false);
+        onPhotoLoaded?.(cached);
+        return;
+      }
 
-    setIsLoading(true);
-    setImageError(false);
+      setIsLoading(true);
+      setImageError(false);
 
-    fetchRepresentativePhoto(query).then((url) => {
-      if (!isMountedRef.current) return;
-      setPhotoUrl(url);
-      setIsLoading(false);
-      onPhotoLoaded?.(url);
-    });
+      fetchRepresentativePhoto(query).then((url) => {
+        if (!isMountedRef.current) return;
+        setPhotoUrl(url);
+        setIsLoading(false);
+        onPhotoLoaded?.(url);
+      });
+    }, 0);
+    return () => clearTimeout(timer);
   }, [query, cacheKey, initialPhotoUrl, onPhotoLoaded]);
 
   // Loading skeleton state

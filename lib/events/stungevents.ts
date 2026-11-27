@@ -231,6 +231,12 @@ export function mapStungEventsError(
         "Events service is currently rate limited. Please try again shortly.",
         "RATE_LIMITED"
       );
+    case 410:
+      return new StungEventsApiError(
+        502,
+        "The external events provider (StungEvents) is currently unavailable for this region.",
+        "PROVIDER_UNAVAILABLE"
+      );
     case 504:
       return new StungEventsApiError(
         504,
@@ -430,7 +436,8 @@ export function normalizeStungEventsResponse(
  * Features in-memory caching, AbortController timeouts, safe error mapping, and normalized output.
  */
 export async function getEvents(
-  params: EventsQueryParams = {}
+  params: EventsQueryParams = {},
+  options?: { signal?: AbortSignal }
 ): Promise<EventsResponseData> {
   const limit = Math.max(MIN_LIMIT, Math.min(MAX_LIMIT, params.limit ?? DEFAULT_LIMIT));
   const page = Math.max(1, params.page ?? 1);
@@ -456,6 +463,16 @@ export async function getEvents(
   // 3. Execute fetch with AbortController timeout
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), DEFAULT_TIMEOUT_MS);
+  const onParentAbort = () => controller.abort();
+  if (options?.signal) {
+    if (options.signal.aborted) {
+      clearTimeout(timeoutId);
+      const abortErr = new Error("The operation was aborted.");
+      abortErr.name = "AbortError";
+      throw abortErr;
+    }
+    options.signal.addEventListener("abort", onParentAbort, { once: true });
+  }
 
   let response: Response;
   try {
@@ -470,6 +487,14 @@ export async function getEvents(
     });
   } catch (fetchError: unknown) {
     clearTimeout(timeoutId);
+    if (options?.signal) {
+      options.signal.removeEventListener("abort", onParentAbort);
+    }
+    if (options?.signal?.aborted) {
+      const abortErr = new Error("The operation was aborted.");
+      abortErr.name = "AbortError";
+      throw abortErr;
+    }
     if (
       fetchError instanceof Error &&
       (fetchError.name === "AbortError" || fetchError.message.includes("aborted"))
@@ -479,6 +504,9 @@ export async function getEvents(
     throw mapStungEventsError(502);
   } finally {
     clearTimeout(timeoutId);
+    if (options?.signal) {
+      options.signal.removeEventListener("abort", onParentAbort);
+    }
   }
 
   // 4. Handle provider error status codes

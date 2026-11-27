@@ -19,6 +19,7 @@ import { AttractionSearch } from "@/components/attractions";
 import { EventSearch } from "@/components/events";
 import { MapCoordinate, RouteProfile } from "@/lib/maps/types";
 import { GeocodingLocation } from "@/lib/geocoding/types";
+import { fetchJsonCached, invalidateFetchCache } from "@/lib/client/fetchCache";
 import {
   Plane,
   Train,
@@ -105,43 +106,61 @@ export default function TravelServicePage() {
   } | null>(null);
 
   useEffect(() => {
+    let isMounted = true;
     async function checkAuth() {
       try {
-        const res = await fetch("/api/auth/me");
-        if (res.ok) {
-          const data = await res.json();
-          if (data?.success && data?.user) {
-            setIsAuthenticated(true);
-            setCurrentUser(data.user);
-            return;
-          }
+        const res = await fetchJsonCached<{ success?: boolean; user?: { id: string; email: string; full_name?: string | null } }>(
+          "/api/auth/me",
+          30000
+        );
+        if (!isMounted) return;
+        if (res.ok && res.data?.success && res.data?.user) {
+          setIsAuthenticated(true);
+          setCurrentUser(res.data.user);
+          return;
         }
         setIsAuthenticated(false);
         setCurrentUser(null);
       } catch {
+        if (!isMounted) return;
         setIsAuthenticated(false);
         setCurrentUser(null);
       }
     }
     checkAuth();
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   // 1. FLIGHTS STATE & HANDLER
   const [flightData, setFlightData] = useState<FlightSearchResponseData | null>(null);
   const [isSearchingFlights, setIsSearchingFlights] = useState<boolean>(false);
   const [flightError, setFlightError] = useState<string | null>(null);
+  const [lastFlightParams, setLastFlightParams] = useState<FlightSearchRequest | null>(null);
+  const flightAbortRef = useRef<AbortController | null>(null);
 
   const handleFlightSearch = async (searchParams: FlightSearchRequest) => {
+    if (flightAbortRef.current) {
+      flightAbortRef.current.abort();
+    }
+    const controller = new AbortController();
+    flightAbortRef.current = controller;
+
     setIsSearchingFlights(true);
     setFlightError(null);
+    setLastFlightParams(searchParams);
 
     try {
       const res = await fetch("/api/flights/search", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(searchParams),
+        signal: controller.signal,
       });
       const json = await res.json().catch(() => ({}));
+
+      if (controller.signal.aborted) return;
 
       if (res.ok && json.success && json.data) {
         setFlightData(json.data);
@@ -153,11 +172,16 @@ export default function TravelServicePage() {
           setFlightError(json.message || "Failed to search flights. Please try again.");
         }
       }
-    } catch {
+    } catch (err: unknown) {
+      if (err instanceof Error && err.name === "AbortError") {
+        return;
+      }
       setFlightData(null);
       setFlightError("Network error while searching flights. Please check your connection.");
     } finally {
-      setIsSearchingFlights(false);
+      if (!controller.signal.aborted) {
+        setIsSearchingFlights(false);
+      }
     }
   };
 
@@ -247,10 +271,12 @@ export default function TravelServicePage() {
   const [hotelData, setHotelData] = useState<HotelSearchResult | null>(null);
   const [isSearchingHotels, setIsSearchingHotels] = useState<boolean>(false);
   const [hotelError, setHotelError] = useState<string | null>(null);
+  const [lastHotelParams, setLastHotelParams] = useState<HotelSearchParams | null>(null);
 
   const handleHotelSearch = async (searchParams: HotelSearchParams) => {
     setIsSearchingHotels(true);
     setHotelError(null);
+    setLastHotelParams(searchParams);
 
     try {
       const queryParams = new URLSearchParams();
@@ -303,64 +329,84 @@ export default function TravelServicePage() {
 
   // Search Origin Suggestions
   useEffect(() => {
-    if (selectedOrigin && originQuery.trim() === selectedOrigin.name) {
-      setOriginSuggestions([]);
-      setShowOriginSuggestions(false);
-      return;
-    }
     const trimmed = originQuery.trim();
-    if (trimmed.length < 2) {
-      setOriginSuggestions([]);
-      setShowOriginSuggestions(false);
-      return;
+    if (
+      (selectedOrigin && trimmed === selectedOrigin.name) ||
+      trimmed.length < 2
+    ) {
+      const resetTimer = setTimeout(() => {
+        setOriginSuggestions([]);
+        setShowOriginSuggestions(false);
+      }, 0);
+      return () => clearTimeout(resetTimer);
     }
-    setIsSearchingOrigin(true);
+
+    const controller = new AbortController();
     const timer = setTimeout(async () => {
+      setIsSearchingOrigin(true);
       try {
-        const res = await fetch(`/api/geocoding/search?q=${encodeURIComponent(trimmed)}&count=5&language=en`);
+        const res = await fetch(`/api/geocoding/search?q=${encodeURIComponent(trimmed)}&count=5&language=en`, {
+          signal: controller.signal,
+        });
         const json = await res.json().catch(() => ({}));
-        if (res.ok && json.success && Array.isArray(json.data?.results)) {
+        if (!controller.signal.aborted && res.ok && json.success && Array.isArray(json.data?.results)) {
           setOriginSuggestions(json.data.results);
           setShowOriginSuggestions(true);
         }
-      } catch {
+      } catch (err: unknown) {
+        if (err instanceof Error && err.name === "AbortError") return;
         setOriginSuggestions([]);
       } finally {
-        setIsSearchingOrigin(false);
+        if (!controller.signal.aborted) {
+          setIsSearchingOrigin(false);
+        }
       }
     }, 250);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [originQuery, selectedOrigin]);
 
   // Search Destination Suggestions
   useEffect(() => {
-    if (selectedDestination && destinationQuery.trim() === selectedDestination.name) {
-      setDestSuggestions([]);
-      setShowDestSuggestions(false);
-      return;
-    }
     const trimmed = destinationQuery.trim();
-    if (trimmed.length < 2) {
-      setDestSuggestions([]);
-      setShowDestSuggestions(false);
-      return;
+    if (
+      (selectedDestination && trimmed === selectedDestination.name) ||
+      trimmed.length < 2
+    ) {
+      const resetTimer = setTimeout(() => {
+        setDestSuggestions([]);
+        setShowDestSuggestions(false);
+      }, 0);
+      return () => clearTimeout(resetTimer);
     }
-    setIsSearchingDest(true);
+
+    const controller = new AbortController();
     const timer = setTimeout(async () => {
+      setIsSearchingDest(true);
       try {
-        const res = await fetch(`/api/geocoding/search?q=${encodeURIComponent(trimmed)}&count=5&language=en`);
+        const res = await fetch(`/api/geocoding/search?q=${encodeURIComponent(trimmed)}&count=5&language=en`, {
+          signal: controller.signal,
+        });
         const json = await res.json().catch(() => ({}));
-        if (res.ok && json.success && Array.isArray(json.data?.results)) {
+        if (!controller.signal.aborted && res.ok && json.success && Array.isArray(json.data?.results)) {
           setDestSuggestions(json.data.results);
           setShowDestSuggestions(true);
         }
-      } catch {
+      } catch (err: unknown) {
+        if (err instanceof Error && err.name === "AbortError") return;
         setDestSuggestions([]);
       } finally {
-        setIsSearchingDest(false);
+        if (!controller.signal.aborted) {
+          setIsSearchingDest(false);
+        }
       }
     }, 250);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [destinationQuery, selectedDestination]);
 
   // 5. RESTAURANTS / ATTRACTIONS / EVENTS DESTINATION STATE & DYNAMIC TRIP SYNC
@@ -382,8 +428,8 @@ export default function TravelServicePage() {
   const fetchPlannedDestinations = async () => {
     try {
       const [tripsRes, destsRes] = await Promise.all([
-        fetch("/api/trips"),
-        fetch("/api/destinations"),
+        fetchJsonCached<{ success?: boolean; trips?: Array<{ destination_id: string }> }>("/api/trips", 30000),
+        fetchJsonCached<{ success?: boolean; destinations?: Array<{ id: string; name: string; latitude: number; longitude: number }> }>("/api/destinations", 300000),
       ]);
 
       if (!tripsRes.ok || !destsRes.ok) {
@@ -391,10 +437,8 @@ export default function TravelServicePage() {
         return;
       }
 
-      const [tripsData, destsData] = await Promise.all([
-        tripsRes.json(),
-        destsRes.json(),
-      ]);
+      const tripsData = tripsRes.data;
+      const destsData = destsRes.data;
 
       if (
         tripsData?.success &&
@@ -454,21 +498,21 @@ export default function TravelServicePage() {
   };
 
   useEffect(() => {
-    fetchPlannedDestinations();
+    const initialTimer = setTimeout(() => {
+      void fetchPlannedDestinations();
+    }, 0);
 
-    // Re-fetch on custom event, tab focus, or visibility changes
+    // Re-fetch only when trips are explicitly updated (invalidating trips cache)
     const handleTripsChanged = () => {
-      fetchPlannedDestinations();
+      invalidateFetchCache("/api/trips");
+      void fetchPlannedDestinations();
     };
 
     window.addEventListener("trips-updated", handleTripsChanged);
-    window.addEventListener("focus", handleTripsChanged);
-    document.addEventListener("visibilitychange", handleTripsChanged);
 
     return () => {
+      clearTimeout(initialTimer);
       window.removeEventListener("trips-updated", handleTripsChanged);
-      window.removeEventListener("focus", handleTripsChanged);
-      document.removeEventListener("visibilitychange", handleTripsChanged);
     };
   }, []);
 
@@ -552,13 +596,8 @@ export default function TravelServicePage() {
                 isLoading={isSearchingFlights}
                 error={flightError}
                 onRetry={() => {
-                  if (flightData) {
-                    handleFlightSearch({
-                      origin: flightData.origin,
-                      destination: flightData.destination,
-                      departure_date: flightData.departureDate,
-                      return_date: flightData.returnDate,
-                    });
+                  if (lastFlightParams) {
+                    handleFlightSearch(lastFlightParams);
                   }
                 }}
               />
@@ -602,7 +641,11 @@ export default function TravelServicePage() {
                 data={hotelData}
                 isLoading={isSearchingHotels}
                 error={hotelError}
-                onRetry={() => {}}
+                onRetry={() => {
+                  if (lastHotelParams) {
+                    handleHotelSearch(lastHotelParams);
+                  }
+                }}
               />
             </div>
           )}
