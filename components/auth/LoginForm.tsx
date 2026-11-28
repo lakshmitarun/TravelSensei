@@ -120,10 +120,10 @@ export default function LoginForm() {
         console.warn("Failed session confirmation check:", err);
       }
 
-      // Redirect to preserved destination (if safe) or homepage "/" by default
+      // Full navigation to preserved destination (if safe) or homepage "/" by default
+      // Ensures Next.js Client Router Cache is refreshed with the new session cookies
       const targetPath = getSafeRedirectPath(searchParams?.get("redirect"), "/");
-      router.push(targetPath);
-      router.refresh();
+      window.location.assign(targetPath);
     } catch (err: unknown) {
       setError("A network error occurred. Please check your connection and try again.");
       setIsLoading(false);

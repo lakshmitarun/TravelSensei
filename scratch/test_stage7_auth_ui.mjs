@@ -257,7 +257,43 @@ async function runStage7Tests() {
   assert(signupFormCode.includes('router.push("/")') && !signupFormCode.includes('router.push("/my-trips")'), "SignupForm redirects newly registered users to /");
   assert(loginFormCode.includes("getSafeRedirectPath") && !loginFormCode.includes('router.push("/my-trips")'), "LoginForm uses getSafeRedirectPath with / default");
   assert(confirmRouteCode.includes("getSafeRedirectPath") && !confirmRouteCode.includes('?? "/my-trips"'), "Email verification callback defaults to / and sanitizes next");
-  assert(accountMenuCode.includes('router.push("/")'), "Logout redirects to homepage /");
+  assert(accountMenuCode.includes('window.location.assign("/")') || accountMenuCode.includes('router.push("/")'), "Logout redirects to homepage /");
+
+  // Test 19: Planning Auth Prefetch & Router Cache Protection
+  const middlewareCode = fs.readFileSync(path.join(workspaceRoot, "lib", "supabase", "middleware.ts"), "utf-8");
+  const myTripsPageCode = fs.readFileSync(path.join(workspaceRoot, "app", "my-trips", "page.tsx"), "utf-8");
+  assert(
+    middlewareCode.includes("next-router-prefetch") &&
+      middlewareCode.includes("status: 204") &&
+      middlewareCode.includes('Cache-Control", "no-store"'),
+    "Middleware prevents unauthenticated background prefetches from caching /login redirects"
+  );
+  assert(
+    myTripsPageCode.includes('href="/planning"') && myTripsPageCode.includes("prefetch={false}"),
+    "My Trips empty-state Plan a Trip link disables stale Next.js prefetch"
+  );
+  assert(
+    loginFormCode.includes("window.location.assign(targetPath)"),
+    "LoginForm performs full navigation to clear pre-login Next.js Router Cache"
+  );
+
+  // Live prefetch check: unauthenticated prefetch to /planning returns 204 (not cacheable 307),
+  // while actual navigation to /planning returns 307 -> /login?redirect=%2Fplanning with no-store
+  const prefetchPlanRes = await fetch(`${BASE_URL}/planning`, {
+    headers: { purpose: "prefetch" },
+    redirect: "manual",
+  });
+  assert(
+    prefetchPlanRes.status === 204,
+    "Unauthenticated background prefetch to /planning returns 204 instead of cacheable 307 redirect"
+  );
+  const navPlanRes = await fetch(`${BASE_URL}/planning`, { redirect: "manual" });
+  assert(
+    navPlanRes.status === 307 &&
+      (navPlanRes.headers.get("location") || "").includes("/login?redirect=%2Fplanning") &&
+      (navPlanRes.headers.get("cache-control") || "").includes("no-store"),
+    "Unauthenticated direct navigation to /planning still returns 307 -> /login?redirect=%2Fplanning with no-store"
+  );
 
   assert(getSafeRedirectPath(null) === "/", "Default redirect falls back to /");
   assert(getSafeRedirectPath("/my-trips") === "/my-trips", "Preserves /my-trips protected destination");

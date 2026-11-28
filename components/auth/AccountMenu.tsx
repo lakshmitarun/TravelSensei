@@ -63,8 +63,7 @@ export default function AccountMenu({
         if (onLogoutSuccess) {
           onLogoutSuccess();
         }
-        router.push("/");
-        router.refresh();
+        window.location.assign("/");
       }
     } catch (err) {
       console.error("Logout request failed:", err);

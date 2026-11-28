@@ -42,14 +42,32 @@ export async function updateSession(request: NextRequest) {
     pathname === "/planning" ||
     pathname.startsWith("/planning/");
 
+  if (isProtectedPage) {
+    supabaseResponse.headers.set("Cache-Control", "no-store");
+  }
+
   if (!user && isProtectedPage) {
+    const isPrefetch =
+      request.headers.get("x-middleware-prefetch") === "1" ||
+      request.headers.get("next-router-prefetch") === "1" ||
+      request.headers.get("purpose") === "prefetch";
+
+    if (isPrefetch) {
+      return new NextResponse(null, {
+        status: 204,
+        headers: { "Cache-Control": "no-store" },
+      });
+    }
+
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
     const safeTarget = getSafeRedirectPath(`${pathname}${search}`, "");
     if (safeTarget) {
       loginUrl.searchParams.set("redirect", safeTarget);
     }
-    return NextResponse.redirect(loginUrl);
+    const redirectResponse = NextResponse.redirect(loginUrl);
+    redirectResponse.headers.set("Cache-Control", "no-store");
+    return redirectResponse;
   }
 
   return supabaseResponse;

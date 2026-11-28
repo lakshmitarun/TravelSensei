@@ -149,6 +149,7 @@ export default function Navbar({
               <Link
                 key={item.id}
                 href={item.href}
+                prefetch={item.href === "/planning" || item.href === "/my-trips" ? false : undefined}
                 onClick={() => handleNavClick(item.id, item.href)}
                 className={`text-[14.5px] font-medium transition-colors duration-200 relative py-1 ${
                   isActive
@@ -172,6 +173,7 @@ export default function Navbar({
               <Link
                 className="hidden sm:inline-flex h-[42px] px-5 rounded-full bg-[#9ce062] hover:bg-[#8eed5e] text-[#071a1c] font-bold text-[14px] shadow-md hover:shadow-lg transition-all duration-300 hover:scale-[1.03] active:scale-[0.98] items-center gap-2"
                 href="/planning"
+                prefetch={false}
               >
                 <span>Plan Trip</span>
                 <span className="text-sm font-extrabold">→</span>
@@ -205,6 +207,7 @@ export default function Navbar({
               </Link>
               <Link
                 href="/planning"
+                prefetch={false}
                 className="h-[42px] px-5 rounded-full bg-[#9ce062] hover:bg-[#8eed5e] text-[#071a1c] font-bold text-[14px] shadow-md hover:shadow-lg transition-all duration-300 hover:scale-[1.03] active:scale-[0.98] flex items-center gap-2"
               >
                 <span>Plan Trip</span>
@@ -282,6 +285,7 @@ export default function Navbar({
                   </div>
                   <Link
                     href="/planning"
+                    prefetch={false}
                     onClick={() => setIsMobileMenuOpen(false)}
                     className="h-11 px-4 rounded-full bg-[#9ce062] text-[#071a1c] font-bold text-sm shadow-md flex items-center justify-center gap-2"
                   >
@@ -291,6 +295,7 @@ export default function Navbar({
                   <div className="grid grid-cols-2 gap-2">
                     <Link
                       href="/my-trips"
+                      prefetch={false}
                       onClick={() => setIsMobileMenuOpen(false)}
                       className="py-2.5 px-3 rounded-xl bg-white/10 text-white font-semibold text-xs text-center border border-white/15 flex items-center justify-center gap-1.5"
                     >
@@ -340,6 +345,7 @@ export default function Navbar({
                   </div>
                   <Link
                     href="/planning"
+                    prefetch={false}
                     onClick={() => setIsMobileMenuOpen(false)}
                     className="h-11 px-4 rounded-full bg-[#9ce062] text-[#071a1c] font-bold text-sm shadow-md flex items-center justify-center gap-2"
                   >

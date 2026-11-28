@@ -240,6 +240,7 @@ export default function MyTripsPage() {
             </div>
             <Link
               href="/planning"
+              prefetch={false}
               className="px-7 py-3.5 rounded-2xl bg-[#9ce062] hover:bg-[#8eed5e] text-[#071a1c] text-sm font-extrabold shadow-xl hover:shadow-2xl transition-all flex items-center gap-2 cursor-pointer hover:-translate-y-0.5"
             >
               <span>Plan a Trip</span>
