@@ -188,7 +188,10 @@ async function runStage7Tests() {
   const navbarCode = fs.readFileSync(navbarPath, "utf-8");
   assert(homePageCode.includes("<Navbar"), "Homepage renders Navbar component");
   assert(navbarCode.includes('href="/login"') && navbarCode.includes('href="/signup"'), "Navbar contains Login and Sign Up links for logged out users");
-  assert(navbarCode.includes('href="/my-trips"'), "Navbar contains My Trips link for logged in users");
+  assert(
+    navbarCode.includes('href="/my-trips"') || navbarCode.includes('href: "/my-trips"'),
+    "Navbar contains My Trips link for logged in users"
+  );
   assert(homePageCode.includes("isAuthenticated") && navbarCode.includes("isAuth"), "Header dynamically tracks authentication state");
 
   // -------------------------------------------------------------

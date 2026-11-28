@@ -13,17 +13,30 @@ export interface AccountMenuProps {
   } | null;
   onLogoutSuccess?: () => void;
   className?: string;
+  isOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 export default function AccountMenu({
   user,
   onLogoutSuccess,
   className = "",
+  isOpen: controlledOpen,
+  onOpenChange,
 }: AccountMenuProps) {
   const router = useRouter();
-  const [isOpen, setIsOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  const isOpen = controlledOpen !== undefined ? controlledOpen : internalOpen;
+  const setIsOpen = (nextOpen: boolean) => {
+    if (onOpenChange) {
+      onOpenChange(nextOpen);
+    } else {
+      setInternalOpen(nextOpen);
+    }
+  };
 
   // Close when clicking outside or pressing Escape
   useEffect(() => {
@@ -113,6 +126,7 @@ export default function AccountMenu({
           <div className="py-1">
             <Link
               href="/my-trips"
+              prefetch={false}
               onClick={() => setIsOpen(false)}
               role="menuitem"
               className="flex items-center gap-2.5 px-4 py-2.5 text-xs sm:text-sm font-bold text-[#071a1c] hover:bg-[#f7f9f4] hover:text-[#0f4c47] transition-colors"

@@ -8,7 +8,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Menu as MenuIcon,
   X as CloseIcon,
-  Compass,
 } from "lucide-react";
 import TravelSenseiLogo from "@/components/TravelSenseiLogo";
 import AccountMenu from "@/components/auth/AccountMenu";
@@ -34,6 +33,7 @@ export default function Navbar({
 }: NavbarProps) {
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
 
   // Fallback internal auth checking if not supplied via props
   const [internalAuth, setInternalAuth] = useState<boolean | null>(null);
@@ -115,13 +115,17 @@ export default function Navbar({
     setIsMobileMenuOpen(false);
   };
 
-  const navLinks = [
+  const baseNavLinks = [
     { id: "home", label: "Home", href: pathname === "/" ? "#" : "/" },
     { id: "destinations", label: "Explore", href: pathname === "/" ? "#destinations" : "/#destinations" },
     { id: "planning", label: "Plan Trip", href: "/planning" },
     { id: "services", label: "Travel Service", href: "/services" },
     { id: "how-it-works", label: "How It Works", href: pathname === "/" ? "#how-it-works" : "/#how-it-works" },
     { id: "experiences", label: "Features", href: pathname === "/" ? "#experiences" : "/#experiences" },
+  ];
+
+  const desktopNavLinks = [
+    ...baseNavLinks,
     ...(isAuth ? [{ id: "my-trips", label: "My Trips", href: "/my-trips" }] : []),
   ];
 
@@ -133,6 +137,7 @@ export default function Navbar({
           href="/"
           onClick={() => {
             setIsMobileMenuOpen(false);
+            setIsAccountMenuOpen(false);
           }}
           className="inline-flex items-center hover:opacity-95 transition-opacity"
         >
@@ -141,7 +146,7 @@ export default function Navbar({
 
         {/* Desktop Navigation Links */}
         <nav className="hidden lg:flex items-center gap-7 relative">
-          {navLinks.map((item) => {
+          {desktopNavLinks.map((item) => {
             const isActive =
               activeNav === item.id ||
               (item.id === "services" && pathname.startsWith("/services"));
@@ -180,6 +185,13 @@ export default function Navbar({
               </Link>
               <AccountMenu
                 user={user}
+                isOpen={isAccountMenuOpen}
+                onOpenChange={(open) => {
+                  setIsAccountMenuOpen(open);
+                  if (open) {
+                    setIsMobileMenuOpen(false);
+                  }
+                }}
                 onLogoutSuccess={() => {
                   if (onLogoutSuccess) {
                     onLogoutSuccess();
@@ -220,7 +232,15 @@ export default function Navbar({
           <button
             type="button"
             id="mobile-menu-toggle"
-            onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+            onClick={() => {
+              setIsMobileMenuOpen((prev) => {
+                const next = !prev;
+                if (next) {
+                  setIsAccountMenuOpen(false);
+                }
+                return next;
+              });
+            }}
             className="lg:hidden w-[40px] h-[40px] rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors ml-1 border border-white/15 cursor-pointer"
             aria-label="Toggle Navigation Menu"
             aria-expanded={isMobileMenuOpen}
@@ -246,7 +266,7 @@ export default function Navbar({
             className="lg:hidden border-t border-white/10 bg-[#071a1c]/98 backdrop-blur-2xl px-5 py-5 flex flex-col gap-2.5 shadow-2xl text-white max-h-[calc(100vh-80px)] overflow-y-auto"
           >
             {/* Mobile Nav Links */}
-            {navLinks.map((item) => {
+            {baseNavLinks.map((item) => {
               const isActive =
                 activeNav === item.id ||
                 (item.id === "services" && pathname.startsWith("/services"));
@@ -254,6 +274,7 @@ export default function Navbar({
                 <Link
                   key={item.id}
                   href={item.href}
+                  prefetch={item.href === "/planning" ? false : undefined}
                   onClick={() => handleNavClick(item.id, item.href)}
                   className={`py-2 px-3.5 rounded-xl text-sm font-medium transition-colors ${
                     isActive
@@ -266,94 +287,35 @@ export default function Navbar({
               );
             })}
 
-            {/* Mobile User & Action Area */}
+            {/* Mobile Action Area */}
             <div className="pt-3 mt-1 border-t border-white/10 flex flex-col gap-2.5">
-              {isAuth ? (
-                <>
-                  <div className="px-3.5 py-2.5 bg-white/5 rounded-xl flex flex-col gap-0.5 text-left border border-white/10">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-white/50">
-                      Signed in as
-                    </span>
-                    {user?.full_name && (
-                      <span className="text-xs font-bold text-white truncate">
-                        {user.full_name}
-                      </span>
-                    )}
-                    <span className="text-[11px] text-white/70 truncate">
-                      {user?.email}
-                    </span>
-                  </div>
+              {!isAuth && (
+                <div className="grid grid-cols-2 gap-2">
                   <Link
-                    href="/planning"
-                    prefetch={false}
+                    href="/login"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="h-11 px-4 rounded-full bg-[#9ce062] text-[#071a1c] font-bold text-sm shadow-md flex items-center justify-center gap-2"
+                    className="py-2.5 px-4 rounded-full bg-white/10 text-white font-semibold text-xs text-center border border-white/15"
                   >
-                    <span>Plan Your Trip</span>
-                    <span>→</span>
+                    Log In
                   </Link>
-                  <div className="grid grid-cols-2 gap-2">
-                    <Link
-                      href="/my-trips"
-                      prefetch={false}
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className="py-2.5 px-3 rounded-xl bg-white/10 text-white font-semibold text-xs text-center border border-white/15 flex items-center justify-center gap-1.5"
-                    >
-                      <Compass className="w-4 h-4 text-[#9ce062]" />
-                      <span>My Trips</span>
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        try {
-                          await fetch("/api/auth/logout", { method: "POST" });
-                          if (onLogoutSuccess) {
-                            onLogoutSuccess();
-                          } else {
-                            setInternalAuth(false);
-                            setInternalUser(null);
-                          }
-                          setIsMobileMenuOpen(false);
-                          window.location.href = "/";
-                        } catch (err) {
-                          console.error("Logout failed:", err);
-                        }
-                      }}
-                      className="py-2.5 px-3 rounded-xl bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 font-semibold text-xs text-center border border-rose-500/30"
-                    >
-                      Log out
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="grid grid-cols-2 gap-2">
-                    <Link
-                      href="/login"
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className="py-2.5 px-4 rounded-full bg-white/10 text-white font-semibold text-xs text-center border border-white/15"
-                    >
-                      Log In
-                    </Link>
-                    <Link
-                      href="/signup"
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className="py-2.5 px-4 rounded-full bg-white/20 text-white font-semibold text-xs text-center border border-white/25"
-                    >
-                      Sign Up
-                    </Link>
-                  </div>
                   <Link
-                    href="/planning"
-                    prefetch={false}
+                    href="/signup"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="h-11 px-4 rounded-full bg-[#9ce062] text-[#071a1c] font-bold text-sm shadow-md flex items-center justify-center gap-2"
+                    className="py-2.5 px-4 rounded-full bg-white/20 text-white font-semibold text-xs text-center border border-white/25"
                   >
-                    <span>Plan Your Trip</span>
-                    <span>→</span>
+                    Sign Up
                   </Link>
-                </>
+                </div>
               )}
+              <Link
+                href="/planning"
+                prefetch={false}
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="h-11 px-4 rounded-full bg-[#9ce062] text-[#071a1c] font-bold text-sm shadow-md flex items-center justify-center gap-2"
+              >
+                <span>Plan Your Trip</span>
+                <span>→</span>
+              </Link>
             </div>
           </motion.div>
         )}
