@@ -1030,24 +1030,56 @@ export default function Home() {
         </div>
       </main>
 
-      {/* FOOTER — Pinterest Reference Deep Forest Layout */}
+      {/* FOOTER — Deep Forest Developer Layout */}
       <footer className="w-full bg-[#051416] text-white/80 border-t border-white/10">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-16">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 mb-12">
-            {/* Col 1: Brand & Social */}
+            {/* Col 1: Brand & Developer Social Links */}
             <div className="lg:col-span-2 flex flex-col gap-4">
-              <Link href="/" className="inline-flex items-center">
-                <TravelSenseiLogo className="h-9" theme="dark" />
-              </Link>
+              <div className="flex flex-col gap-1.5">
+                <Link href="/" className="inline-flex items-center w-fit">
+                  <TravelSenseiLogo className="h-9" theme="dark" />
+                </Link>
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#9ce062]">
+                  AI-Powered Travel Planner
+                </span>
+              </div>
               <p className="text-xs sm:text-sm text-white/70 max-w-sm leading-relaxed">
-                Explore the world with us and create memories that last a lifetime. Intelligent, multi-city AI travel architecture at your fingertips.
+                Explore the world with intelligent, personalized AI travel planning. Discover new destinations, create customized itineraries, and make unforgettable travel memories with TravelSensei.
               </p>
               <div className="flex items-center gap-3 pt-2">
-                <span className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm cursor-pointer transition-colors">f</span>
-                <span className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm cursor-pointer transition-colors">📷</span>
-                <span className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm cursor-pointer transition-colors">▶</span>
-                <span className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm cursor-pointer transition-colors">𝕏</span>
-                <span className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm cursor-pointer transition-colors">📍</span>
+                <a
+                  href="https://www.linkedin.com/in/lakshmi-tarun-palivela-010582292/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="LinkedIn"
+                  className="w-9 h-9 rounded-full bg-white/10 hover:bg-[#9ce062] text-white hover:text-[#071a1c] flex items-center justify-center transition-colors"
+                >
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
+                    <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z" />
+                  </svg>
+                </a>
+                <a
+                  href="https://github.com/lakshmitarun"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="GitHub"
+                  className="w-9 h-9 rounded-full bg-white/10 hover:bg-[#9ce062] text-white hover:text-[#071a1c] flex items-center justify-center transition-colors"
+                >
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
+                    <path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2Z" />
+                  </svg>
+                </a>
+                <a
+                  href="mailto:lakshmitaruntarun@gmail.com"
+                  aria-label="Email Lakshmi Tarun Palivela"
+                  className="w-9 h-9 rounded-full bg-white/10 hover:bg-[#9ce062] text-white hover:text-[#071a1c] flex items-center justify-center transition-colors"
+                >
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4">
+                    <rect width="20" height="16" x="2" y="4" rx="2" />
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                  </svg>
+                </a>
               </div>
             </div>
 
@@ -1060,7 +1092,7 @@ export default function Home() {
                 <a className="text-xs sm:text-sm text-white/70 hover:text-white transition-colors" href="#how-it-works">About Us</a>
                 <a className="text-xs sm:text-sm text-white/70 hover:text-white transition-colors" href="#suite">Services</a>
                 <a className="text-xs sm:text-sm text-white/70 hover:text-white transition-colors" href="#reviews">Community</a>
-                <Link className="text-xs sm:text-sm text-white/70 hover:text-white transition-colors" href="/planning">Plan Trip</Link>
+                <Link className="text-xs sm:text-sm text-white/70 hover:text-white transition-colors" href="/planning" prefetch={false}>Plan Trip</Link>
               </nav>
             </div>
 
@@ -1077,17 +1109,32 @@ export default function Home() {
               </nav>
             </div>
 
-            {/* Col 4: Contact & CTA */}
+            {/* Col 4: Contact Developer & CTA */}
             <div className="flex flex-col gap-3">
-              <span className="text-sm font-bold text-white font-serif">Contact Us</span>
-              <div className="flex flex-col gap-2 text-xs sm:text-sm text-white/70">
-                <p>📞 +1 (555) 123-4567</p>
-                <p>✉️ support@travelsensei.com</p>
-                <p>📍 123 Travel Way, San Francisco, CA</p>
+              <span className="text-sm font-bold text-white font-serif">Contact Developer</span>
+              <div className="flex flex-col gap-2.5 text-xs sm:text-sm text-white/70">
+                <p className="inline-flex items-center gap-2 text-white font-medium">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 text-[#9ce062] shrink-0">
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                  <span>Lakshmi Tarun Palivela</span>
+                </p>
+                <a
+                  href="mailto:lakshmitaruntarun@gmail.com"
+                  className="inline-flex items-center gap-2 text-white/70 hover:text-[#9ce062] transition-colors break-all"
+                >
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 text-[#9ce062] shrink-0">
+                    <rect width="20" height="16" x="2" y="4" rx="2" />
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                  </svg>
+                  <span>lakshmitaruntarun@gmail.com</span>
+                </a>
               </div>
               <div className="pt-2">
                 <Link
                   href="/planning"
+                  prefetch={false}
                   className="h-10 px-5 rounded-full bg-[#9ce062] hover:bg-[#8eed5e] text-[#071a1c] font-bold text-xs sm:text-sm shadow-md inline-flex items-center gap-2 transition-all hover:scale-105"
                 >
                   <span>Plan Your Trip</span>
@@ -1098,8 +1145,19 @@ export default function Home() {
           </div>
 
           <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/50 border-t border-white/10">
-            <p>© 2026 TravelSensei Inc. All rights reserved.</p>
-            <p>Designed with Wanderly travel aesthetic for next-gen exploration.</p>
+            <p>© 2026 TravelSensei. All rights reserved.</p>
+            <p>
+              Designed &amp; Developed by{" "}
+              <a
+                href="https://www.linkedin.com/in/lakshmi-tarun-palivela-010582292/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-white/80 hover:text-[#9ce062] underline underline-offset-4 transition-colors"
+              >
+                Lakshmi Tarun Palivela
+              </a>
+              .
+            </p>
           </div>
         </div>
       </footer>
