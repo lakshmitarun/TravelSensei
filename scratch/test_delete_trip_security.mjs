@@ -25,14 +25,21 @@ async function runDeleteTripSecurityTests() {
 
   const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  // Setup test users
-  const USER_A_ID = "64398361-4e44-4f35-9fc4-f887dc8d3ea4";
-  const USER_B_ID = "c69e7d37-395c-4e8d-bff2-bfb04b1c99f8";
+  // Setup test users: never insert synthetic public.users without auth.users.
+  // Use explicitly provided verified test user IDs if available; otherwise run unauthenticated API checks and mark DB seeding skipped.
+  const USER_A_ID = process.env.TEST_USER_A_ID?.trim();
+  const USER_B_ID = process.env.TEST_USER_B_ID?.trim();
 
-  await supabase.from("users").upsert([
-    { id: USER_A_ID, email: "testuser_a@travelsensei.local", full_name: "Test User A" },
-    { id: USER_B_ID, email: "testuser_b@travelsensei.local", full_name: "Test User B" },
-  ]);
+  if (!USER_A_ID || !USER_B_ID) {
+    // Still verify unauthenticated DELETE /api/trips returns 401
+    const unauthRes = await fetch(`${BASE_URL}/api/trips?id=00000000-0000-0000-0000-000000000000`, {
+      method: "DELETE",
+    });
+    assert(unauthRes.status === 401, "Unauthenticated DELETE /api/trips returns 401");
+    console.log("[BLOCKED/UNVERIFIED] DB trip-seeding tests skipped: set TEST_USER_A_ID and TEST_USER_B_ID for existing auth.users accounts (synthetic public.users upsert removed for FK/RLS safety)");
+    console.log(`\n${passedTests}/${totalTests} checks passed (DB seeding skipped without verified test user IDs).`);
+    return;
+  }
 
   // Fetch real destination from public catalog
   const { data: destinations } = await supabase
@@ -190,8 +197,7 @@ async function runDeleteTripSecurityTests() {
   // -------------------------------------------------------------
   console.log("\n--- Test 7: Cleanup test data ---");
   await supabase.from("trips").delete().eq("id", tripB.id);
-  await supabase.from("users").delete().in("id", [USER_A_ID, USER_B_ID]);
-  console.log("[PASS] Test environment cleaned up");
+  console.log("[PASS] Test trip environment cleaned up");
   passedTests++;
   totalTests++;
 

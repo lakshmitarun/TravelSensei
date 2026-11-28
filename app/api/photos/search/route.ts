@@ -1,24 +1,20 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
 import { searchPexelsPhotos, PexelsPhotoError } from "@/lib/photos";
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitResponse,
+} from "@/lib/security/rateLimit";
 
 export async function GET(request: Request) {
   try {
-    const supabase = await createClient();
-
-    // 1. Authenticate user session
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Authentication required to access photo service.",
-        },
-        { status: 401 }
+    // 1. Rate-limit public photo search per IP to protect upstream Pexels quota
+    const ip = getClientIp(request);
+    const limit = checkRateLimit(`photos:search:${ip}`, 60, 60 * 1000);
+    if (!limit.allowed) {
+      return rateLimitResponse(
+        limit.retryAfterSeconds,
+        "Too many photo search requests. Please wait a moment and try again."
       );
     }
 
