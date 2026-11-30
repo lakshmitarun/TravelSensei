@@ -18,6 +18,7 @@ export async function GET(request: NextRequest) {
 
   // Prepare redirect response upfront so Supabase SSR writes session cookies directly onto it
   const redirectResponse = NextResponse.redirect(new URL(next, request.url));
+  redirectResponse.headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,

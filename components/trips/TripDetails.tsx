@@ -746,6 +746,7 @@ export default function TripDetails({
 
           <Link
             href="/planning"
+            prefetch={false}
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-bold shadow-xs hover:shadow transition-all"
           >
             <span>+ Plan Trip</span>
@@ -1594,6 +1595,7 @@ export default function TripDetails({
                     </div>
                     <Link
                       href="/planning"
+                      prefetch={false}
                       className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-bold shadow-md transition-all mt-1"
                     >
                       Plan Activities
@@ -1661,6 +1663,7 @@ export default function TripDetails({
             </p>
             <Link
               href="/planning"
+              prefetch={false}
               className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-bold shadow-md transition-all mt-2"
             >
               Generate Itinerary
@@ -1679,12 +1682,14 @@ export default function TripDetails({
         <div className="flex items-center gap-3">
           <Link
             href="/my-trips"
+            prefetch={false}
             className="px-4 py-2 rounded-xl border border-surface-container-high bg-surface-container-lowest hover:bg-surface-container text-xs font-bold text-on-surface transition-colors"
           >
             All Trips
           </Link>
           <Link
             href="/planning"
+            prefetch={false}
             className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-bold shadow-sm transition-all"
           >
             Plan Another Trip

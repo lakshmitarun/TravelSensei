@@ -270,6 +270,7 @@ export default function SmartSchedulesSection({
                     </Link>
                     <Link
                       href="/planning"
+                      prefetch={false}
                       className="px-6 py-3 rounded-full bg-[#c8f59d] hover:bg-[#9ce062] text-[#071a1c] font-bold text-xs sm:text-sm shadow-sm transition-all hover:scale-105 active:scale-95"
                     >
                       Plan a Trip →
@@ -315,6 +316,7 @@ export default function SmartSchedulesSection({
 
                   <Link
                     href="/planning"
+                    prefetch={false}
                     className="px-6 py-3 rounded-full bg-[#9ce062] hover:bg-[#8eed5e] text-[#071a1c] font-bold text-xs sm:text-sm shadow-md transition-all hover:scale-105 active:scale-95 flex items-center gap-2"
                   >
                     <span>Plan Your First Trip</span>
@@ -605,6 +607,7 @@ export default function SmartSchedulesSection({
               {isAuthenticated ? (
                 <Link
                   href="/my-trips"
+                  prefetch={false}
                   className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#0f4c47] hover:text-[#071a1c] transition-colors"
                 >
                   <span>Manage all saved trips</span>
@@ -613,6 +616,7 @@ export default function SmartSchedulesSection({
               ) : (
                 <Link
                   href="/planning"
+                  prefetch={false}
                   className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#0f4c47] hover:text-[#071a1c] transition-colors"
                 >
                   <span>Explore the AI trip generator</span>

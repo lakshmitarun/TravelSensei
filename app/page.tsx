@@ -120,7 +120,7 @@ export default function Home() {
   useEffect(() => {
     async function checkAuth() {
       try {
-        const res = await fetch("/api/auth/me");
+        const res = await fetch("/api/auth/me", { cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
           if (data?.success && data?.user) {
@@ -209,6 +209,7 @@ export default function Home() {
                   <Link
                     className="px-7 py-3.5 rounded-full bg-[#9ce062] hover:bg-[#8eed5e] text-[#071a1c] font-bold text-[15px] shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-[1.03] active:scale-[0.98] flex items-center gap-2.5"
                     href="/planning"
+                    prefetch={false}
                   >
                     <span className="material-symbols-outlined text-[18px]">explore</span>
                     <span>Explore Destinations</span>
@@ -314,6 +315,7 @@ export default function Home() {
                 <Link
                   className="inline-flex items-center gap-2 text-sm font-semibold text-white px-5 py-2.5 rounded-full border border-white/20 hover:bg-white/10 hover:border-white/40 transition-all duration-200 self-start md:self-end"
                   href="/planning"
+                  prefetch={false}
                 >
                   <span>View All Destinations</span>
                   <span className="text-sm font-bold">→</span>
@@ -355,6 +357,7 @@ export default function Home() {
                     </div>
                     <Link
                       href="/planning"
+                      prefetch={false}
                       className="w-10 h-10 rounded-full bg-[#9ce062] hover:bg-[#8eed5e] text-[#071a1c] flex items-center justify-center font-bold shadow-md hover:scale-110 transition-transform duration-200 shrink-0"
                       title="Plan a trip to Kerala"
                     >
@@ -396,6 +399,7 @@ export default function Home() {
                     </div>
                     <Link
                       href="/planning"
+                      prefetch={false}
                       className="w-10 h-10 rounded-full bg-[#9ce062] hover:bg-[#8eed5e] text-[#071a1c] flex items-center justify-center font-bold shadow-md hover:scale-110 transition-transform duration-200 shrink-0"
                       title="Plan a trip to Jaipur"
                     >
@@ -437,6 +441,7 @@ export default function Home() {
                     </div>
                     <Link
                       href="/planning"
+                      prefetch={false}
                       className="w-10 h-10 rounded-full bg-[#9ce062] hover:bg-[#8eed5e] text-[#071a1c] flex items-center justify-center font-bold shadow-md hover:scale-110 transition-transform duration-200 shrink-0"
                       title="Plan a trip to Manali"
                     >
@@ -478,6 +483,7 @@ export default function Home() {
                     </div>
                     <Link
                       href="/planning"
+                      prefetch={false}
                       className="w-10 h-10 rounded-full bg-[#9ce062] hover:bg-[#8eed5e] text-[#071a1c] flex items-center justify-center font-bold shadow-md hover:scale-110 transition-transform duration-200 shrink-0"
                       title="Plan a trip to Goa"
                     >
@@ -540,6 +546,7 @@ export default function Home() {
 
                     <Link
                       href="/planning"
+                      prefetch={false}
                       className="mt-6 px-6 py-2.5 rounded-full bg-[#c8f59d] hover:bg-[#9ce062] text-[#071a1c] font-bold text-xs sm:text-sm shadow-sm transition-all duration-200 hover:scale-105 active:scale-95 flex items-center gap-2"
                     >
                       <span>Choose Adventure</span>
@@ -578,6 +585,7 @@ export default function Home() {
 
                     <Link
                       href="/planning"
+                      prefetch={false}
                       className="mt-6 px-6 py-2.5 rounded-full bg-[#c8f59d] hover:bg-[#9ce062] text-[#071a1c] font-bold text-xs sm:text-sm shadow-sm transition-all duration-200 hover:scale-105 active:scale-95 flex items-center gap-2"
                     >
                       <span>Choose Relaxation</span>
@@ -616,6 +624,7 @@ export default function Home() {
 
                     <Link
                       href="/planning"
+                      prefetch={false}
                       className="mt-6 px-6 py-2.5 rounded-full bg-[#c8f59d] hover:bg-[#9ce062] text-[#071a1c] font-bold text-xs sm:text-sm shadow-sm transition-all duration-200 hover:scale-105 active:scale-95 flex items-center gap-2"
                     >
                       <span>Choose Culture</span>

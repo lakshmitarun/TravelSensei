@@ -22,7 +22,12 @@ export default function LoginPage() {
               typeof window !== "undefined"
                 ? new URLSearchParams(window.location.search).get("redirect")
                 : null;
-            router.replace(getSafeRedirectPath(redirectParam, "/"));
+            const target = getSafeRedirectPath(redirectParam, "/");
+            if (typeof window !== "undefined") {
+              window.location.replace(target);
+            } else {
+              router.replace(target);
+            }
             return;
           }
         }

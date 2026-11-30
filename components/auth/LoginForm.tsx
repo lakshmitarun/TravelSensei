@@ -112,7 +112,7 @@ export default function LoginForm() {
 
       // Verify session via /api/auth/me
       try {
-        const meRes = await fetch("/api/auth/me");
+        const meRes = await fetch("/api/auth/me", { cache: "no-store" });
         if (!meRes.ok) {
           console.warn("Session confirmation returned status:", meRes.status);
         }

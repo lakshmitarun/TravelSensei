@@ -464,6 +464,83 @@ async function runStage7Tests() {
     "ensurePublicUserProfile recovers missing public.users profile idempotently"
   );
 
+  // -------------------------------------------------------------
+  // Test 19: Account Deletion, Re-registration & Protected Route Lifecycle
+  // -------------------------------------------------------------
+  console.log("\n--- Test 19: Account Deletion, Re-registration & Protected Route Lifecycle ---");
+
+  // Verify every <Link href="/planning"> in public/trip entry points disables Next.js prefetch
+  const filesWithPlanningLinks = [
+    path.join(workspaceRoot, "app", "page.tsx"),
+    path.join(workspaceRoot, "app", "my-trips", "page.tsx"),
+    path.join(workspaceRoot, "components", "trips", "SmartSchedulesSection.tsx"),
+    path.join(workspaceRoot, "components", "trips", "TripDetails.tsx"),
+  ];
+  for (const filePath of filesWithPlanningLinks) {
+    const content = fs.readFileSync(filePath, "utf-8");
+    const linkMatches = [...content.matchAll(/<Link\b[\s\S]*?>/g)];
+    const planningLinks = linkMatches.filter((m) => m[0].includes('href="/planning"'));
+    const allDisablePrefetch =
+      planningLinks.length > 0 && planningLinks.every((m) => m[0].includes("prefetch={false}"));
+    assert(
+      allDisablePrefetch,
+      `${path.relative(workspaceRoot, filePath)} disables prefetch on all ${planningLinks.length} /planning links`
+    );
+  }
+
+  // Verify LoginPage and SignupPage use full-document navigation when already authenticated
+  assert(
+    loginPageCode.includes("window.location.replace(target)"),
+    "LoginPage performs full-document replace when already authenticated"
+  );
+  assert(
+    signupPageCode.includes('window.location.replace("/")'),
+    "SignupPage performs full-document replace when already authenticated"
+  );
+
+  // Verify Navbar does not serve stale 30s cached /api/auth/me state
+  assert(
+    !navbarCode.includes("fetchJsonCached") && navbarCode.includes('cache: "no-store"'),
+    "Navbar fetches /api/auth/me with cache: no-store"
+  );
+
+  // Live check: stale/deleted-user cookie on /planning is expired on redirect
+  const stalePayload =
+    "base64-" +
+    Buffer.from(
+      JSON.stringify({
+        access_token:
+          "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDAiLCJleHAiOjk5OTk5OTk5OTl9.invalid",
+        refresh_token: "invalid_refresh",
+        token_type: "bearer",
+        expires_in: 3600,
+        user: { id: "00000000-0000-0000-0000-000000000000" },
+      })
+    ).toString("base64");
+  const staleCookieHeader = `sb-frppvqgrhxpaiaoqbcns-auth-token=${encodeURIComponent(stalePayload)}`;
+
+  const stalePlanRes = await fetch(`${BASE_URL}/planning`, {
+    headers: { Cookie: staleCookieHeader },
+    redirect: "manual",
+  });
+  const stalePlanSetCookies = stalePlanRes.headers.getSetCookie().join("; ");
+  assert(
+    stalePlanRes.status === 307 &&
+      (stalePlanRes.headers.get("location") || "").includes("/login?redirect=%2Fplanning") &&
+      stalePlanSetCookies.includes("sb-frppvqgrhxpaiaoqbcns-auth-token=") &&
+      stalePlanSetCookies.includes("Max-Age=0"),
+    "Protected /planning redirect clears stale/deleted-user auth cookies (Max-Age=0)"
+  );
+
+  const staleMeRes = await fetch(`${BASE_URL}/api/auth/me`, {
+    headers: { Cookie: staleCookieHeader },
+  });
+  assert(
+    staleMeRes.status === 401 &&
+      (staleMeRes.headers.get("cache-control") || "").includes("no-store"),
+    "/api/auth/me returns 401 with Cache-Control: no-store for stale/deleted-user cookie"
+  );
+
   console.log("\n=================================================");
   console.log(`STAGE 7 TESTS COMPLETE: ${passedTests}/${totalTests} PASSED`);
   console.log("=================================================\n");
