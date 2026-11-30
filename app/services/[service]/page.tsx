@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, use } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import Navbar from "@/components/Navbar";
+import { useAuth } from "@/components/auth/AuthContext";
 import { FlightSearchWidget, FlightResultsList } from "@/components/flights";
 import { FlightSearchRequest, FlightSearchResponseData } from "@/lib/flights/types";
 import { TrainSearchForm, TrainResultsList, TrainSearchFormValues } from "@/components/trains";
@@ -97,41 +98,12 @@ export default function TravelServicePage() {
   const rawService = (params?.service as string) || "flights";
   const activeService = normalizeServiceId(rawService);
 
-  // Auth checking for navbar and optional context
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
-  const [currentUser, setCurrentUser] = useState<{
-    id: string;
-    email: string;
-    full_name?: string | null;
-  } | null>(null);
-
-  useEffect(() => {
-    let isMounted = true;
-    async function checkAuth() {
-      try {
-        const res = await fetchJsonCached<{ success?: boolean; user?: { id: string; email: string; full_name?: string | null } }>(
-          "/api/auth/me",
-          30000
-        );
-        if (!isMounted) return;
-        if (res.ok && res.data?.success && res.data?.user) {
-          setIsAuthenticated(true);
-          setCurrentUser(res.data.user);
-          return;
-        }
-        setIsAuthenticated(false);
-        setCurrentUser(null);
-      } catch {
-        if (!isMounted) return;
-        setIsAuthenticated(false);
-        setCurrentUser(null);
-      }
-    }
-    checkAuth();
-    return () => {
-      isMounted = false;
-    };
-  }, []);
+  // Shared auth state from RootLayout-hydrated AuthProvider
+  const {
+    isAuthenticated,
+    user: currentUser,
+    setUnauthenticated,
+  } = useAuth();
 
   // 1. FLIGHTS STATE & HANDLER
   const [flightData, setFlightData] = useState<FlightSearchResponseData | null>(null);
@@ -523,10 +495,7 @@ export default function TravelServicePage() {
         activeNav="services"
         isAuthenticated={isAuthenticated}
         currentUser={currentUser}
-        onLogoutSuccess={() => {
-          setIsAuthenticated(false);
-          setCurrentUser(null);
-        }}
+        onLogoutSuccess={setUnauthenticated}
       />
 
       {/* MAIN CONTENT AREA */}

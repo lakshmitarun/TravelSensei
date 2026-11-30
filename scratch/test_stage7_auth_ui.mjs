@@ -498,10 +498,16 @@ async function runStage7Tests() {
     "SignupPage performs full-document replace when already authenticated"
   );
 
-  // Verify Navbar does not serve stale 30s cached /api/auth/me state
+  // Verify Navbar & AuthContext do not serve stale 30s cached /api/auth/me state
+  const authContextCode = fs.readFileSync(
+    path.join(workspaceRoot, "components", "auth", "AuthContext.tsx"),
+    "utf-8"
+  );
   assert(
-    !navbarCode.includes("fetchJsonCached") && navbarCode.includes('cache: "no-store"'),
-    "Navbar fetches /api/auth/me with cache: no-store"
+    !navbarCode.includes("fetchJsonCached") &&
+      !authContextCode.includes("fetchJsonCached") &&
+      authContextCode.includes('cache: "no-store"'),
+    "Navbar & AuthContext use no-store /api/auth/me without 30s stale cache"
   );
 
   // Live check: stale/deleted-user cookie on /planning is expired on redirect
@@ -539,6 +545,30 @@ async function runStage7Tests() {
     staleMeRes.status === 401 &&
       (staleMeRes.headers.get("cache-control") || "").includes("no-store"),
     "/api/auth/me returns 401 with Cache-Control: no-store for stale/deleted-user cookie"
+  );
+
+  // -------------------------------------------------------------
+  // Test 20: Persistent AuthProvider & Navbar 3-State Stability
+  // -------------------------------------------------------------
+  console.log("\n--- Test 20: Persistent AuthProvider & Navbar 3-State Stability ---");
+  const rootLayoutCode = fs.readFileSync(
+    path.join(workspaceRoot, "app", "layout.tsx"),
+    "utf-8"
+  );
+  assert(
+    rootLayoutCode.includes("getInitialServerAuthState") &&
+      rootLayoutCode.includes("<AuthProvider"),
+    "RootLayout hydrates persistent AuthProvider from server-validated session"
+  );
+  assert(
+    navbarCode.includes('authStatus === "loading"') &&
+      navbarCode.includes('authStatus === "authenticated"') &&
+      navbarCode.includes('aria-label="Checking session"'),
+    "Navbar handles explicit loading, authenticated, and unauthenticated states without flashing Login/Sign Up"
+  );
+  assert(
+    !homePageCode.includes('fetch("/api/auth/me"') && homePageCode.includes("useAuth"),
+    "Homepage consumes shared AuthContext instead of firing duplicate /api/auth/me"
   );
 
   console.log("\n=================================================");

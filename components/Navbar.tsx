@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import TravelSenseiLogo from "@/components/TravelSenseiLogo";
 import AccountMenu from "@/components/auth/AccountMenu";
+import { useAuth } from "@/components/auth/AuthContext";
 
 export interface NavbarProps {
   activeNav?: string;
@@ -33,47 +34,26 @@ export default function Navbar({
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
+  const {
+    status: ctxStatus,
+    isAuthenticated: ctxIsAuthenticated,
+    user: ctxUser,
+    setUnauthenticated,
+  } = useAuth();
 
-  // Fallback internal auth checking if not supplied via props
-  const [internalAuth, setInternalAuth] = useState<boolean | null>(null);
-  const [internalUser, setInternalUser] = useState<{
-    id: string;
-    email: string;
-    full_name?: string | null;
-  } | null>(null);
-
-  const isAuth = propIsAuthenticated !== undefined ? propIsAuthenticated : internalAuth;
-  const user = propCurrentUser !== undefined ? propCurrentUser : internalUser;
+  const isAuth =
+    propIsAuthenticated !== undefined ? propIsAuthenticated : ctxIsAuthenticated;
+  const user = propCurrentUser !== undefined ? propCurrentUser : ctxUser;
+  const authStatus =
+    propIsAuthenticated !== undefined
+      ? propIsAuthenticated === null
+        ? "loading"
+        : propIsAuthenticated
+        ? "authenticated"
+        : "unauthenticated"
+      : ctxStatus;
 
   const mobileMenuRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (propIsAuthenticated === undefined) {
-      let isMounted = true;
-      async function checkAuth() {
-        try {
-          const res = await fetch("/api/auth/me", { cache: "no-store" });
-          const data = await res.json().catch(() => null);
-          if (!isMounted) return;
-          if (res.ok && data?.success && data?.user) {
-            setInternalAuth(true);
-            setInternalUser(data.user);
-            return;
-          }
-          setInternalAuth(false);
-          setInternalUser(null);
-        } catch {
-          if (!isMounted) return;
-          setInternalAuth(false);
-          setInternalUser(null);
-        }
-      }
-      checkAuth();
-      return () => {
-        isMounted = false;
-      };
-    }
-  }, [propIsAuthenticated]);
 
   // Click outside and Escape key handling to close mobile drawer
   useEffect(() => {
@@ -170,7 +150,15 @@ export default function Navbar({
 
         {/* Right Side Actions & Authentication */}
         <div className="flex items-center gap-3">
-          {isAuth ? (
+          {authStatus === "loading" ? (
+            <div
+              aria-label="Checking session"
+              className="flex items-center gap-2.5"
+            >
+              <div className="hidden sm:block h-[42px] w-[124px] rounded-full bg-white/10 animate-pulse" />
+              <div className="w-[40px] h-[40px] rounded-full bg-white/10 animate-pulse" />
+            </div>
+          ) : authStatus === "authenticated" ? (
             <>
               <Link
                 className="hidden sm:inline-flex h-[42px] px-5 rounded-full bg-[#9ce062] hover:bg-[#8eed5e] text-[#071a1c] font-bold text-[14px] shadow-md hover:shadow-lg transition-all duration-300 hover:scale-[1.03] active:scale-[0.98] items-center gap-2"
@@ -190,11 +178,9 @@ export default function Navbar({
                   }
                 }}
                 onLogoutSuccess={() => {
+                  setUnauthenticated();
                   if (onLogoutSuccess) {
                     onLogoutSuccess();
-                  } else {
-                    setInternalAuth(false);
-                    setInternalUser(null);
                   }
                 }}
                 className="text-white"
@@ -286,7 +272,7 @@ export default function Navbar({
 
             {/* Mobile Action Area */}
             <div className="pt-3 mt-1 border-t border-white/10 flex flex-col gap-2.5">
-              {!isAuth && (
+              {authStatus === "unauthenticated" && (
                 <div className="grid grid-cols-2 gap-2">
                   <Link
                     href="/login"

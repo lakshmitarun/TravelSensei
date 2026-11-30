@@ -1,39 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import { TravelPlanner } from "@/components/travel-planner";
+import { useAuth } from "@/components/auth/AuthContext";
 
 export default function PlanningPage() {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
-  const [currentUser, setCurrentUser] = useState<{
-    id: string;
-    email: string;
-    full_name?: string | null;
-  } | null>(null);
-
-  useEffect(() => {
-    async function checkAuth() {
-      try {
-        const res = await fetch("/api/auth/me", { cache: "no-store" });
-        if (res.ok) {
-          const data = await res.json();
-          if (data?.success && data?.user) {
-            setIsAuthenticated(true);
-            setCurrentUser(data.user);
-            return;
-          }
-        }
-        setIsAuthenticated(false);
-        setCurrentUser(null);
-      } catch {
-        setIsAuthenticated(false);
-        setCurrentUser(null);
-      }
-    }
-    checkAuth();
-  }, []);
+  const { isAuthenticated, user: currentUser, setUnauthenticated } = useAuth();
 
   return (
     <div className="bg-[#f8faf6] font-sans text-[#0a1c1d] antialiased min-h-screen flex flex-col">
@@ -42,10 +15,7 @@ export default function PlanningPage() {
         activeNav="planning"
         isAuthenticated={isAuthenticated}
         currentUser={currentUser}
-        onLogoutSuccess={() => {
-          setIsAuthenticated(false);
-          setCurrentUser(null);
-        }}
+        onLogoutSuccess={setUnauthenticated}
       />
 
       {/* 2. MAIN CONTENT (Back to Home in separate row, followed by compact planner card) */}

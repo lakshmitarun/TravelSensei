@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { getInitialServerAuthState } from "@/lib/auth/serverSession";
+import { AuthProvider } from "@/components/auth/AuthContext";
 
 export const metadata: Metadata = {
   title: "TravelSensei | AI-Powered Smart Travel Architect & Itinerary Planner",
@@ -34,11 +36,13 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const initialAuth = await getInitialServerAuthState();
+
   return (
     <html lang="en" className="h-full antialiased">
       <head>
@@ -54,7 +58,13 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col font-sans bg-surface text-on-surface antialiased selection:bg-[#9ce062] selection:text-[#071a1c]">
-        {children}
+        <AuthProvider
+          key={`${initialAuth.status}:${initialAuth.user?.id ?? "guest"}`}
+          initialStatus={initialAuth.status}
+          initialUser={initialAuth.user}
+        >
+          {children}
+        </AuthProvider>
       </body>
     </html>
   );

@@ -6,18 +6,25 @@ import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import { TripDetails, TripItem, ItineraryItem, DeleteTripDialog } from "@/components/trips";
 import { Destination } from "@/lib/recommendations/types";
+import { useAuth } from "@/components/auth/AuthContext";
 
 export default function TripDetailPage() {
   const params = useParams();
   const router = useRouter();
   const tripId = typeof params?.tripId === "string" ? params.tripId : "";
+  const {
+    isAuthenticated: ctxAuth,
+    user: ctxUser,
+    setAuthenticatedUser,
+    setUnauthenticated,
+  } = useAuth();
 
   const [trip, setTrip] = useState<TripItem | null>(null);
   const [itineraries, setItineraries] = useState<ItineraryItem[]>([]);
   const [destination, setDestination] = useState<Destination | undefined>(undefined);
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
-  const [currentUser, setCurrentUser] = useState<{ id: string; email: string; full_name?: string | null } | null>(null);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(ctxAuth);
+  const [currentUser, setCurrentUser] = useState<{ id: string; email: string; full_name?: string | null } | null>(ctxUser);
   const [errorStatus, setErrorStatus] = useState<number | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -43,10 +50,11 @@ export default function TripDetailPage() {
 
       try {
         // 1. Check user authentication
-        const authRes = await fetch("/api/auth/me");
+        const authRes = await fetch("/api/auth/me", { cache: "no-store" });
         if (authRes.status === 401) {
           setIsAuthenticated(false);
           setCurrentUser(null);
+          setUnauthenticated();
           setIsLoading(false);
           return;
         }
@@ -54,6 +62,7 @@ export default function TripDetailPage() {
         if (!authRes.ok) {
           setIsAuthenticated(false);
           setCurrentUser(null);
+          setUnauthenticated();
           setIsLoading(false);
           return;
         }
@@ -61,6 +70,9 @@ export default function TripDetailPage() {
         const authData = await authRes.json();
         setIsAuthenticated(true);
         setCurrentUser(authData?.user || null);
+        if (authData?.user) {
+          setAuthenticatedUser(authData.user);
+        }
 
         // 2. Fetch specific trip and its itineraries
         const [tripRes, itinRes, destsRes] = await Promise.all([
@@ -121,7 +133,7 @@ export default function TripDetailPage() {
     }
 
     fetchTripData();
-  }, [tripId]);
+  }, [tripId, setAuthenticatedUser, setUnauthenticated]);
 
   // Handle Delete Trip from Details page
   const handleConfirmDelete = async () => {

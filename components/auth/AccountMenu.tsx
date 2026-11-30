@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LogOut, Compass, Loader2, User } from "lucide-react";
+import { useAuth } from "@/components/auth/AuthContext";
 
 export interface AccountMenuProps {
   user: {
@@ -25,6 +26,7 @@ export default function AccountMenu({
   onOpenChange,
 }: AccountMenuProps) {
   const router = useRouter();
+  const { setUnauthenticated } = useAuth();
   const [internalOpen, setInternalOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -73,6 +75,7 @@ export default function AccountMenu({
 
       if (res.ok) {
         setIsOpen(false);
+        setUnauthenticated();
         if (onLogoutSuccess) {
           onLogoutSuccess();
         }

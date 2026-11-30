@@ -6,14 +6,21 @@ import Navbar from "@/components/Navbar";
 import { TripCard, TripItem, DeleteTripDialog, ItineraryItem } from "@/components/trips";
 import { Destination } from "@/lib/recommendations/types";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/components/auth/AuthContext";
 
 export default function MyTripsPage() {
+  const {
+    isAuthenticated: ctxAuth,
+    user: ctxUser,
+    setAuthenticatedUser,
+    setUnauthenticated,
+  } = useAuth();
   const [trips, setTrips] = useState<TripItem[]>([]);
   const [destinationsMap, setDestinationsMap] = useState<Record<string, Destination>>({});
   const [itinerariesMap, setItinerariesMap] = useState<Record<string, ItineraryItem[]>>({});
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
-  const [currentUser, setCurrentUser] = useState<{ id: string; email: string; full_name?: string | null } | null>(null);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(ctxAuth);
+  const [currentUser, setCurrentUser] = useState<{ id: string; email: string; full_name?: string | null } | null>(ctxUser);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Deletion state
@@ -29,10 +36,11 @@ export default function MyTripsPage() {
 
       try {
         // 1. Check authentication status
-        const authRes = await fetch("/api/auth/me");
+        const authRes = await fetch("/api/auth/me", { cache: "no-store" });
         if (authRes.status === 401) {
           setIsAuthenticated(false);
           setCurrentUser(null);
+          setUnauthenticated();
           setIsLoading(false);
           return;
         }
@@ -40,6 +48,7 @@ export default function MyTripsPage() {
         if (!authRes.ok) {
           setIsAuthenticated(false);
           setCurrentUser(null);
+          setUnauthenticated();
           setIsLoading(false);
           return;
         }
@@ -47,6 +56,9 @@ export default function MyTripsPage() {
         const authData = await authRes.json();
         setIsAuthenticated(true);
         setCurrentUser(authData?.user || null);
+        if (authData?.user) {
+          setAuthenticatedUser(authData.user);
+        }
 
         // 2. Fetch user's trips, itineraries, and public destination catalog in parallel
         const [tripsRes, destsRes, itinsRes] = await Promise.all([
@@ -93,7 +105,7 @@ export default function MyTripsPage() {
     }
 
     loadData();
-  }, []);
+  }, [setAuthenticatedUser, setUnauthenticated]);
 
   // Handle Delete Trip Confirmation
   const handleConfirmDelete = async () => {

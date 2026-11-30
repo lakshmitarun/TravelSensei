@@ -5,7 +5,7 @@ import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import TravelSenseiLogo from "@/components/TravelSenseiLogo";
 import { CuratedRecommendations } from "@/components/recommendations";
-import AccountMenu from "@/components/auth/AccountMenu";
+import { useAuth } from "@/components/auth/AuthContext";
 import { WorldMap } from "@/components/ui/WorldMap";
 import { Star, Sparkles, Edit3 } from "lucide-react";
 import { WebsiteReviewModal, type WebsiteReview } from "@/components/reviews";
@@ -82,12 +82,11 @@ const HERO_MAP_ROUTES = [
 
 export default function Home() {
   const [activeNav, setActiveNav] = useState("home");
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
-  const [currentUser, setCurrentUser] = useState<{
-    id: string;
-    email: string;
-    full_name?: string | null;
-  } | null>(null);
+  const {
+    isAuthenticated,
+    user: currentUser,
+    setUnauthenticated,
+  } = useAuth();
 
   // Real Website Reviews state
   const [reviews, setReviews] = useState<WebsiteReview[]>([]);
@@ -118,25 +117,6 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    async function checkAuth() {
-      try {
-        const res = await fetch("/api/auth/me", { cache: "no-store" });
-        if (res.ok) {
-          const data = await res.json();
-          if (data?.success && data?.user) {
-            setIsAuthenticated(true);
-            setCurrentUser(data.user);
-            return;
-          }
-        }
-        setIsAuthenticated(false);
-        setCurrentUser(null);
-      } catch {
-        setIsAuthenticated(false);
-        setCurrentUser(null);
-      }
-    }
-    checkAuth();
     const timer = setTimeout(() => {
       void fetchWebsiteReviews();
     }, 0);
@@ -151,10 +131,7 @@ export default function Home() {
         setActiveNav={setActiveNav}
         isAuthenticated={isAuthenticated}
         currentUser={currentUser}
-        onLogoutSuccess={() => {
-          setIsAuthenticated(false);
-          setCurrentUser(null);
-        }}
+        onLogoutSuccess={setUnauthenticated}
       />
 
       {/* MAIN CONTENT CONTAINER */}
