@@ -2,6 +2,18 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import {
+  Car,
+  Check,
+  Hotel,
+  Landmark,
+  MapPin,
+  Mountain,
+  Trees,
+  Utensils,
+  Waves,
+  type LucideIcon,
+} from "lucide-react";
 import { fetchJsonCached } from "@/lib/client/fetchCache";
 import { Destination } from "@/lib/recommendations/types";
 import { TripItem } from "./TripCard";
@@ -18,21 +30,101 @@ interface SmartSchedulesSectionProps {
   currentUser?: { id: string; email: string; full_name?: string | null } | null;
 }
 
-function getActivityIcon(title: string = "", time: string = ""): string {
+function getActivityLucideIcon(title: string = "", time: string = ""): LucideIcon {
   const text = `${title} ${time}`.toLowerCase();
+  if (
+    text.includes("hotel") ||
+    text.includes("check-in") ||
+    text.includes("check in") ||
+    text.includes("checkin") ||
+    text.includes("check-out") ||
+    text.includes("check out") ||
+    text.includes("checkout") ||
+    text.includes("resort") ||
+    text.includes("stay") ||
+    text.includes("lodge")
+  ) {
+    return Hotel;
+  }
+  if (
+    text.includes("drive") ||
+    text.includes("car") ||
+    text.includes("taxi") ||
+    text.includes("cab") ||
+    text.includes("uber") ||
+    text.includes("transfer") ||
+    text.includes("airport") ||
+    text.includes("flight") ||
+    text.includes("train") ||
+    text.includes("bus") ||
+    text.includes("metro") ||
+    text.includes("ferry") ||
+    text.includes("transit") ||
+    text.includes("commute") ||
+    text.includes("depart") ||
+    text.includes("arrival")
+  ) {
+    return Car;
+  }
   if (
     text.includes("breakfast") ||
     text.includes("lunch") ||
     text.includes("dinner") ||
+    text.includes("brunch") ||
     text.includes("food") ||
     text.includes("restaurant") ||
     text.includes("cafe") ||
     text.includes("coffee") ||
     text.includes("eat") ||
+    text.includes("dining") ||
     text.includes("biryani") ||
-    text.includes("cuisine")
+    text.includes("cuisine") ||
+    text.includes("bakery") ||
+    text.includes("snack")
   ) {
-    return "restaurant";
+    return Utensils;
+  }
+  if (
+    text.includes("beach") ||
+    text.includes("coast") ||
+    text.includes("shore") ||
+    text.includes("bay") ||
+    text.includes("ocean") ||
+    text.includes("sea") ||
+    text.includes("island")
+  ) {
+    return Waves;
+  }
+  if (
+    text.includes("hill") ||
+    text.includes("mountain") ||
+    text.includes("peak") ||
+    text.includes("summit") ||
+    text.includes("trek") ||
+    text.includes("ridge") ||
+    text.includes("viewpoint") ||
+    text.includes("ghat") ||
+    text.includes("valley") ||
+    text.includes("cliff") ||
+    text.includes("sunrise") ||
+    text.includes("sunset")
+  ) {
+    return Mountain;
+  }
+  if (
+    text.includes("park") ||
+    text.includes("garden") ||
+    text.includes("botanical") ||
+    text.includes("forest") ||
+    text.includes("nature") ||
+    text.includes("reserve") ||
+    text.includes("wildlife") ||
+    text.includes("lake") ||
+    text.includes("waterfall") ||
+    text.includes("hike") ||
+    text.includes("walk")
+  ) {
+    return Trees;
   }
   if (
     text.includes("museum") ||
@@ -41,29 +133,19 @@ function getActivityIcon(title: string = "", time: string = ""): string {
     text.includes("monument") ||
     text.includes("heritage") ||
     text.includes("fort") ||
+    text.includes("castle") ||
+    text.includes("ruin") ||
+    text.includes("historic") ||
+    text.includes("memorial") ||
+    text.includes("church") ||
+    text.includes("mosque") ||
+    text.includes("shrine") ||
     text.includes("tour") ||
     text.includes("sightseeing")
   ) {
-    return "attractions";
+    return Landmark;
   }
-  if (
-    text.includes("beach") ||
-    text.includes("lake") ||
-    text.includes("park") ||
-    text.includes("nature") ||
-    text.includes("sunset") ||
-    text.includes("hike") ||
-    text.includes("walk")
-  ) {
-    return "landscape";
-  }
-  if (text.includes("hotel") || text.includes("check-in") || text.includes("stay")) {
-    return "hotel";
-  }
-  if (text.includes("photo") || text.includes("camera") || text.includes("view")) {
-    return "photo_camera";
-  }
-  return "pin_drop";
+  return MapPin;
 }
 
 export default function SmartSchedulesSection({
@@ -419,7 +501,7 @@ export default function SmartSchedulesSection({
 
                   {/* Day Pills Bar */}
                   {sortedItineraries.length > 1 && (
-                    <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar scroll-smooth">
+                    <div className="w-full max-w-full min-w-0 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar scroll-smooth">
                       {sortedItineraries.map((it) => {
                         const sched = selectedTrip
                           ? getDaySchedule(selectedTrip.travel_date, it.day_number)
@@ -485,23 +567,26 @@ export default function SmartSchedulesSection({
                       <p className="text-xs text-[#071a1c]/60">Loading day schedule...</p>
                     </div>
                   ) : currentActivities.length > 0 ? (
-                    <div className="relative pl-6 space-y-3.5 before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-0.5 before:bg-[#edf2ea]">
+                    <div className="relative pl-10 space-y-3.5 before:absolute before:left-[15px] before:top-4 before:bottom-4 before:w-0.5 before:bg-[#edf2ea]">
                       {currentActivities.map((act, idx) => {
-                        const iconName = getActivityIcon(act.activity, act.time);
+                        const ActivityIcon = getActivityLucideIcon(act.activity, act.time);
                         const isDone = Boolean(act.completed);
 
                         return (
                           <div key={idx} className="relative flex items-start gap-3.5">
                             <div
-                              className={`absolute -left-[30px] w-6 h-6 rounded-full flex items-center justify-center text-[12px] shadow-sm transition-colors ${
+                              className={`absolute -left-10 top-2.5 w-8 h-8 rounded-full flex items-center justify-center shadow-sm shrink-0 overflow-hidden transition-colors ${
                                 isDone
                                   ? "bg-emerald-600 text-white"
                                   : "bg-[#0f4c47] text-white"
                               }`}
+                              aria-hidden="true"
                             >
-                              <span className="material-symbols-outlined text-[14px]">
-                                {isDone ? "check" : iconName}
-                              </span>
+                              {isDone ? (
+                                <Check className="w-[18px] h-[18px] shrink-0" strokeWidth={2} />
+                              ) : (
+                                <ActivityIcon className="w-[18px] h-[18px] shrink-0" strokeWidth={2} />
+                              )}
                             </div>
 
                             <div

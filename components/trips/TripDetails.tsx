@@ -1488,7 +1488,7 @@ export default function TripDetails({
               </div>
 
               {/* Scrollable Day Selector Strip - mobile safe, no overflow */}
-              <div className="w-full overflow-x-auto pb-2 pt-1 -mx-1 px-1 flex items-center gap-2.5 scroll-smooth no-scrollbar">
+              <div className="w-full max-w-full min-w-0 overflow-x-auto pb-2 pt-1 flex items-center gap-2.5 scroll-smooth no-scrollbar">
                 {allDayNumbers.map((dNum) => {
                   const scheduleInfo = getDaySchedule(trip.travel_date, dNum);
                   const itinForDay = currentItineraries.find((it) => it.day_number === dNum);

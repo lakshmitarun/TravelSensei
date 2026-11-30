@@ -49,7 +49,7 @@ export default function PlanningPage() {
       />
 
       {/* 2. MAIN CONTENT (Back to Home in separate row, followed by compact planner card) */}
-      <main className="w-full flex-1 bg-[#f7f9f4] py-4 sm:py-6 flex flex-col items-center relative overflow-hidden">
+      <main className="w-full flex-1 bg-[#f7f9f4] pt-24 sm:pt-28 pb-6 flex flex-col items-center relative overflow-hidden">
         {/* Subtle Ambient Decorative Gradients */}
         <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#9ce062]/5 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-[#145e57]/5 rounded-full blur-3xl pointer-events-none" />
