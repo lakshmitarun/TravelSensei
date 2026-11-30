@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { CuratedItem } from "@/lib/recommendations/curated";
+import { getCategoryLucideIcon } from "@/lib/attractions/categoryIcon";
 import AttractionPhoto from "@/components/attractions/AttractionPhoto";
 import RestaurantPhoto from "@/components/restaurants/RestaurantPhoto";
 
@@ -11,31 +12,6 @@ export interface CuratedRecommendationCardProps {
   className?: string;
 }
 
-function getSourceIcon(sourceType: "attraction" | "restaurant" | "event", categories: string[] = []): string {
-  if (sourceType === "restaurant") return "restaurant";
-  if (sourceType === "event") return "event";
-
-  const catStr = categories.join(" ").toLowerCase();
-  if (catStr.includes("museum")) return "museum";
-  if (catStr.includes("castle") || catStr.includes("fort")) return "fort";
-  if (catStr.includes("ruin") || catStr.includes("historic")) return "history_edu";
-  if (catStr.includes("monument") || catStr.includes("memorial")) return "account_balance";
-  if (catStr.includes("art")) return "palette";
-  if (catStr.includes("park") || catStr.includes("garden")) return "park";
-  if (catStr.includes("worship") || catStr.includes("temple") || catStr.includes("church")) return "temple_hindu";
-  return "tour";
-}
-
-function getBadgeColor(sourceType: "attraction" | "restaurant" | "event", categories: string[] = []): string {
-  if (sourceType === "restaurant") return "text-secondary font-semibold";
-  if (sourceType === "event") return "text-tertiary font-semibold";
-  const catStr = categories.join(" ").toLowerCase();
-  if (catStr.includes("historic") || catStr.includes("monument") || catStr.includes("fort") || catStr.includes("ruin")) {
-    return "text-primary font-semibold";
-  }
-  return "text-primary font-semibold";
-}
-
 export default function CuratedRecommendationCard({
   item,
   onSelect,
@@ -43,8 +19,10 @@ export default function CuratedRecommendationCard({
 }: CuratedRecommendationCardProps) {
   const [imageError, setImageError] = useState(false);
   const cardElementId = `curated-card-${item.id}`;
-  const iconName = getSourceIcon(item.sourceType, item.categoryBadges);
-  const badgeColorClass = getBadgeColor(item.sourceType, item.categoryBadges);
+  const { Icon: CategoryIcon } = getCategoryLucideIcon(
+    item.categoryBadges,
+    item.sourceType
+  );
 
   const handleClick = () => {
     if (onSelect) {
@@ -69,7 +47,7 @@ export default function CuratedRecommendationCard({
       tabIndex={0}
       role="button"
       aria-label={`${item.title} - ${item.subtitle}`}
-      className={`bg-white rounded-2xl p-3.5 sm:p-4 flex gap-3.5 sm:gap-4 items-start hover:shadow-lg hover:border-[#0f4c47]/30 border border-[#071a1c]/10 transition-all duration-300 cursor-pointer group text-left ${className}`}
+      className={`bg-white rounded-2xl p-3.5 sm:p-4 flex gap-3.5 sm:gap-4 items-start min-w-0 max-w-full hover:shadow-lg hover:border-[#0f4c47]/30 border border-[#071a1c]/10 transition-all duration-300 cursor-pointer group text-left ${className}`}
     >
       {/* Photo Container */}
       <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden shrink-0 bg-[#f7f9f4] flex items-center justify-center border border-[#071a1c]/10">
@@ -93,17 +71,16 @@ export default function CuratedRecommendationCard({
           />
         ) : (
           <div className="w-full h-full bg-[#f7f9f4] flex items-center justify-center text-[#071a1c]/50">
-            <span className="material-symbols-outlined text-[26px]">
-              {iconName}
-            </span>
+            <CategoryIcon className="w-6 h-6 shrink-0" strokeWidth={1.75} aria-hidden="true" />
           </div>
         )}
 
-        {/* Small source icon pill */}
-        <span className="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-[#071a1c] flex items-center justify-center text-[#9ce062] shadow-xs">
-          <span className="material-symbols-outlined text-[11px]">
-            {iconName}
-          </span>
+        {/* Category icon badge */}
+        <span
+          className="absolute bottom-1 right-1 w-[30px] h-[30px] rounded-full bg-[#071a1c]/95 border border-white/15 flex items-center justify-center text-[#9ce062] shadow-md shrink-0 overflow-hidden pointer-events-none"
+          aria-hidden="true"
+        >
+          <CategoryIcon className="w-4 h-4 shrink-0" strokeWidth={2} />
         </span>
       </div>
 

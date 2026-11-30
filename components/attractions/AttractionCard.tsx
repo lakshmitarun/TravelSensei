@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { AttractionItem } from "@/lib/attractions/types";
+import { getCategoryLucideIcon } from "@/lib/attractions/categoryIcon";
 import AttractionPhoto from "./AttractionPhoto";
 
 export interface AttractionCardProps {
@@ -32,22 +33,6 @@ export function formatCategoryBadge(category: string): string {
     .replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
-/**
- * Picks an appropriate Material Symbols icon based on attraction categories
- */
-function getCategoryIcon(categories: string[] = []): string {
-  const catString = categories.join(" ").toLowerCase();
-  if (catString.includes("museum")) return "museum";
-  if (catString.includes("castle")) return "fort";
-  if (catString.includes("ruin")) return "history_edu";
-  if (catString.includes("memorial") || catString.includes("monument")) return "account_balance";
-  if (catString.includes("viewpoint")) return "visibility";
-  if (catString.includes("park") || catString.includes("garden")) return "park";
-  if (catString.includes("artwork")) return "palette";
-  if (catString.includes("sights")) return "tour";
-  return "attractions";
-}
-
 export default function AttractionCard({
   attraction,
   onSelect,
@@ -56,7 +41,7 @@ export default function AttractionCard({
   const [loadedPhotoUrl, setLoadedPhotoUrl] = useState<string | null>(null);
   const cardElementId = `attraction-card-${attraction.id.replace(/[/:]/g, "-")}`;
   const formattedDistance = formatAttractionDistance(attraction.distance);
-  const iconName = getCategoryIcon(attraction.categories);
+  const { Icon: CategoryIcon } = getCategoryLucideIcon(attraction.categories);
 
   // Address and location formatting
   const displayAddress = attraction.formattedAddress || attraction.formatted || null;
@@ -120,7 +105,7 @@ export default function AttractionCard({
           {/* Header icon row & View Details */}
           <div className="flex items-center justify-between gap-3">
             <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-white transition-colors duration-200">
-              <span className="material-symbols-outlined text-[18px]">{iconName}</span>
+              <CategoryIcon className="w-4 h-4 shrink-0" strokeWidth={2} aria-hidden="true" />
             </div>
 
             {onSelect && (

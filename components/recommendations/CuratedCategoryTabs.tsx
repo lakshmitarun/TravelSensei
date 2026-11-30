@@ -33,7 +33,7 @@ export default function CuratedCategoryTabs({
     <div
       role="tablist"
       aria-label="Filter curated recommendations by category"
-      className={`flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none ${className}`}
+      className={`w-full max-w-full min-w-0 flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none ${className}`}
     >
       {tabs.map((tab) => {
         const isActive = activeCategory === tab.id;
@@ -47,7 +47,7 @@ export default function CuratedCategoryTabs({
             aria-selected={isActive}
             aria-controls="curated-recommendations-list"
             onClick={() => onSelectCategory(tab.id)}
-            className={`px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#071a1c] ${
+            className={`shrink-0 px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#071a1c] ${
               isActive
                 ? "bg-[#071a1c] text-[#9ce062] shadow-sm scale-[1.02]"
                 : "bg-[#f7f9f4] text-[#071a1c]/80 hover:bg-[#071a1c]/10 hover:text-[#071a1c] border border-[#071a1c]/10"
