@@ -24,7 +24,7 @@ export default function PlanningPage() {
         <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#9ce062]/5 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-[#145e57]/5 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="w-full max-w-[620px] mx-auto px-3 sm:px-4 flex flex-col gap-2.5 relative z-10">
+        <div className="w-full max-w-[700px] mx-auto px-3 sm:px-4 flex flex-col gap-2.5 relative z-10">
           {/* Back to Home row - separate from header */}
           <div className="flex items-center">
             <Link

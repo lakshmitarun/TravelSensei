@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { Square, SquareCheck } from "lucide-react";
 import TripPhoto from "./TripPhoto";
 
 export interface ActivityItem {
@@ -242,19 +243,18 @@ export default function ItineraryDay({
                         type="button"
                         onClick={() => onToggleActivity(idx)}
                         disabled={isUpdating}
+                        aria-pressed={isCompleted}
                         className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                           isCompleted
                             ? "bg-emerald-100 hover:bg-emerald-200 text-emerald-800"
                             : "bg-white hover:bg-slate-100 text-[#071a1c] border border-slate-200 hover:border-[#0f4c47]"
                         }`}
                       >
-                        <span
-                          className={`material-symbols-outlined text-[16px] ${
-                            isCompleted ? "text-emerald-700" : "text-slate-400"
-                          }`}
-                        >
-                          {isCompleted ? "check_box" : "check_box_outline_blank"}
-                        </span>
+                        {isCompleted ? (
+                          <SquareCheck className="w-4 h-4 shrink-0 text-emerald-700" strokeWidth={2} aria-hidden="true" />
+                        ) : (
+                          <Square className="w-4 h-4 shrink-0 text-slate-400" strokeWidth={2} aria-hidden="true" />
+                        )}
                         <span>{isCompleted ? "Completed" : "Mark Complete"}</span>
                       </button>
 

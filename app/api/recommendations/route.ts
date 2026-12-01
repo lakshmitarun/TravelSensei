@@ -44,7 +44,7 @@ export async function POST(request: Request) {
       }
     }
 
-    const { budget, travel_style, duration, season } = body;
+    const { budget, travel_style, travel_styles, interests, duration, season, adults, children } = body;
 
     if (budget !== undefined) {
       if (typeof budget !== "number" || isNaN(budget) || budget <= 0) {
@@ -69,6 +69,14 @@ export async function POST(request: Request) {
         );
       }
     }
+
+    const cleanTravelStyles = Array.isArray(travel_styles)
+      ? travel_styles.filter((s): s is string => typeof s === "string" && s.trim().length > 0).map((s) => s.trim()).slice(0, 12)
+      : undefined;
+
+    const cleanInterests = Array.isArray(interests)
+      ? interests.filter((s): s is string => typeof s === "string" && s.trim().length > 0).map((s) => s.trim()).slice(0, 20)
+      : undefined;
 
     if (duration !== undefined) {
       if (typeof duration !== "number" || !Number.isInteger(duration) || duration < 1 || duration > 30) {
@@ -119,6 +127,8 @@ export async function POST(request: Request) {
     const effectiveTravelStyle =
       travel_style !== undefined
         ? (travel_style as string).trim()
+        : cleanTravelStyles && cleanTravelStyles.length > 0
+        ? cleanTravelStyles.join(", ")
         : savedPrefs?.travel_style ?? null;
 
     const effectiveDuration =
@@ -189,17 +199,25 @@ export async function POST(request: Request) {
     try {
       recommendations = generateHybridRecommendations(cleanDestinations, {
         travel_style: effectiveTravelStyle,
+        travel_styles: cleanTravelStyles,
+        interests: cleanInterests,
         budget: effectiveBudget,
         duration: effectiveDuration,
         season: effectiveSeason,
+        adults: typeof adults === "number" ? adults : null,
+        children: typeof children === "number" ? children : null,
       });
     } catch (err) {
       console.warn("Hybrid recommendation fallback to deterministic scorer:", err);
       recommendations = generateRecommendations(cleanDestinations, {
         travel_style: effectiveTravelStyle,
+        travel_styles: cleanTravelStyles,
+        interests: cleanInterests,
         budget: effectiveBudget,
         duration: effectiveDuration,
         season: effectiveSeason,
+        adults: typeof adults === "number" ? adults : null,
+        children: typeof children === "number" ? children : null,
       });
     }
 

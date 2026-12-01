@@ -92,9 +92,13 @@ export default function TravelPlanner() {
         } else if (response.status === 400) {
           setApiError(data.message || "Please check your trip details and try again.");
         } else if (response.status === 404) {
-          setApiError("The selected destination could not be found.");
+          setApiError(data?.message || "The selected destination could not be found.");
+        } else if (response.status === 429) {
+          setApiError(data?.message || "Too many requests. Please wait a moment and try again.");
+        } else if (response.status === 504) {
+          setApiError(data?.message || "AI travel planning timed out. Please try again.");
         } else if (response.status === 502 || response.status === 503) {
-          setApiError("AI travel planning service is temporarily unavailable. Please try again.");
+          setApiError(data?.message || "AI travel planning service is temporarily unavailable. Please try again.");
         } else {
           setApiError(data.message || "Something went wrong while creating your trip.");
         }

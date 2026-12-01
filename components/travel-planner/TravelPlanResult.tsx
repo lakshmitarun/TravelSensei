@@ -71,6 +71,7 @@ export default function TravelPlanResult({ data, onReset }: TravelPlanResultProp
             )}
             <Link
               href="/my-trips"
+              prefetch={false}
               className="bg-white hover:bg-white/90 text-[#071a1c] font-bold text-sm rounded-xl px-5 py-2.5 transition-all flex items-center gap-2 shadow-md"
             >
               <span className="material-symbols-outlined text-[18px]">luggage</span>
@@ -88,23 +89,33 @@ export default function TravelPlanResult({ data, onReset }: TravelPlanResultProp
         </div>
 
         {/* Quick Details Bar */}
-        <div className="mt-8 pt-6 border-t border-white/15 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs sm:text-sm text-white/90">
+        <div className="mt-8 pt-6 border-t border-white/15 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 text-xs sm:text-sm text-white/90">
           <div>
-            <span className="text-[#9ce062] block text-[10px] uppercase tracking-wider font-extrabold">Travel Date</span>
-            <span className="font-bold text-white text-sm sm:text-base">{trip?.travel_date || "Upcoming"}</span>
+            <span className="text-[#9ce062] block text-[10px] uppercase tracking-wider font-extrabold">Dates</span>
+            <span className="font-bold text-white text-sm sm:text-base">
+              {trip?.travel_date ? `${trip.travel_date}${trip.end_date ? ` → ${trip.end_date}` : ""}` : "Upcoming"}
+            </span>
           </div>
           <div>
             <span className="text-[#9ce062] block text-[10px] uppercase tracking-wider font-extrabold">Duration</span>
             <span className="font-bold text-white text-sm sm:text-base">{travel_plan.days.length} Days</span>
           </div>
           <div>
-            <span className="text-[#9ce062] block text-[10px] uppercase tracking-wider font-extrabold">Target Budget</span>
+            <span className="text-[#9ce062] block text-[10px] uppercase tracking-wider font-extrabold">Travelers</span>
+            <span className="font-bold text-white text-sm sm:text-base">
+              {trip?.total_travelers
+                ? `${trip.total_travelers} (${trip.adults ?? 1}A${trip.children ? `, ${trip.children}C` : ""})`
+                : "1 Adult"}
+            </span>
+          </div>
+          <div>
+            <span className="text-[#9ce062] block text-[10px] uppercase tracking-wider font-extrabold">Total Group Budget</span>
             <span className="font-bold text-white text-sm sm:text-base">
               {trip?.budget ? `₹${trip.budget.toLocaleString("en-IN")}` : "Flexible"}
             </span>
           </div>
           <div>
-            <span className="text-[#9ce062] block text-[10px] uppercase tracking-wider font-extrabold">Style</span>
+            <span className="text-[#9ce062] block text-[10px] uppercase tracking-wider font-extrabold">Styles</span>
             <span className="font-bold text-white text-sm sm:text-base capitalize">{trip?.travel_style || "Personalized"}</span>
           </div>
         </div>
@@ -237,7 +248,126 @@ export default function TravelPlanResult({ data, onReset }: TravelPlanResultProp
         </div>
       </div>
 
-      {/* 4. BUDGET NOTES & TRAVEL TIPS */}
+      {/* 4. JOURNEY, FEASIBILITY WARNINGS & RECONCILED BUDGET */}
+      {travel_plan.journey_summary?.has_departure_city && (
+        <div className="bg-white rounded-3xl p-6 shadow-md border border-[#071a1c]/10 flex flex-col gap-3">
+          <h4 className="font-bold text-base text-[#071a1c]">Journey &amp; Transit Timeline</h4>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div className="p-3 rounded-xl bg-[#f7f9f4] border border-[#071a1c]/10">
+              <span className="block text-[10px] uppercase font-bold text-[#071a1c]/60">Departure</span>
+              <span className="font-bold text-[#071a1c]">{travel_plan.journey_summary.departure_city} ({travel_plan.journey_summary.departure_date})</span>
+            </div>
+            <div className="p-3 rounded-xl bg-[#f7f9f4] border border-[#071a1c]/10">
+              <span className="block text-[10px] uppercase font-bold text-[#071a1c]/60">Est. Arrival</span>
+              <span className="font-bold text-[#071a1c]">{travel_plan.journey_summary.destination_arrival_date}</span>
+            </div>
+            <div className="p-3 rounded-xl bg-[#f7f9f4] border border-[#071a1c]/10">
+              <span className="block text-[10px] uppercase font-bold text-[#071a1c]/60">Return Arrival</span>
+              <span className="font-bold text-[#071a1c]">{travel_plan.journey_summary.expected_return_arrival_date}</span>
+            </div>
+            <div className="p-3 rounded-xl bg-[#f7f9f4] border border-[#071a1c]/10">
+              <span className="block text-[10px] uppercase font-bold text-[#071a1c]/60">Est. Transit Mode</span>
+              <span className="font-bold text-[#071a1c]">{travel_plan.journey_summary.recommended_transport_mode}</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {travel_plan.feasibility_warnings && travel_plan.feasibility_warnings.length > 0 && (
+        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm flex flex-col gap-1.5">
+          <strong className="font-bold">Travel Feasibility &amp; Schedule Notes:</strong>
+          {travel_plan.feasibility_warnings.map((w, idx) => (
+            <div key={idx}>• {w}</div>
+          ))}
+        </div>
+      )}
+
+      {travel_plan.budget_warning && (
+        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm">
+          <strong className="font-bold">Budget Guidance: </strong>
+          {travel_plan.budget_warning}
+        </div>
+      )}
+
+      {travel_plan.reconciled_budget ? (
+        <div className="bg-white rounded-3xl p-6 shadow-md border border-[#071a1c]/10 flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h4 className="font-bold text-base text-[#071a1c]">Reconciled Group Budget Breakdown (INR)</h4>
+            <span
+              className={`px-3 py-1 rounded-full text-xs font-extrabold ${
+                travel_plan.reconciled_budget.has_missing_prices
+                  ? "bg-amber-100 text-amber-900"
+                  : travel_plan.reconciled_budget.is_within_budget
+                  ? "bg-emerald-100 text-emerald-900"
+                  : "bg-rose-100 text-rose-900"
+              }`}
+            >
+              {travel_plan.reconciled_budget.has_missing_prices
+                ? "Incomplete Estimates"
+                : travel_plan.reconciled_budget.is_within_budget
+                ? `Remaining: ₹${travel_plan.reconciled_budget.remaining_or_overspend_inr.toLocaleString("en-IN")}`
+                : `Est. Overspend: ₹${Math.abs(travel_plan.reconciled_budget.remaining_or_overspend_inr).toLocaleString("en-IN")}`}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div className="p-3 rounded-xl bg-[#f7f9f4] border border-[#071a1c]/10">
+              <span className="block text-[10px] uppercase font-bold text-[#071a1c]/60">Group Budget</span>
+              <span className="font-extrabold text-[#071a1c]">₹{travel_plan.reconciled_budget.user_total_budget_inr.toLocaleString("en-IN")}</span>
+            </div>
+            <div className="p-3 rounded-xl bg-[#f7f9f4] border border-[#071a1c]/10">
+              <span className="block text-[10px] uppercase font-bold text-[#071a1c]/60">Total Estimated</span>
+              <span className="font-extrabold text-[#071a1c]">₹{travel_plan.reconciled_budget.total_estimated_inr.toLocaleString("en-IN")}</span>
+            </div>
+            <div className="p-3 rounded-xl bg-[#f7f9f4] border border-[#071a1c]/10">
+              <span className="block text-[10px] uppercase font-bold text-[#071a1c]/60">Est. / Traveler</span>
+              <span className="font-extrabold text-[#071a1c]">₹{travel_plan.reconciled_budget.estimated_per_traveler_inr.toLocaleString("en-IN")}</span>
+            </div>
+            <div className="p-3 rounded-xl bg-[#f7f9f4] border border-[#071a1c]/10">
+              <span className="block text-[10px] uppercase font-bold text-[#071a1c]/60">Est. / Person / Day</span>
+              <span className="font-extrabold text-[#0f4c47]">₹{travel_plan.reconciled_budget.estimated_per_traveler_per_day_inr.toLocaleString("en-IN")}</span>
+            </div>
+          </div>
+
+          {travel_plan.reconciled_budget.items.length > 0 && (
+            <div className="divide-y divide-[#071a1c]/10 border border-[#071a1c]/10 rounded-2xl overflow-hidden text-xs">
+              {travel_plan.reconciled_budget.items.map((item, idx) => (
+                <div key={idx} className="p-3 flex flex-wrap items-center justify-between gap-2 bg-[#f7f9f4]/50">
+                  <div className="flex flex-col">
+                    <span className="font-bold text-[#071a1c]">{item.label}</span>
+                    <span className="text-[11px] text-[#071a1c]/60">
+                      {item.sharing_mode === "shared" ? "Shared" : "Per person"} • {item.travelers_or_rooms} × {item.nights_or_days} day/night(s)
+                      {item.unit_cost_inr !== null ? ` @ Est. ₹${item.unit_cost_inr.toLocaleString("en-IN")}` : ""}
+                    </span>
+                  </div>
+                  <span className="font-extrabold text-[#071a1c]">
+                    {item.estimated_total_inr !== null ? `Est. ₹${item.estimated_total_inr.toLocaleString("en-IN")}` : "Estimate needed"}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <p className="text-[11px] text-[#071a1c]/60 italic">{travel_plan.reconciled_budget.disclaimer}</p>
+        </div>
+      ) : null}
+
+      {travel_plan.budget_breakdown && (
+        <div className="bg-white rounded-3xl p-6 shadow-md border border-[#071a1c]/10 flex flex-col gap-3">
+          <h4 className="font-bold text-base text-[#071a1c]">Estimated Group Cost Breakdown (INR)</h4>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
+            {Object.entries(travel_plan.budget_breakdown).map(([k, v]) =>
+              v ? (
+                <div key={k} className="p-3 rounded-xl bg-[#f7f9f4] border border-[#071a1c]/10">
+                  <span className="block text-[10px] uppercase font-bold text-[#071a1c]/60">{k.replace(/_/g, " ")}</span>
+                  <span className="font-bold text-[#071a1c] mt-0.5 block">{v}</span>
+                </div>
+              ) : null
+            )}
+          </div>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Budget Notes */}
         <div className="bg-white rounded-3xl p-6 shadow-md border border-[#071a1c]/10 flex flex-col gap-3">
@@ -292,6 +422,7 @@ export default function TravelPlanResult({ data, onReset }: TravelPlanResultProp
         <div className="flex items-center gap-3">
           <Link
             href="/my-trips"
+            prefetch={false}
             className="bg-[#f7f9f4] hover:bg-[#071a1c]/10 text-[#071a1c] font-semibold text-sm px-5 py-2.5 rounded-xl border border-[#071a1c]/15 transition-all flex items-center gap-2"
           >
             <span className="material-symbols-outlined text-[18px]">luggage</span>

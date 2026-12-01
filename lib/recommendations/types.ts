@@ -30,9 +30,13 @@ export interface Destination {
 
 export interface RecommendationPreferences {
   travel_style?: string | null;
+  travel_styles?: string[] | null;
+  interests?: string[] | null;
   budget?: number | null;
   duration?: number | null;
   season?: string | null;
+  adults?: number | null;
+  children?: number | null;
 }
 
 export interface ScoredDestination {

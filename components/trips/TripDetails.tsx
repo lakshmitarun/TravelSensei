@@ -1452,6 +1452,104 @@ export default function TripDetails({
           </div>
         )}
 
+        {/* Saved Trip Planning Metadata (Journey, Travelers & Reconciled Budget) */}
+        {(() => {
+          const dayOneMeta = currentItineraries.find((it) => it.day_number === 1)?.schedule_data?.trip_meta as
+            | {
+                departure_city?: string | null;
+                total_travelers?: number;
+                adults?: number;
+                children?: number;
+                interests?: string[];
+                journey_summary?: {
+                  has_departure_city?: boolean;
+                  departure_city?: string | null;
+                  departure_date?: string;
+                  destination_arrival_date?: string;
+                  expected_return_arrival_date?: string;
+                  recommended_transport_mode?: string;
+                };
+                reconciled_budget?: {
+                  user_total_budget_inr: number;
+                  total_estimated_inr: number;
+                  remaining_or_overspend_inr: number;
+                  is_within_budget: boolean;
+                  has_missing_prices: boolean;
+                  disclaimer?: string;
+                };
+                feasibility_warnings?: string[];
+              }
+            | undefined;
+          if (!dayOneMeta) return null;
+          return (
+            <div className="bg-white rounded-2xl p-5 border border-[#071a1c]/10 shadow-xs flex flex-col gap-3 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-bold text-sm text-[#071a1c]">
+                  Trip Summary &amp; Reconciled Budget
+                </span>
+                {dayOneMeta.total_travelers && (
+                  <span className="px-2.5 py-1 rounded-full bg-[#f7f9f4] border border-[#071a1c]/10 font-bold text-[#071a1c]">
+                    {dayOneMeta.total_travelers} Traveler(s) ({dayOneMeta.adults ?? 1} Adult{dayOneMeta.children ? `, ${dayOneMeta.children} Child` : ""})
+                  </span>
+                )}
+              </div>
+
+              {dayOneMeta.journey_summary?.has_departure_city && (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div className="p-2.5 rounded-xl bg-[#f7f9f4] border border-[#071a1c]/10">
+                    <span className="block text-[10px] uppercase font-bold text-[#071a1c]/60">Departure</span>
+                    <span className="font-bold text-[#071a1c]">
+                      {dayOneMeta.journey_summary.departure_city} ({dayOneMeta.journey_summary.departure_date})
+                    </span>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-[#f7f9f4] border border-[#071a1c]/10">
+                    <span className="block text-[10px] uppercase font-bold text-[#071a1c]/60">Est. Arrival → Return</span>
+                    <span className="font-bold text-[#071a1c]">
+                      {dayOneMeta.journey_summary.destination_arrival_date} → {dayOneMeta.journey_summary.expected_return_arrival_date}
+                    </span>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-[#f7f9f4] border border-[#071a1c]/10">
+                    <span className="block text-[10px] uppercase font-bold text-[#071a1c]/60">Transit Mode (Est.)</span>
+                    <span className="font-bold text-[#071a1c]">
+                      {dayOneMeta.journey_summary.recommended_transport_mode}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {dayOneMeta.reconciled_budget && (
+                <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-[#f7f9f4] border border-[#071a1c]/10">
+                  <span>
+                    Group Budget: <strong>₹{dayOneMeta.reconciled_budget.user_total_budget_inr.toLocaleString("en-IN")}</strong> • Est. Total: <strong>₹{dayOneMeta.reconciled_budget.total_estimated_inr.toLocaleString("en-IN")}</strong>
+                  </span>
+                  <span
+                    className={`font-extrabold ${
+                      dayOneMeta.reconciled_budget.has_missing_prices
+                        ? "text-amber-700"
+                        : dayOneMeta.reconciled_budget.is_within_budget
+                        ? "text-emerald-700"
+                        : "text-rose-700"
+                    }`}
+                  >
+                    {dayOneMeta.reconciled_budget.has_missing_prices
+                      ? "Incomplete Estimates"
+                      : dayOneMeta.reconciled_budget.is_within_budget
+                      ? `Remaining: ₹${dayOneMeta.reconciled_budget.remaining_or_overspend_inr.toLocaleString("en-IN")}`
+                      : `Est. Overspend: ₹${Math.abs(dayOneMeta.reconciled_budget.remaining_or_overspend_inr).toLocaleString("en-IN")}`}
+                  </span>
+                </div>
+              )}
+
+              {Array.isArray(dayOneMeta.feasibility_warnings) && dayOneMeta.feasibility_warnings.length > 0 && (
+                <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
+                  <strong>Schedule &amp; Feasibility Notes:</strong>{" "}
+                  {dayOneMeta.feasibility_warnings.join(" ")}
+                </div>
+              )}
+            </div>
+          );
+        })()}
+
         {sortedItineraries.length > 0 ? (
           <div className="flex flex-col gap-6">
             {/* DAY SELECTOR / TIMELINE TABS */}

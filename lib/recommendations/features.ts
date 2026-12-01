@@ -413,15 +413,23 @@ export function encodeUserPreferencesVector(preferences: RecommendationPreferenc
   const vector = new Array<number>(FEATURE_DIMENSIONS).fill(0);
 
   // 1. Travel Style (Multi-hot from preferences, indexes 0..14)
+  const combinedStyleInputs: string[] = [];
   if (preferences.travel_style) {
-    // Handle comma-separated or single style
-    const rawStyles = preferences.travel_style
-      .split(/[,;/]/)
-      .map((s) => normalizeCategorical(s))
-      .filter(Boolean);
-
-    for (const raw of rawStyles) {
-      const canonical = TRAVEL_STYLE_SYNONYMS[raw] || raw;
+    combinedStyleInputs.push(...preferences.travel_style.split(/[,;/]/));
+  }
+  if (Array.isArray(preferences.travel_styles)) {
+    combinedStyleInputs.push(...preferences.travel_styles);
+  }
+  const extraStyleAliases: Record<string, string[]> = {
+    family: ["relaxation", "culture"],
+    romantic: ["relaxation"],
+    wellness: ["relaxation", "nature"],
+  };
+  for (const rawInput of combinedStyleInputs) {
+    const raw = normalizeCategorical(rawInput);
+    if (!raw) continue;
+    const mapped = extraStyleAliases[raw] || [TRAVEL_STYLE_SYNONYMS[raw] || raw];
+    for (const canonical of mapped) {
       const idx = VOCABULARY_TRAVEL_STYLES.indexOf(canonical as (typeof VOCABULARY_TRAVEL_STYLES)[number]);
       if (idx !== -1) {
         vector[idx] = 1;
@@ -430,7 +438,15 @@ export function encodeUserPreferencesVector(preferences: RecommendationPreferenc
   }
 
   // 2. Budget Level (One-hot from numeric budget or tier, indexes 15..17)
-  const budgetTier = resolveBudgetLevel(preferences.budget);
+  const travelerCount =
+    typeof preferences.adults === "number" || typeof preferences.children === "number"
+      ? Math.max(1, (preferences.adults || 1) + (preferences.children || 0))
+      : 1;
+  const perTravelerBudget =
+    typeof preferences.budget === "number" && preferences.budget > 0
+      ? Math.round(preferences.budget / travelerCount)
+      : preferences.budget;
+  const budgetTier = resolveBudgetLevel(perTravelerBudget);
   if (budgetTier) {
     const bIdx = VOCABULARY_BUDGET_LEVELS.indexOf(budgetTier);
     if (bIdx !== -1) {
@@ -438,19 +454,65 @@ export function encodeUserPreferencesVector(preferences: RecommendationPreferenc
     }
   }
 
-  // 3. Destination Type (if preference specifies or inferred, indexes 18..27)
-  // For standard preferences where type is not explicitly provided, it remains 0 (or can be extended).
+  // 3 & 4. Destination Types (18..27) and Activities (28..42) from personalized interests
+  if (Array.isArray(preferences.interests) && preferences.interests.length > 0) {
+    const interestToActivity: Record<string, string[]> = {
+      beaches: ["beach_relaxation"],
+      mountains: ["hiking_trekking", "photography_viewpoints"],
+      "local food": ["dining_food"],
+      sightseeing: ["city_tour", "fort_palace_visit"],
+      "historical places": ["fort_palace_visit", "museum_art"],
+      temples: ["spiritual_temple"],
+      wildlife: ["safari_wildlife"],
+      photography: ["photography_viewpoints"],
+      shopping: ["nightlife_shopping"],
+      nightlife: ["nightlife_shopping"],
+      museums: ["museum_art"],
+      "water sports": ["water_sports", "beach_relaxation"],
+      trekking: ["hiking_trekking"],
+      festivals: ["cultural_events"],
+      nature: ["nature_walk"],
+      "local culture": ["cultural_events", "city_tour"],
+    };
+    const interestToType: Record<string, string> = {
+      beaches: "beach",
+      mountains: "mountain",
+      "historical places": "heritage",
+      temples: "spiritual",
+      wildlife: "wildlife",
+      nature: "nature",
+    };
 
-  // 4. Activities (Multi-hot, indexes 28..42)
-  // User preferences can have zero explicit activities initially; preserved for future expansion.
+    for (const rawInterest of preferences.interests) {
+      const key = rawInterest.trim().toLowerCase();
+      const actKeys = interestToActivity[key] || [];
+      for (const actKey of actKeys) {
+        const aIdx = VOCABULARY_ACTIVITIES.indexOf(actKey as (typeof VOCABULARY_ACTIVITIES)[number]);
+        if (aIdx !== -1) {
+          vector[28 + aIdx] = 1;
+        }
+      }
+      const dType = interestToType[key];
+      if (dType) {
+        const tIdx = VOCABULARY_DESTINATION_TYPES.indexOf(dType as (typeof VOCABULARY_DESTINATION_TYPES)[number]);
+        if (tIdx !== -1) {
+          vector[18 + tIdx] = 1;
+        }
+      }
+    }
+  }
 
   // 5. Best Season (One-hot / Multi-hot from preferences.season, indexes 43..46)
-  if (preferences.season) {
+  if (preferences.season && normalizeCategorical(preferences.season) !== "auto") {
     const rawSeason = normalizeCategorical(preferences.season);
     if (rawSeason.includes("all year") || rawSeason.includes("all_year") || rawSeason.includes("any")) {
       for (let sIdx = 0; sIdx < VOCABULARY_BEST_SEASONS.length; sIdx++) {
         vector[43 + sIdx] = 1;
       }
+    } else if (rawSeason === "monsoon") {
+      // Compatibility mapping into the 4-season vector without altering dimensions
+      vector[43 + VOCABULARY_BEST_SEASONS.indexOf("summer")] = 1;
+      vector[43 + VOCABULARY_BEST_SEASONS.indexOf("autumn")] = 1;
     } else {
       let sCanonical = rawSeason;
       if (rawSeason === "fall") sCanonical = "autumn";

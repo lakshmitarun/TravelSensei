@@ -7,6 +7,30 @@ import {
   CustomDestinationError,
 } from "@/lib/destinations/custom";
 import { checkRateLimit, rateLimitResponse } from "@/lib/security/rateLimit";
+import {
+  MAX_ADULTS,
+  MAX_BUDGET_INR,
+  MAX_CHILDREN,
+  MAX_DURATION_DAYS,
+  MAX_TOTAL_TRAVELERS,
+  MIN_ADULTS,
+  MIN_BUDGET_INR,
+  MIN_CHILDREN,
+  MIN_DURATION_DAYS,
+  calculateBudgetBreakdown,
+  calculateInclusiveTripDates,
+  detectSuggestedSeason,
+  isPastDateStr,
+  sanitizeAdditionalPreferences,
+} from "@/lib/travel-planner/utils";
+import {
+  computeJourneyContext,
+  extractPreferenceSignals,
+  neutralizePromptInjection,
+  reconcileBudgetBreakdown,
+  reconcileDailyScheduleDates,
+  validateItineraryFeasibility,
+} from "@/lib/ai/feasibility";
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
@@ -161,14 +185,29 @@ export async function POST(request: Request) {
       );
     }
 
-    // Optional duration validation
+    if (isPastDateStr(cleanTravelDate)) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Start date cannot be in the past. Please choose today or a future date.",
+        },
+        { status: 400 }
+      );
+    }
+
+    // Optional duration validation (1-14 days)
     let reqDuration: number | undefined;
     if (body.duration !== undefined && body.duration !== null) {
-      if (typeof body.duration !== "number" || !Number.isInteger(body.duration) || body.duration <= 0 || body.duration > 30) {
+      if (
+        typeof body.duration !== "number" ||
+        !Number.isInteger(body.duration) ||
+        body.duration < MIN_DURATION_DAYS ||
+        body.duration > MAX_DURATION_DAYS
+      ) {
         return NextResponse.json(
           {
             success: false,
-            message: "Invalid duration: must be a positive integer between 1 and 30 days.",
+            message: `Invalid duration: must be a positive integer between ${MIN_DURATION_DAYS} and ${MAX_DURATION_DAYS} days.`,
           },
           { status: 400 }
         );
@@ -176,37 +215,158 @@ export async function POST(request: Request) {
       reqDuration = body.duration;
     }
 
-    // Optional budget validation
-    let reqBudget: number | undefined;
-    if (body.budget !== undefined && body.budget !== null) {
-      if (typeof body.budget !== "number" || isNaN(body.budget) || body.budget <= 0 || body.budget > 10000000) {
+    // Optional travelers validation (adults >= 1, children >= 0, total <= 25)
+    let reqAdults = 1;
+    if (body.adults !== undefined && body.adults !== null) {
+      if (
+        typeof body.adults !== "number" ||
+        !Number.isInteger(body.adults) ||
+        body.adults < MIN_ADULTS ||
+        body.adults > MAX_ADULTS
+      ) {
         return NextResponse.json(
           {
             success: false,
-            message: "Invalid budget: must be a positive number.",
+            message: `Invalid adults count: must be an integer between ${MIN_ADULTS} and ${MAX_ADULTS}.`,
           },
           { status: 400 }
         );
       }
-      reqBudget = body.budget;
+      reqAdults = body.adults;
     }
 
-    // Optional travel_style validation
-    let reqTravelStyle: string | undefined;
-    if (body.travel_style !== undefined && body.travel_style !== null) {
-      if (typeof body.travel_style !== "string" || !body.travel_style.trim() || body.travel_style.trim().length > 50) {
+    let reqChildren = 0;
+    if (body.children !== undefined && body.children !== null) {
+      if (
+        typeof body.children !== "number" ||
+        !Number.isInteger(body.children) ||
+        body.children < MIN_CHILDREN ||
+        body.children > MAX_CHILDREN
+      ) {
         return NextResponse.json(
           {
             success: false,
-            message: "Invalid travel_style: must be a non-empty string up to 50 characters.",
+            message: `Invalid children count: must be an integer between ${MIN_CHILDREN} and ${MAX_CHILDREN}.`,
+          },
+          { status: 400 }
+        );
+      }
+      reqChildren = body.children;
+    }
+
+    if (reqAdults + reqChildren > MAX_TOTAL_TRAVELERS) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: `Total travelers cannot exceed ${MAX_TOTAL_TRAVELERS}.`,
+        },
+        { status: 400 }
+      );
+    }
+
+    // Optional departure_city validation
+    let reqDepartureCity: string | undefined;
+    if (body.departure_city !== undefined && body.departure_city !== null && String(body.departure_city).trim() !== "") {
+      if (typeof body.departure_city !== "string" || body.departure_city.trim().length > 80) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Invalid departure_city: must be text up to 80 characters.",
+          },
+          { status: 400 }
+        );
+      }
+      reqDepartureCity = body.departure_city.trim();
+    }
+
+    // Optional budget validation (INR 2,000 - 50,00,000)
+    let reqBudget: number | undefined;
+    if (body.budget !== undefined && body.budget !== null) {
+      if (
+        typeof body.budget !== "number" ||
+        isNaN(body.budget) ||
+        !isFinite(body.budget) ||
+        body.budget < MIN_BUDGET_INR ||
+        body.budget > MAX_BUDGET_INR
+      ) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: `Invalid budget: must be between ₹${MIN_BUDGET_INR.toLocaleString("en-IN")} and ₹${MAX_BUDGET_INR.toLocaleString("en-IN")}.`,
+          },
+          { status: 400 }
+        );
+      }
+      reqBudget = Math.round(body.budget);
+    }
+
+    // Optional travel_styles (array) and travel_style (string) validation
+    let reqTravelStyles: string[] | undefined;
+    if (body.travel_styles !== undefined && body.travel_styles !== null) {
+      if (!Array.isArray(body.travel_styles)) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Invalid travel_styles: must be an array of style names.",
+          },
+          { status: 400 }
+        );
+      }
+      const cleaned = body.travel_styles
+        .filter((s): s is string => typeof s === "string" && s.trim().length > 0)
+        .map((s) => s.trim())
+        .slice(0, 11);
+      if (cleaned.length > 0) {
+        reqTravelStyles = Array.from(new Set(cleaned));
+      }
+    }
+
+    let reqTravelStyle: string | undefined;
+    if (body.travel_style !== undefined && body.travel_style !== null) {
+      if (typeof body.travel_style !== "string" || !body.travel_style.trim() || body.travel_style.trim().length > 160) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Invalid travel_style: must be a non-empty string up to 160 characters.",
           },
           { status: 400 }
         );
       }
       reqTravelStyle = body.travel_style.trim();
     }
+    if (!reqTravelStyle && reqTravelStyles && reqTravelStyles.length > 0) {
+      reqTravelStyle = reqTravelStyles.join(", ").slice(0, 160);
+    }
+    if (!reqTravelStyles && reqTravelStyle) {
+      reqTravelStyles = reqTravelStyle.split(",").map((s) => s.trim()).filter(Boolean);
+    }
 
-    // Optional season validation
+    // Optional interests validation
+    let reqInterests: string[] = [];
+    if (body.interests !== undefined && body.interests !== null) {
+      if (!Array.isArray(body.interests)) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Invalid interests: must be an array of strings.",
+          },
+          { status: 400 }
+        );
+      }
+      reqInterests = Array.from(
+        new Set(
+          body.interests
+            .filter((s): s is string => typeof s === "string" && s.trim().length > 0)
+            .map((s) => s.trim())
+            .slice(0, 20)
+        )
+      );
+    }
+
+    // Optional season & season_mode validation
+    const reqSeasonMode: "auto" | "manual" =
+      body.season_mode === "manual" ? "manual" : "auto";
+
     let reqSeason: string | undefined;
     if (body.season !== undefined && body.season !== null) {
       if (typeof body.season !== "string" || !body.season.trim() || body.season.trim().length > 50) {
@@ -220,6 +380,19 @@ export async function POST(request: Request) {
       }
       reqSeason = body.season.trim();
     }
+
+    // Optional additional_preferences validation (max 500 chars)
+    const prefsSanitized = sanitizeAdditionalPreferences(body.additional_preferences);
+    if (prefsSanitized.error) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: prefsSanitized.error,
+        },
+        { status: 400 }
+      );
+    }
+    const reqAdditionalPrefs = prefsSanitized.value;
 
     // 5. Retrieve destination from database (by ID or name)
     let destination: Destination | null = null;
@@ -277,16 +450,62 @@ export async function POST(request: Request) {
       .maybeSingle();
 
     const effectiveTravelStyle = reqTravelStyle ?? userPref?.travel_style ?? undefined;
+    const effectiveTravelStyles =
+      reqTravelStyles && reqTravelStyles.length > 0
+        ? reqTravelStyles
+        : effectiveTravelStyle
+        ? effectiveTravelStyle.split(",").map((s: string) => s.trim()).filter(Boolean)
+        : ["Cultural"];
     const effectiveBudget = reqBudget ?? userPref?.budget ?? undefined;
-    const effectiveDuration = reqDuration ?? undefined;
-    const effectiveSeason = reqSeason ?? undefined;
+    const effectiveDuration = reqDuration ?? 3;
+    const detectedSeasonInfo = detectSuggestedSeason({
+      startDateStr: cleanTravelDate,
+      destinationName: destination.name,
+      stateCountry: destination.state_country,
+      latitude: destination.latitude,
+      longitude: destination.longitude,
+    });
+    const effectiveSeasonMode: "auto" | "manual" =
+      reqSeasonMode === "manual" && reqSeason && reqSeason.toLowerCase() !== "auto"
+        ? "manual"
+        : "auto";
+    const effectiveSeason =
+      effectiveSeasonMode === "manual" && reqSeason
+        ? reqSeason
+        : detectedSeasonInfo.season;
+
+    const inclusiveDates = calculateInclusiveTripDates(cleanTravelDate, effectiveDuration);
+    const budgetSummary = calculateBudgetBreakdown(
+      effectiveBudget ?? 30000,
+      reqAdults,
+      reqChildren,
+      effectiveDuration
+    );
+    const tripScope: "complete_journey" | "destination_stay_only" =
+      body.trip_scope === "destination_stay_only" ? "destination_stay_only" : "complete_journey";
+    const journeySummary = computeJourneyContext({
+      departureCity: reqDepartureCity,
+      destinationName: destination.name,
+      destinationLat: destination.latitude,
+      destinationLng: destination.longitude,
+      startDateStr: cleanTravelDate,
+      durationDays: effectiveDuration,
+      budgetInr: effectiveBudget,
+      tripScope,
+    });
+    const cleanPrefsText = neutralizePromptInjection(reqAdditionalPrefs);
+    const preferenceSignals = extractPreferenceSignals(cleanPrefsText);
 
     // 7. Compute deterministic recommendation score and explainability reasons
     const recommendations = generateRecommendations([destination], {
       travel_style: effectiveTravelStyle,
+      travel_styles: effectiveTravelStyles,
+      interests: reqInterests,
       budget: effectiveBudget,
       duration: effectiveDuration,
       season: effectiveSeason,
+      adults: reqAdults,
+      children: reqChildren,
     });
 
     const recommendation = recommendations[0] || {
@@ -295,19 +514,89 @@ export async function POST(request: Request) {
       reasons: ["Selected destination"],
     };
 
-    // 8. Generate personalized AI travel plan using Groq
+    // 8. Generate personalized AI travel plan using Groq + bounded feasibility correction
+    const basePlanOptions = {
+      destination,
+      preferences: {
+        travel_style: effectiveTravelStyle,
+        travel_styles: effectiveTravelStyles,
+        interests: reqInterests,
+        budget: effectiveBudget,
+        duration: effectiveDuration,
+        season: effectiveSeason,
+        adults: reqAdults,
+        children: reqChildren,
+      },
+      recommendation,
+      planningContext: {
+        departureCity: reqDepartureCity,
+        startDate: inclusiveDates.formattedStart || cleanTravelDate,
+        endDate: inclusiveDates.formattedEnd || inclusiveDates.endDateStr,
+        adults: reqAdults,
+        children: reqChildren,
+        totalTravelers: reqAdults + reqChildren,
+        perTravelerBudget: budgetSummary.perTraveler,
+        groupBudgetPerDay: budgetSummary.groupPerDay,
+        perTravelerPerDay: budgetSummary.perTravelerPerDay,
+        travelStyles: effectiveTravelStyles,
+        interests: reqInterests,
+        seasonMode: effectiveSeasonMode,
+        additionalPreferences: cleanPrefsText,
+        preferenceSignals,
+        budgetWarning: budgetSummary.budgetWarning,
+        journeySummary,
+      },
+    };
+
     let travelPlan;
     try {
-      travelPlan = await generateAITravelPlan({
-        destination,
-        preferences: {
-          travel_style: effectiveTravelStyle,
-          budget: effectiveBudget,
-          duration: effectiveDuration,
-          season: effectiveSeason,
-        },
-        recommendation,
+      const genStartMs = Date.now();
+      travelPlan = await generateAITravelPlan(basePlanOptions, 22000);
+      const elapsedMs = Date.now() - genStartMs;
+      const feasibilityCheck = validateItineraryFeasibility(travelPlan, journeySummary);
+
+      // Bounded single correction attempt only if genuine feasibility errors exist and budget of 25s allows
+      if (!feasibilityCheck.valid && feasibilityCheck.errors.length > 0 && elapsedMs < 12000) {
+        try {
+          travelPlan = await generateAITravelPlan(
+            {
+              ...basePlanOptions,
+              planningContext: {
+                ...basePlanOptions.planningContext,
+                correctionFeedback: feasibilityCheck.errors,
+              },
+            },
+            11000
+          );
+        } catch {
+          // Keep original plan and attach feasibility warnings below
+        }
+      }
+
+      const finalFeasibility = validateItineraryFeasibility(travelPlan, journeySummary);
+      const reconciledBudget = reconcileBudgetBreakdown(travelPlan.expense_items, {
+        userTotalBudget: effectiveBudget ?? 30000,
+        adults: reqAdults,
+        children: reqChildren,
+        duration: effectiveDuration,
+        hasDepartureCity: Boolean(reqDepartureCity),
       });
+
+      travelPlan = {
+        ...travelPlan,
+        days: reconcileDailyScheduleDates(travelPlan.days, cleanTravelDate),
+        journey_summary: journeySummary,
+        reconciled_budget: reconciledBudget,
+        feasibility_warnings: Array.from(
+          new Set([...finalFeasibility.errors, ...finalFeasibility.warnings])
+        ),
+        budget_warning:
+          reconciledBudget.has_missing_prices
+            ? `Some estimated prices (${reconciledBudget.missing_price_categories.join(", ")}) were unavailable, so total estimated cost may be higher.`
+            : !reconciledBudget.is_within_budget
+            ? `Estimated total expenses (₹${reconciledBudget.total_estimated_inr.toLocaleString("en-IN")}) exceed your group budget (₹${reconciledBudget.user_total_budget_inr.toLocaleString("en-IN")}) by ₹${Math.abs(reconciledBudget.remaining_or_overspend_inr).toLocaleString("en-IN")}. Consider adjusting travel dates, transport mode, or accommodation tier.`
+            : travelPlan.budget_warning ?? budgetSummary.budgetWarning,
+      };
     } catch (aiErr: unknown) {
       const err = aiErr as { code?: string; message?: string };
       console.error("Groq AI plan generation error:", err.code || "UNKNOWN");
@@ -319,6 +608,26 @@ export async function POST(request: Request) {
             message: "AI travel planning service is temporarily unavailable. Please try again.",
           },
           { status: 503 }
+        );
+      }
+
+      if (err.code === "GROQ_TIMEOUT") {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "AI itinerary generation took too long to respond. Please try again or choose a shorter duration.",
+          },
+          { status: 504 }
+        );
+      }
+
+      if (err.code === "GROQ_RATE_LIMIT") {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "AI service is currently busy. Please wait a moment and try again.",
+          },
+          { status: 429 }
         );
       }
 
@@ -401,13 +710,42 @@ export async function POST(request: Request) {
       );
     }
 
-    // 11. Persist Itinerary rows to public.itineraries
-    const itineraryRows = travelPlan.days.map((day) => ({
+    // 11. Persist Itinerary rows to public.itineraries (storing trip_meta on Day 1 for backward-compatible rich UI)
+    const tripMeta = {
+      departure_city: reqDepartureCity || null,
+      trip_scope: tripScope,
+      start_date: cleanTravelDate,
+      end_date: inclusiveDates.endDateStr,
+      duration: effectiveDuration,
+      adults: reqAdults,
+      children: reqChildren,
+      total_travelers: reqAdults + reqChildren,
+      total_budget: effectiveBudget !== undefined ? Math.round(effectiveBudget) : 0,
+      per_traveler_budget: budgetSummary.perTraveler,
+      group_budget_per_day: budgetSummary.groupPerDay,
+      per_traveler_per_day: budgetSummary.perTravelerPerDay,
+      travel_styles: effectiveTravelStyles,
+      interests: reqInterests,
+      season: effectiveSeason,
+      season_mode: effectiveSeasonMode,
+      additional_preferences: cleanPrefsText || null,
+      budget_breakdown: travelPlan.budget_breakdown,
+      reconciled_budget: travelPlan.reconciled_budget,
+      journey_summary: travelPlan.journey_summary,
+      feasibility_warnings: travelPlan.feasibility_warnings,
+      seasonal_advice: travelPlan.seasonal_advice,
+      safety_accessibility_notes: travelPlan.safety_accessibility_notes,
+      budget_warning: travelPlan.budget_warning ?? budgetSummary.budgetWarning,
+    };
+
+    const itineraryRows = travelPlan.days.map((day, idx) => ({
       trip_id: tripData.id,
       day_number: day.day,
       schedule_data: {
         title: day.title,
         activities: day.activities,
+        ...(day.estimated_day_cost_inr ? { estimated_day_cost_inr: day.estimated_day_cost_inr } : {}),
+        ...(idx === 0 ? { trip_meta: tripMeta } : {}),
       },
     }));
 
@@ -438,8 +776,18 @@ export async function POST(request: Request) {
           id: tripData.id,
           destination_id: tripData.destination_id,
           travel_date: tripData.travel_date,
+          end_date: inclusiveDates.endDateStr,
+          duration: effectiveDuration,
+          adults: reqAdults,
+          children: reqChildren,
+          total_travelers: reqAdults + reqChildren,
+          departure_city: reqDepartureCity || null,
           budget: tripData.budget,
           travel_style: tripData.travel_style,
+          travel_styles: effectiveTravelStyles,
+          interests: reqInterests,
+          season: effectiveSeason,
+          season_mode: effectiveSeasonMode,
           status: tripData.status,
           created_at: tripData.created_at,
         },
