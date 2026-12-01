@@ -64,38 +64,38 @@ export default function ItineraryDay({
       }`}
     >
       {/* Day Header Row */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-3.5 sm:pb-5 border-b border-[#071a1c]/10">
-        <div className="flex items-start sm:items-center gap-4">
-          <div className="relative">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 pb-2.5 sm:pb-4 border-b border-[#071a1c]/10">
+        <div className="flex items-start sm:items-center gap-2.5 sm:gap-4 min-w-0">
+          <div className="relative shrink-0">
             <span
-              className={`w-13 h-13 rounded-2xl font-extrabold text-sm flex items-center justify-center shadow-md transition-colors ${
+              className={`w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl font-extrabold text-xs sm:text-sm flex items-center justify-center shadow-sm transition-colors ${
                 isDayComplete
                   ? "bg-emerald-700 text-white"
                   : "bg-[#071a1c] text-[#9ce062]"
               }`}
             >
               {isDayComplete ? (
-                <span className="material-symbols-outlined text-[26px]">done_all</span>
+                <span className="material-symbols-outlined text-[20px] sm:text-[26px]">done_all</span>
               ) : (
                 `D${itinerary.day_number}`
               )}
             </span>
             {isToday && (
-              <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
+              <span className="absolute -top-1 -right-1 flex h-3 w-3">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#9ce062] opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-[#9ce062]"></span>
+                <span className="relative inline-flex rounded-full h-3 w-3 bg-[#9ce062]"></span>
               </span>
             )}
           </div>
 
-          <div className="flex flex-col gap-0.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-extrabold text-[#0f4c47] uppercase tracking-wider">
+          <div className="flex flex-col gap-0.5 min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <span className="text-[11px] sm:text-xs font-extrabold text-[#0f4c47] uppercase tracking-wider">
                 Day {itinerary.day_number}
               </span>
 
               {formattedDate && (
-                <span className="text-xs text-[#071a1c]/60 font-semibold">
+                <span className="text-[11px] sm:text-xs text-[#071a1c]/60 font-semibold">
                   • {formattedDate}
                 </span>
               )}
@@ -114,17 +114,17 @@ export default function ItineraryDay({
               )}
             </div>
 
-            <h4 className="font-serif text-xl sm:text-2xl font-bold text-[#071a1c]">
+            <h4 className="font-serif text-base sm:text-2xl font-bold text-[#071a1c] leading-snug">
               {title}
             </h4>
           </div>
         </div>
 
         {/* Right Header Actions */}
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           {/* Activity Progress Pill */}
-          <span className="text-xs px-3.5 py-1.5 rounded-full bg-[#f7f9f4] text-[#071a1c] font-bold border border-[#071a1c]/10 flex items-center gap-1.5">
-            <span className="material-symbols-outlined text-[#0f4c47] text-[15px]">checklist</span>
+          <span className="text-[11px] sm:text-xs px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-[#f7f9f4] text-[#071a1c] font-bold border border-[#071a1c]/10 flex items-center gap-1 whitespace-nowrap">
+            <span className="material-symbols-outlined text-[#0f4c47] text-[14px] sm:text-[15px]">checklist</span>
             <span>
               {completedActivitiesCount} of {activities.length} Completed
             </span>
@@ -136,14 +136,14 @@ export default function ItineraryDay({
               type="button"
               onClick={onToggleDay}
               disabled={isUpdating}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-xs ${
+              className={`px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-xs whitespace-nowrap ${
                 isDayComplete
                   ? "bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300"
                   : "bg-[#071a1c] hover:bg-[#0f4c47] text-white"
               }`}
               title={isDayComplete ? "Mark day as incomplete" : "Mark entire day complete"}
             >
-              <span className="material-symbols-outlined text-[16px]">
+              <span className="material-symbols-outlined text-[15px] sm:text-[16px]">
                 {isDayComplete ? "check_circle" : "task_alt"}
               </span>
               <span>{isDayComplete ? "Completed" : "Complete Day"}</span>

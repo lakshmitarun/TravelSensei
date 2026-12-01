@@ -189,6 +189,10 @@ export async function getWeather(params: WeatherQueryParams): Promise<WeatherDat
   if (endDate) {
     url.searchParams.set("end_date", endDate);
   }
+  if (!startDate && !endDate) {
+    // Request up to 16 days so both the 7-day outlook and upcoming trip dates share one API call
+    url.searchParams.set("forecast_days", "16");
+  }
 
   let response: Response;
   try {
@@ -278,7 +282,10 @@ export async function getWeather(params: WeatherQueryParams): Promise<WeatherDat
     temperatureMin: typeof minTemps[i] === "number" ? minTemps[i] : 0,
     precipitationProbability:
       typeof precipProbs[i] === "number" && precipProbs[i] !== null ? precipProbs[i]! : 0,
-    weatherCode: typeof weatherCodes[i] === "number" ? weatherCodes[i] : 0,
+    weatherCode:
+      typeof weatherCodes[i] === "number" && Number.isFinite(weatherCodes[i])
+        ? weatherCodes[i]
+        : -1,
   }));
 
   const normalizedResult: WeatherData = {

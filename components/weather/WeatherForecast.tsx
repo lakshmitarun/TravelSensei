@@ -21,7 +21,7 @@ function formatForecastDate(dateStr: string, index: number): { dayLabel: string;
         ? "Today"
         : index === 1
         ? "Tomorrow"
-        : dateObj.toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" });
+        : dateObj.toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" });
     const formatted = dateObj.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
     return { dayLabel: dayName, formattedDate: formatted };
   } catch {
@@ -50,25 +50,25 @@ export default function WeatherForecast({
   return (
     <div
       id="weather-forecast-container"
-      className={`flex flex-col gap-3 min-w-0 max-w-full ${className}`}
+      className={`flex flex-col gap-2.5 min-w-0 max-w-full ${className}`}
       aria-label="Multi-day weather forecast"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <span className="material-symbols-outlined text-primary text-[18px]">
             date_range
           </span>
           <h4 className="font-headline-sm text-xs sm:text-sm font-bold text-on-surface tracking-tight">
-            {hasTripForecast ? "Trip Date & 7-Day Forecast" : "7-Day Current Outlook"}
+            {hasTripForecast ? "7-Day Forecast (Trip Dates Highlighted)" : "7-Day Destination Forecast"}
           </h4>
         </div>
         <span className="text-[11px] font-medium text-on-surface-variant md:hidden">
-          Swipe →
+          Swipe to View More →
         </span>
       </div>
 
-      {/* Horizontal scroll on mobile, 7-column single row on desktop */}
-      <div className="w-full max-w-full min-w-0 flex md:grid md:grid-cols-7 gap-2.5 overflow-x-auto md:overflow-visible pb-2 md:pb-0 scroll-smooth snap-x snap-mandatory no-scrollbar">
+      {/* Horizontal scroll on mobile (~3 cards visible), 7-column single row on desktop */}
+      <div className="w-full max-w-full min-w-0 flex md:grid md:grid-cols-7 gap-2 overflow-x-auto md:overflow-visible pb-2 md:pb-0 scroll-smooth snap-x snap-mandatory no-scrollbar">
         {daily.map((item, index) => {
           const { dayLabel, formattedDate } = formatForecastDate(item.date, index);
           const condition = getWeatherCondition(item.weatherCode);
@@ -81,7 +81,7 @@ export default function WeatherForecast({
             <div
               key={item.date || index}
               id={`forecast-day-${index}`}
-              className={`shrink-0 w-[108px] sm:w-[118px] md:w-auto snap-start flex flex-col items-center justify-between p-2.5 sm:p-3 rounded-2xl border transition-all duration-200 text-center gap-1.5 ${
+              className={`shrink-0 w-[106px] sm:w-[116px] md:w-auto snap-start flex flex-col items-center justify-between p-2.5 rounded-2xl border transition-all duration-200 text-center gap-1.5 min-h-[154px] ${
                 isTripDay
                   ? "bg-[#9ce062]/15 border-[#0f4c47]/40 shadow-xs ring-1 ring-[#0f4c47]/20"
                   : isToday
@@ -90,9 +90,9 @@ export default function WeatherForecast({
               }`}
             >
               {/* Day Label & Date */}
-              <div className="flex flex-col items-center">
+              <div className="flex flex-col items-center w-full">
                 <span
-                  className={`text-xs font-bold leading-tight ${
+                  className={`text-[11px] sm:text-xs font-bold leading-tight truncate max-w-full ${
                     isToday ? "text-primary" : "text-on-surface"
                   }`}
                 >
@@ -105,17 +105,17 @@ export default function WeatherForecast({
 
               {/* Weather Condition Icon */}
               <div
-                className="w-9 h-9 rounded-xl flex items-center justify-center bg-surface-container text-primary shrink-0"
+                className="w-8 h-8 rounded-xl flex items-center justify-center bg-surface-container text-primary shrink-0"
                 title={condition.label}
               >
-                <span className="material-symbols-outlined text-[22px]">
+                <span className="material-symbols-outlined text-[20px]">
                   {condition.icon}
                 </span>
               </div>
 
-              {/* Condition Label */}
+              {/* Condition Label (always visible on mobile & desktop) */}
               <span
-                className="text-[11px] font-semibold text-on-surface-variant line-clamp-1 max-w-full"
+                className="text-[10.5px] font-semibold text-on-surface-variant leading-tight text-center min-h-[26px] flex items-center justify-center"
                 title={condition.label}
               >
                 {condition.label}

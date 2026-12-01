@@ -28,23 +28,25 @@ async function runTests() {
   );
 
   check(
-    weatherCardCode.includes("inRange") &&
-      weatherCardCode.includes("Trip Date Forecast:") &&
+    weatherCardCode.includes("trip-date-weather-forecast") &&
+      weatherCardCode.includes("Trip Date Forecast") &&
+      weatherCardCode.includes("Unavailable") &&
       weatherCardCode.includes("Open-Meteo covers"),
-    "WeatherCard distinguishes current 7-day forecast from distant future trip dates without fabricating weather"
+    "WeatherCard renders 16-day Trip Date Forecast when in range, readable horizon notice otherwise, and Unavailable for missing codes"
   );
 
   check(
     weatherForecastCode.includes("tripStartDate") &&
       weatherForecastCode.includes("tripEndDate") &&
-      weatherForecastCode.includes("Trip"),
-    "WeatherForecast highlights forecast days that overlap the trip date range"
+      weatherForecastCode.includes("Swipe to View More"),
+    "WeatherForecast highlights trip days and shows mobile Swipe indicator"
   );
 
   check(
     openMeteoCode.includes("CACHE_TTL_MS") &&
-      openMeteoCode.includes("/v1/forecast"),
-    "Open-Meteo client retains caching and /v1/forecast query"
+      openMeteoCode.includes("/v1/forecast") &&
+      openMeteoCode.includes('"forecast_days", "16"'),
+    "Open-Meteo client retains caching, /v1/forecast, and 16-day extended forecast horizon"
   );
 
   console.log(`\nTRIP WEATHER FORECAST TESTS COMPLETE: ${passed}/${passed} PASSED`);

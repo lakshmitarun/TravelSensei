@@ -39,12 +39,11 @@ async function runTests() {
   );
 
   check(
-    weatherCardCode.includes("isForecastExpanded") &&
+    weatherCardCode.includes("useState<boolean>(true)") &&
       weatherCardCode.includes("btn-toggle-weather-forecast") &&
       weatherCardCode.includes("Expand Forecast") &&
-      weatherCardCode.includes("Hide Forecast") &&
-      weatherCardCode.includes("window.innerWidth >= 768"),
-    "WeatherCard collapses 7-day forecast by default on mobile and expands on desktop"
+      weatherCardCode.includes("Hide Forecast"),
+    "WeatherCard keeps 7-day forecast expanded by default on mobile & desktop with Hide/Expand toggle"
   );
 
   check(
@@ -55,8 +54,9 @@ async function runTests() {
 
   check(
     tripDetailsCode.includes("dayTabRefs") &&
-      tripDetailsCode.includes("scrollIntoView"),
-    "TripDetails auto-scrolls selected day tab into view horizontally"
+      tripDetailsCode.includes("dayStripRef") &&
+      tripDetailsCode.includes("grid-cols-3"),
+    "TripDetails fits <=3 day tabs on mobile and scrolls selected day tab horizontally without vertical page jumps"
   );
 
   check(

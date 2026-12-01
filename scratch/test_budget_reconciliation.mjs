@@ -144,6 +144,66 @@ async function runTests() {
     "Caps daily-capped food category nights_or_days to trip duration (3 days instead of 10)"
   );
 
+  // 4. Preserves legitimate connecting transport segment and multi-hotel split stay
+  const multiSegment = reconcileBudgetBreakdown(
+    [
+      {
+        category: "outbound_transport",
+        label: "Hyderabad to Pune Train",
+        unit_cost_inr: 600,
+        sharing_mode: "per_person",
+        travelers_or_rooms: 2,
+        nights_or_days: 1,
+      },
+      {
+        category: "outbound_transport",
+        label: "Connecting Bus Pune to Goa (Leg 2)",
+        unit_cost_inr: 500,
+        sharing_mode: "per_person",
+        travelers_or_rooms: 2,
+        nights_or_days: 1,
+      },
+      {
+        category: "return_transport",
+        label: "Goa to Hyderabad Train",
+        unit_cost_inr: 700,
+        sharing_mode: "per_person",
+        travelers_or_rooms: 2,
+        nights_or_days: 1,
+      },
+      {
+        category: "accommodation",
+        label: "North Goa Guesthouse",
+        unit_cost_inr: 2000,
+        sharing_mode: "shared",
+        travelers_or_rooms: 1,
+        nights_or_days: 1,
+      },
+      {
+        category: "accommodation",
+        label: "South Goa Eco-Hut",
+        unit_cost_inr: 2200,
+        sharing_mode: "shared",
+        travelers_or_rooms: 1,
+        nights_or_days: 1,
+      },
+    ],
+    {
+      userTotalBudget: 25000,
+      adults: 2,
+      children: 0,
+      duration: 3,
+      hasDepartureCity: true,
+    }
+  );
+  // 1200 + 1000 + 1400 + 2000 + 2200 = 7800
+  check(
+    multiSegment.items.filter((i) => i.category === "outbound_transport").length === 2 &&
+      multiSegment.items.filter((i) => i.category === "accommodation").length === 2 &&
+      multiSegment.total_estimated_inr === 7800,
+    "Preserves legitimate connecting transport segments and multi-hotel stays within duration"
+  );
+
   console.log(`\nBUDGET RECONCILIATION TESTS COMPLETE: ${passed}/${passed} PASSED`);
 }
 

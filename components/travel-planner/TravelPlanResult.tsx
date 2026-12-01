@@ -15,6 +15,7 @@ interface TravelPlanResultProps {
 export default function TravelPlanResult({ data, onReset }: TravelPlanResultProps) {
   const { trip, recommendation, travel_plan } = data;
   const score = recommendation?.score ?? 85;
+  const [acceptedExtendedReturn, setAcceptedExtendedReturn] = React.useState(false);
 
   // Determine score color badge
   const getScoreColor = (val: number) => {
@@ -280,13 +281,26 @@ export default function TravelPlanResult({ data, onReset }: TravelPlanResultProp
             <div key={idx}>• {w}</div>
           ))}
           {travel_plan.journey_summary?.return_extends_beyond_trip && (
-            <div className="pt-1 flex flex-wrap gap-2">
+            <div className="pt-1 flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={onReset}
                 className="px-3 py-1.5 rounded-full bg-amber-900 text-white text-xs font-bold hover:bg-amber-950 transition-colors cursor-pointer"
               >
                 Adjust Dates or Duration
+              </button>
+              <button
+                type="button"
+                onClick={() => setAcceptedExtendedReturn(true)}
+                className={`px-3 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer border ${
+                  acceptedExtendedReturn
+                    ? "bg-emerald-700 text-white border-emerald-700"
+                    : "bg-white text-amber-950 border-amber-300 hover:bg-amber-100"
+                }`}
+              >
+                {acceptedExtendedReturn
+                  ? `Accepted Return (${travel_plan.journey_summary.expected_return_arrival_date})`
+                  : "Accept Extended Return"}
               </button>
             </div>
           )}

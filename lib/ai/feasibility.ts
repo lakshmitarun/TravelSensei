@@ -305,33 +305,52 @@ export function reconcileBudgetBreakdown(
       const quantity = effectiveMultiplier * nightsOrDays;
       const computedTotal = unitCost !== null ? Math.round(unitCost * quantity) : null;
 
-      // Deduplicate single-occurrence transport / accommodation items so train + flight are never both counted
+      // Deduplicate accidental duplicate transport/accommodation items while preserving legitimate
+      // connecting transport segments or multi-hotel stays within trip duration.
       if (SINGLE_OCCURRENCE_CATEGORIES.has(raw.category)) {
         const existingIdx = seenSingleCategories.get(raw.category);
         if (existingIdx !== undefined) {
           const existing = items[existingIdx];
-          // Only replace an existing missing/0 entry with a valid positive one; otherwise skip duplicate
-          if (
-            (existing.estimated_total_inr === null || existing.estimated_total_inr === 0) &&
-            computedTotal !== null &&
-            computedTotal > 0
-          ) {
-            items[existingIdx] = {
-              category: raw.category,
-              label: raw.label?.trim() || requiredLabels[raw.category],
-              quantity,
-              unit_cost_inr: unitCost,
-              sharing_mode: sharingMode,
-              travelers_or_rooms: effectiveMultiplier,
-              nights_or_days: nightsOrDays,
-              estimated_total_inr: computedTotal,
-              is_estimated: true,
-              ...(raw.notes ? { notes: String(raw.notes).trim() } : {}),
-            };
+          const itemLabelLower = (raw.label || "").toLowerCase();
+          const isExplicitConnectingSegment =
+            (raw.category === "outbound_transport" || raw.category === "return_transport") &&
+            /\b(connecting|leg\s*2|segment\s*2|transfer)\b/i.test(itemLabelLower);
+          const totalAccNightsIfAdded =
+            raw.category === "accommodation"
+              ? items
+                  .filter((i) => i.category === "accommodation")
+                  .reduce((sum, i) => sum + i.nights_or_days, 0) + nightsOrDays
+              : 0;
+          const isLegitMultiHotelSplit =
+            raw.category === "accommodation" &&
+            existing.label.toLowerCase() !== itemLabelLower &&
+            totalAccNightsIfAdded <= safeDuration;
+
+          if (!isExplicitConnectingSegment && !isLegitMultiHotelSplit) {
+            // Only replace an existing missing/0 entry with a valid positive one; otherwise skip duplicate
+            if (
+              (existing.estimated_total_inr === null || existing.estimated_total_inr === 0) &&
+              computedTotal !== null &&
+              computedTotal > 0
+            ) {
+              items[existingIdx] = {
+                category: raw.category,
+                label: raw.label?.trim() || requiredLabels[raw.category],
+                quantity,
+                unit_cost_inr: unitCost,
+                sharing_mode: sharingMode,
+                travelers_or_rooms: effectiveMultiplier,
+                nights_or_days: nightsOrDays,
+                estimated_total_inr: computedTotal,
+                is_estimated: true,
+                ...(raw.notes ? { notes: String(raw.notes).trim() } : {}),
+              };
+            }
+            continue;
           }
-          continue;
+        } else {
+          seenSingleCategories.set(raw.category, items.length);
         }
-        seenSingleCategories.set(raw.category, items.length);
       }
 
       if (computedTotal === null) {
