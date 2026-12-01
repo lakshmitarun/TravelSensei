@@ -345,54 +345,18 @@ export default function WeatherCard({
             const firstDate = weatherData.daily[0].date;
             const lastDate = weatherData.daily[weatherData.daily.length - 1].date;
             const tripDays = weatherData.daily.filter((d) => d.date >= startDate && d.date <= endDate);
-            const tempUnit = weatherData.units?.temperature || "°C";
             if (tripDays.length > 0) {
               return (
-                <div
-                  id="trip-date-weather-forecast"
-                  className="p-3 sm:p-4 rounded-2xl bg-[#9ce062]/15 border border-[#0f4c47]/25 flex flex-col gap-2.5"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-extrabold text-[#071a1c] flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-[#0f4c47] text-[16px]">event_available</span>
-                      <span>
-                        Trip Date Forecast ({formatReadableWeatherDate(startDate)} – {formatReadableWeatherDate(endDate)})
-                      </span>
-                    </span>
-                    <span className="text-[10px] font-bold uppercase tracking-wide text-[#0f4c47]">
-                      {weatherData.timezone}
-                    </span>
-                  </div>
-                  <div className="flex gap-2 overflow-x-auto pb-1 scroll-smooth no-scrollbar">
-                    {tripDays.map((td) => {
-                      const cond = getWeatherCondition(td.weatherCode);
-                      return (
-                        <div
-                          key={td.date}
-                          className="shrink-0 min-w-[112px] p-2.5 rounded-xl bg-white/90 border border-[#0f4c47]/20 flex flex-col items-center text-center gap-1"
-                        >
-                          <span className="text-[11px] font-bold text-[#071a1c]">
-                            {formatReadableWeatherDate(td.date)}
-                          </span>
-                          <span className="material-symbols-outlined text-[20px] text-[#0f4c47]">
-                            {cond.icon}
-                          </span>
-                          <span className="text-[10.5px] font-semibold text-[#071a1c]/80">
-                            {cond.label}
-                          </span>
-                          <span className="text-xs font-extrabold text-[#071a1c]">
-                            {Math.round(td.temperatureMax)}{tempUnit}{" "}
-                            <span className="text-[#071a1c]/60 font-medium">
-                              / {Math.round(td.temperatureMin)}{tempUnit}
-                            </span>
-                          </span>
-                          <span className="text-[10px] text-[#0f4c47] font-semibold">
-                            💧 {td.precipitationProbability}%
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
+                <div className="p-2.5 sm:p-4 rounded-2xl bg-[#9ce062]/15 border border-[#0f4c47]/25">
+                  <WeatherForecast
+                    daily={tripDays}
+                    units={weatherData.units}
+                    tripStartDate={startDate}
+                    tripEndDate={endDate}
+                    mode="trip"
+                    title={`Trip Date Forecast (${formatReadableWeatherDate(startDate)} – ${formatReadableWeatherDate(endDate)})`}
+                    timezone={weatherData.timezone}
+                  />
                 </div>
               );
             }

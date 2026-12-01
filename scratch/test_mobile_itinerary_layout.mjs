@@ -32,10 +32,11 @@ async function runTests() {
   );
 
   check(
-    weatherForecastCode.includes("overflow-x-auto") &&
+    weatherForecastCode.includes("w-full shrink-0 snap-start snap-always grid grid-cols-2 gap-2") &&
       weatherForecastCode.includes("md:grid-cols-7") &&
-      !weatherForecastCode.includes("grid-cols-2 sm:grid-cols-4 md:grid-cols-7"),
-    "WeatherForecast uses horizontal mobile scroll + 7-col desktop grid (no 2-col orphan slot)"
+      weatherForecastCode.includes('role="tablist"') &&
+      weatherForecastCode.includes("whitespace-nowrap"),
+    "WeatherForecast uses paginated 2-card mobile carousel (zero partial edge cards), pagination dots, and 7-col desktop grid"
   );
 
   check(

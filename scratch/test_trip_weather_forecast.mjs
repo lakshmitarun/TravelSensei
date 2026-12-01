@@ -28,11 +28,11 @@ async function runTests() {
   );
 
   check(
-    weatherCardCode.includes("trip-date-weather-forecast") &&
+    weatherCardCode.includes('mode="trip"') &&
       weatherCardCode.includes("Trip Date Forecast") &&
       weatherCardCode.includes("Unavailable") &&
       weatherCardCode.includes("Open-Meteo covers"),
-    "WeatherCard renders 16-day Trip Date Forecast when in range, readable horizon notice otherwise, and Unavailable for missing codes"
+    "WeatherCard renders paginated Trip Date Forecast via WeatherForecast when in 16-day range, readable notice otherwise, and Unavailable for missing codes"
   );
 
   check(
