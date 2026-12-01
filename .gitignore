@@ -41,4 +41,5 @@ yarn-error.log*
 next-env.d.ts
 
 # local development & test scratch files
-/scratch/
+/scratch/*
+!/scratch/test_*.mjs

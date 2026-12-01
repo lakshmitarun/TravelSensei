@@ -55,7 +55,7 @@ export default function ItineraryDay({
 
   return (
     <div
-      className={`bg-white rounded-3xl p-6 sm:p-8 shadow-md hover:shadow-xl transition-all duration-300 border flex flex-col gap-6 ${
+      className={`bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-7 shadow-md hover:shadow-xl transition-all duration-300 border flex flex-col gap-4 sm:gap-6 ${
         isDayComplete
           ? "border-emerald-200/80 ring-1 ring-emerald-500/20"
           : isToday
@@ -64,7 +64,7 @@ export default function ItineraryDay({
       }`}
     >
       {/* Day Header Row */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#071a1c]/10">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-3.5 sm:pb-5 border-b border-[#071a1c]/10">
         <div className="flex items-start sm:items-center gap-4">
           <div className="relative">
             <span
@@ -166,7 +166,7 @@ export default function ItineraryDay({
 
       {/* Activity Cards Grid */}
       {activities.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4 pt-1">
           {activities.map((act, idx) => {
             const timeSlot = act.time || "Scheduled";
             const actTitle = act.activity || "Explore";
@@ -182,9 +182,9 @@ export default function ItineraryDay({
                     : "bg-[#f7f9f4] border-[#071a1c]/10 hover:border-[#0f4c47]/30 hover:shadow-md"
                 }`}
               >
-                {/* Activity Top Photo */}
-                <div className="h-32 sm:h-36 w-full relative overflow-hidden group">
-                  <div className={isCompleted ? "opacity-75 filter grayscale-[25%]" : ""}>
+                {/* Activity Top Photo (16:9 responsive aspect ratio, visible on all viewports) */}
+                <div className="w-full aspect-video relative overflow-hidden group shrink-0">
+                  <div className={`w-full h-full ${isCompleted ? "opacity-75 filter grayscale-[25%]" : ""}`}>
                     <TripPhoto
                       type="activity"
                       activityTitle={actTitle}
@@ -200,7 +200,7 @@ export default function ItineraryDay({
                   )}
                 </div>
 
-                <div className="p-4 sm:p-5 flex flex-col gap-3 flex-1 justify-between">
+                <div className="p-3.5 sm:p-5 flex flex-col gap-2.5 sm:gap-3 flex-1 justify-between">
                   <div className="flex flex-col gap-2">
                     <div className="flex items-center justify-between gap-2">
                       <span className="px-2.5 py-0.5 rounded-full bg-[#071a1c]/10 text-[#071a1c] text-[11px] font-extrabold uppercase tracking-wide">

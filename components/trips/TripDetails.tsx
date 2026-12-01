@@ -77,6 +77,15 @@ export default function TripDetails({
   const [viewMode, setViewMode] = useState<"day" | "all">("day");
   const [updatingItineraryId, setUpdatingItineraryId] = useState<string | null>(null);
   const [updateError, setUpdateError] = useState<string | null>(null);
+  const [showDetailedBudget, setShowDetailedBudget] = useState<boolean>(false);
+  const dayTabRefs = useRef<Record<number, HTMLButtonElement | null>>({});
+
+  useEffect(() => {
+    const el = dayTabRefs.current[selectedDayNumber];
+    if (el && typeof el.scrollIntoView === "function") {
+      el.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
+  }, [selectedDayNumber]);
 
   // Sync state when incoming prop changes
   useEffect(() => {
@@ -809,6 +818,8 @@ export default function TripDetails({
         latitude={destination?.latitude}
         longitude={destination?.longitude}
         locationName={destName}
+        startDate={trip.travel_date}
+        endDate={dateRange.endDateStr}
       />
 
       {/* 4. LIVE TRANSPORTATION, STAY & EXPLORER SELECTOR SECTION */}
@@ -1379,12 +1390,12 @@ export default function TripDetails({
       </div>
 
       {/* 4. ITINERARY DAYS TIMELINE & PROGRESS */}
-      <div className="flex flex-col gap-6" id="trip-itinerary-timeline">
+      <div className="flex flex-col gap-4 sm:gap-6 min-w-0 max-w-full" id="trip-itinerary-timeline">
         {/* Header with Title and Overall Progress */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 bg-surface-container-lowest rounded-3xl border border-surface-container-high/50 shadow-sm">
-          <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-[#071a1c] text-[#9ce062] flex items-center justify-center shadow-md">
-              <span className="material-symbols-outlined text-[26px]">calendar_month</span>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 p-4 sm:p-6 bg-surface-container-lowest rounded-2xl sm:rounded-3xl border border-surface-container-high/50 shadow-sm">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-[#071a1c] text-[#9ce062] flex items-center justify-center shadow-md shrink-0">
+              <span className="material-symbols-outlined text-[22px] sm:text-[26px]">calendar_month</span>
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -1452,7 +1463,7 @@ export default function TripDetails({
           </div>
         )}
 
-        {/* Saved Trip Planning Metadata (Journey, Travelers & Reconciled Budget) */}
+        {/* Saved Trip Planning Metadata (Compact Responsive Summary & Expandable Budget Breakdown) */}
         {(() => {
           const dayOneMeta = currentItineraries.find((it) => it.day_number === 1)?.schedule_data?.trip_meta as
             | {
@@ -1475,41 +1486,73 @@ export default function TripDetails({
                   remaining_or_overspend_inr: number;
                   is_within_budget: boolean;
                   has_missing_prices: boolean;
+                  estimated_per_traveler_inr?: number;
+                  estimated_group_per_day_inr?: number;
+                  items?: Array<{
+                    label: string;
+                    sharing_mode: "shared" | "per_person";
+                    travelers_or_rooms: number;
+                    nights_or_days: number;
+                    unit_cost_inr: number | null;
+                    estimated_total_inr: number | null;
+                  }>;
                   disclaimer?: string;
                 };
                 feasibility_warnings?: string[];
               }
             | undefined;
           if (!dayOneMeta) return null;
+          const adultsCount = dayOneMeta.adults ?? 1;
+          const childrenCount = dayOneMeta.children ?? 0;
+          const travelerLabel = `${adultsCount} ${adultsCount === 1 ? "Adult" : "Adults"}${
+            childrenCount > 0 ? `, ${childrenCount} ${childrenCount === 1 ? "Child" : "Children"}` : ""
+          }`;
+          const formatShort = (iso?: string) => {
+            if (!iso) return "";
+            try {
+              return format(parseISO(iso), "d MMM yyyy");
+            } catch {
+              return iso;
+            }
+          };
+
           return (
-            <div className="bg-white rounded-2xl p-5 border border-[#071a1c]/10 shadow-xs flex flex-col gap-3 text-xs">
+            <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#071a1c]/10 shadow-xs flex flex-col gap-3 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-bold text-sm text-[#071a1c]">
                   Trip Summary &amp; Reconciled Budget
                 </span>
-                {dayOneMeta.total_travelers && (
-                  <span className="px-2.5 py-1 rounded-full bg-[#f7f9f4] border border-[#071a1c]/10 font-bold text-[#071a1c]">
-                    {dayOneMeta.total_travelers} Traveler(s) ({dayOneMeta.adults ?? 1} Adult{dayOneMeta.children ? `, ${dayOneMeta.children} Child` : ""})
-                  </span>
-                )}
+                <span className="px-2.5 py-1 rounded-full bg-[#f7f9f4] border border-[#071a1c]/10 font-bold text-[#071a1c]">
+                  {travelerLabel}
+                </span>
               </div>
 
               {dayOneMeta.journey_summary?.has_departure_city && (
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   <div className="p-2.5 rounded-xl bg-[#f7f9f4] border border-[#071a1c]/10">
-                    <span className="block text-[10px] uppercase font-bold text-[#071a1c]/60">Departure</span>
+                    <span className="block text-[10px] uppercase font-bold text-[#071a1c]/60">From</span>
                     <span className="font-bold text-[#071a1c]">
-                      {dayOneMeta.journey_summary.departure_city} ({dayOneMeta.journey_summary.departure_date})
+                      {dayOneMeta.journey_summary.departure_city}
                     </span>
                   </div>
                   <div className="p-2.5 rounded-xl bg-[#f7f9f4] border border-[#071a1c]/10">
-                    <span className="block text-[10px] uppercase font-bold text-[#071a1c]/60">Est. Arrival → Return</span>
+                    <span className="block text-[10px] uppercase font-bold text-[#071a1c]/60">To</span>
+                    <span className="font-bold text-[#071a1c]">{destName}</span>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-[#f7f9f4] border border-[#071a1c]/10">
+                    <span className="block text-[10px] uppercase font-bold text-[#071a1c]/60">Arrival</span>
                     <span className="font-bold text-[#071a1c]">
-                      {dayOneMeta.journey_summary.destination_arrival_date} → {dayOneMeta.journey_summary.expected_return_arrival_date}
+                      {formatShort(dayOneMeta.journey_summary.destination_arrival_date)}
                     </span>
                   </div>
                   <div className="p-2.5 rounded-xl bg-[#f7f9f4] border border-[#071a1c]/10">
-                    <span className="block text-[10px] uppercase font-bold text-[#071a1c]/60">Transit Mode (Est.)</span>
+                    <span className="block text-[10px] uppercase font-bold text-[#071a1c]/60">Return Arrival</span>
+                    <span className="font-bold text-[#071a1c]">
+                      {formatShort(dayOneMeta.journey_summary.expected_return_arrival_date)}
+                    </span>
+                  </div>
+                  <div className="col-span-2 sm:col-span-4 p-2.5 rounded-xl bg-[#f7f9f4] border border-[#071a1c]/10">
+                    <span className="block text-[10px] uppercase font-bold text-[#071a1c]/60">Estimated Transit Mode</span>
                     <span className="font-bold text-[#071a1c]">
                       {dayOneMeta.journey_summary.recommended_transport_mode}
                     </span>
@@ -1518,25 +1561,64 @@ export default function TripDetails({
               )}
 
               {dayOneMeta.reconciled_budget && (
-                <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-[#f7f9f4] border border-[#071a1c]/10">
-                  <span>
-                    Group Budget: <strong>₹{dayOneMeta.reconciled_budget.user_total_budget_inr.toLocaleString("en-IN")}</strong> • Est. Total: <strong>₹{dayOneMeta.reconciled_budget.total_estimated_inr.toLocaleString("en-IN")}</strong>
-                  </span>
-                  <span
-                    className={`font-extrabold ${
-                      dayOneMeta.reconciled_budget.has_missing_prices
-                        ? "text-amber-700"
+                <div className="flex flex-col gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-[#f7f9f4] border border-[#071a1c]/10">
+                    <span>
+                      Budget: <strong>₹{dayOneMeta.reconciled_budget.user_total_budget_inr.toLocaleString("en-IN")}</strong> • Est. Total: <strong>₹{dayOneMeta.reconciled_budget.total_estimated_inr.toLocaleString("en-IN")}</strong>
+                    </span>
+                    <span
+                      className={`font-extrabold ${
+                        dayOneMeta.reconciled_budget.has_missing_prices
+                          ? "text-amber-700"
+                          : dayOneMeta.reconciled_budget.is_within_budget
+                          ? "text-emerald-700"
+                          : "text-rose-700"
+                      }`}
+                    >
+                      {dayOneMeta.reconciled_budget.has_missing_prices
+                        ? "Incomplete Estimates"
                         : dayOneMeta.reconciled_budget.is_within_budget
-                        ? "text-emerald-700"
-                        : "text-rose-700"
-                    }`}
-                  >
-                    {dayOneMeta.reconciled_budget.has_missing_prices
-                      ? "Incomplete Estimates"
-                      : dayOneMeta.reconciled_budget.is_within_budget
-                      ? `Remaining: ₹${dayOneMeta.reconciled_budget.remaining_or_overspend_inr.toLocaleString("en-IN")}`
-                      : `Est. Overspend: ₹${Math.abs(dayOneMeta.reconciled_budget.remaining_or_overspend_inr).toLocaleString("en-IN")}`}
-                  </span>
+                        ? `Remaining: ₹${dayOneMeta.reconciled_budget.remaining_or_overspend_inr.toLocaleString("en-IN")}`
+                        : `Est. Overspend: ₹${Math.abs(dayOneMeta.reconciled_budget.remaining_or_overspend_inr).toLocaleString("en-IN")}`}
+                    </span>
+                  </div>
+
+                  {Array.isArray(dayOneMeta.reconciled_budget.items) && dayOneMeta.reconciled_budget.items.length > 0 && (
+                    <div>
+                      <button
+                        type="button"
+                        onClick={() => setShowDetailedBudget((prev) => !prev)}
+                        aria-expanded={showDetailedBudget}
+                        className="text-[11px] font-bold text-[#0f4c47] hover:underline cursor-pointer"
+                      >
+                        {showDetailedBudget ? "Hide Detailed Budget Breakdown ▲" : "View Detailed Budget Breakdown ▼"}
+                      </button>
+
+                      {showDetailedBudget && (
+                        <div className="mt-2 divide-y divide-[#071a1c]/10 border border-[#071a1c]/10 rounded-xl overflow-hidden">
+                          {dayOneMeta.reconciled_budget.items.map((item, idx) => (
+                            <div key={idx} className="p-2.5 flex flex-wrap items-center justify-between gap-2 bg-[#f7f9f4]/60">
+                              <div className="flex flex-col">
+                                <span className="font-bold text-[#071a1c]">{item.label}</span>
+                                <span className="text-[10.5px] text-[#071a1c]/60">
+                                  {item.sharing_mode === "shared" ? "Shared" : "Per person"} • {item.travelers_or_rooms} × {item.nights_or_days} day/night(s)
+                                  {item.unit_cost_inr !== null ? ` @ Est. ₹${item.unit_cost_inr.toLocaleString("en-IN")}` : ""}
+                                </span>
+                              </div>
+                              <span className="font-extrabold text-[#071a1c]">
+                                {item.estimated_total_inr !== null ? `Est. ₹${item.estimated_total_inr.toLocaleString("en-IN")}` : "Estimate needed"}
+                              </span>
+                            </div>
+                          ))}
+                          {dayOneMeta.reconciled_budget.disclaimer && (
+                            <div className="p-2.5 text-[10.5px] text-[#071a1c]/60 italic bg-white">
+                              {dayOneMeta.reconciled_budget.disclaimer}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -1601,6 +1683,9 @@ export default function TripDetails({
                   return (
                     <button
                       key={dNum}
+                      ref={(el) => {
+                        dayTabRefs.current[dNum] = el;
+                      }}
                       type="button"
                       onClick={() => {
                         setSelectedDayNumber(dNum);
@@ -1702,18 +1787,19 @@ export default function TripDetails({
                 )}
 
                 {/* Previous & Next Day Navigation Footer Controls */}
-                <div className="flex items-center justify-between p-4 bg-surface-container-low rounded-2xl border border-surface-container-high/50">
+                <div className="flex items-center justify-between gap-2 p-3 sm:p-4 bg-surface-container-low rounded-2xl border border-surface-container-high/50">
                   <button
                     type="button"
                     onClick={handlePrevDay}
                     disabled={selectedDayNumber <= 1}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-[#071a1c] border border-slate-200 transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-[#071a1c] border border-slate-200 transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap shrink-0"
                   >
                     <span className="material-symbols-outlined text-[16px]">arrow_back</span>
-                    <span>Previous Day</span>
+                    <span className="sm:hidden">Prev</span>
+                    <span className="hidden sm:inline">Previous Day</span>
                   </button>
 
-                  <span className="text-xs font-extrabold text-[#071a1c]/80">
+                  <span className="text-xs font-extrabold text-[#071a1c]/80 whitespace-nowrap">
                     Day {selectedDayNumber} of {totalDays}
                   </span>
 
@@ -1721,9 +1807,10 @@ export default function TripDetails({
                     type="button"
                     onClick={handleNextDay}
                     disabled={selectedDayNumber >= totalDays}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-[#071a1c] border border-slate-200 transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-[#071a1c] border border-slate-200 transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap shrink-0"
                   >
-                    <span>Next Day</span>
+                    <span className="sm:hidden">Next</span>
+                    <span className="hidden sm:inline">Next Day</span>
                     <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
                   </button>
                 </div>

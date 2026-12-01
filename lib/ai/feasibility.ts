@@ -47,8 +47,8 @@ function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): nu
   const a =
     Math.sin(dLat / 2) ** 2 +
     Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLng / 2) ** 2;
+    Math.cos((lat2 * Math.PI) / 180) *
+    Math.sin(dLng / 2) ** 2;
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
@@ -101,9 +101,9 @@ export function computeJourneyContext(input: JourneyContextInput): JourneySummar
   const depCoords = lookupCoords(depCity);
   const destCoords =
     typeof input.destinationLat === "number" &&
-    typeof input.destinationLng === "number" &&
-    Number.isFinite(input.destinationLat) &&
-    Number.isFinite(input.destinationLng)
+      typeof input.destinationLng === "number" &&
+      Number.isFinite(input.destinationLat) &&
+      Number.isFinite(input.destinationLng)
       ? { lat: input.destinationLat, lng: input.destinationLng }
       : lookupCoords(input.destinationName);
 
@@ -198,6 +198,43 @@ function parsePositiveCost(val: unknown): number | null {
   return null;
 }
 
+function parseCostAllowingZero(val: unknown): number | null {
+  if (typeof val === "number") {
+    return Number.isFinite(val) && val >= 0 ? Math.round(val) : null;
+  }
+  if (typeof val === "string") {
+    const trimmed = val.trim().toLowerCase();
+    if (trimmed === "free" || trimmed === "complimentary" || trimmed === "nil") {
+      return 0;
+    }
+    const cleaned = trimmed.replace(/[₹,\s]/g, "");
+    if (/^\d+(\.\d+)?$/.test(cleaned)) {
+      const parsed = Number(cleaned);
+      return Number.isFinite(parsed) && parsed >= 0 ? Math.round(parsed) : null;
+    }
+  }
+  return null;
+}
+
+const SINGLE_OCCURRENCE_CATEGORIES = new Set<ExpenseLineItem["category"]>([
+  "outbound_transport",
+  "return_transport",
+  "accommodation",
+]);
+
+const FREE_ALLOWED_CATEGORIES = new Set<ExpenseLineItem["category"]>([
+  "entry_fees",
+  "activities",
+  "miscellaneous",
+]);
+
+const DAILY_CAPPED_CATEGORIES = new Set<ExpenseLineItem["category"]>([
+  "accommodation",
+  "food",
+  "local_transport",
+  "vehicle_rental_fuel",
+]);
+
 /**
  * Deterministically reconciles AI-generated expense items so totals,
  * per-person vs shared calculations, missing prices, and overspend checks
@@ -231,27 +268,35 @@ export function reconcileBudgetBreakdown(
     contingency: "Emergency / Contingency Allowance",
   };
 
+  const seenSingleCategories = new Map<ExpenseLineItem["category"], number>();
+
   if (Array.isArray(rawItems)) {
     for (const raw of rawItems) {
       if (!raw || !raw.category || !(raw.category in requiredLabels)) continue;
-      // Accommodation is always shared by room, never arbitrarily multiplied by every traveler
       const sharingMode: "shared" | "per_person" =
-        raw.category === "accommodation" || raw.sharing_mode === "shared"
-          ? "shared"
-          : "per_person";
+        raw.sharing_mode === "shared" ? "shared" : "per_person";
 
-      const unitCost = parsePositiveCost(raw.unit_cost_inr);
+      const rawUnitCost = FREE_ALLOWED_CATEGORIES.has(raw.category)
+        ? parseCostAllowingZero(raw.unit_cost_inr)
+        : parsePositiveCost(raw.unit_cost_inr);
 
-      const nightsOrDays = parsePositiveCost(raw.nights_or_days) ?? 1;
+      const unitCost = rawUnitCost;
 
-      const parsedTravelersOrRooms = parsePositiveCost(raw.travelers_or_rooms);
+      const parsedNights = parsePositiveCost(raw.nights_or_days) ?? 1;
+      const nightsOrDays = DAILY_CAPPED_CATEGORIES.has(raw.category)
+        ? Math.min(parsedNights, safeDuration)
+        : parsedNights;
+
       const travelersOrRooms =
-        parsedTravelersOrRooms ??
-        (sharingMode === "per_person"
-          ? totalTravelers
-          : raw.category === "accommodation"
-          ? Math.ceil(totalTravelers / 2)
-          : 1);
+        typeof raw.travelers_or_rooms === "number" &&
+          Number.isFinite(raw.travelers_or_rooms) &&
+          raw.travelers_or_rooms > 0
+          ? Math.round(raw.travelers_or_rooms)
+          : sharingMode === "per_person"
+            ? totalTravelers
+            : raw.category === "accommodation"
+              ? Math.ceil(totalTravelers / 2)
+              : 1;
 
       // Enforce non-zero totalTravelers for per-person items (do not discount children arbitrarily)
       const effectiveMultiplier =
@@ -259,6 +304,35 @@ export function reconcileBudgetBreakdown(
 
       const quantity = effectiveMultiplier * nightsOrDays;
       const computedTotal = unitCost !== null ? Math.round(unitCost * quantity) : null;
+
+      // Deduplicate single-occurrence transport / accommodation items so train + flight are never both counted
+      if (SINGLE_OCCURRENCE_CATEGORIES.has(raw.category)) {
+        const existingIdx = seenSingleCategories.get(raw.category);
+        if (existingIdx !== undefined) {
+          const existing = items[existingIdx];
+          // Only replace an existing missing/0 entry with a valid positive one; otherwise skip duplicate
+          if (
+            (existing.estimated_total_inr === null || existing.estimated_total_inr === 0) &&
+            computedTotal !== null &&
+            computedTotal > 0
+          ) {
+            items[existingIdx] = {
+              category: raw.category,
+              label: raw.label?.trim() || requiredLabels[raw.category],
+              quantity,
+              unit_cost_inr: unitCost,
+              sharing_mode: sharingMode,
+              travelers_or_rooms: effectiveMultiplier,
+              nights_or_days: nightsOrDays,
+              estimated_total_inr: computedTotal,
+              is_estimated: true,
+              ...(raw.notes ? { notes: String(raw.notes).trim() } : {}),
+            };
+          }
+          continue;
+        }
+        seenSingleCategories.set(raw.category, items.length);
+      }
 
       if (computedTotal === null) {
         missingCategories.push(raw.label?.trim() || requiredLabels[raw.category]);
@@ -373,10 +447,25 @@ export function validateItineraryFeasibility(
   for (const day of plan.days) {
     const dayRanges: Array<{ start: number; end: number; name: string }> = [];
     let totalDayMinutes = 0;
+    let nonTransitDayMinutes = 0;
+    let hasOvernightTransit = false;
 
     for (let idx = 0; idx < day.activities.length; idx++) {
       const act = day.activities[idx];
       const combined = `${act.time} ${act.activity} ${act.description}`.toLowerCase();
+      const isTransitActivity =
+        combined.includes("train") ||
+        combined.includes("flight") ||
+        combined.includes("bus") ||
+        combined.includes("depart") ||
+        /\btransit\b/.test(combined) ||
+        combined.includes("journey") ||
+        combined.includes("transfer") ||
+        combined.includes("en route") ||
+        combined.includes("overnight");
+      if (combined.includes("overnight")) {
+        hasOvernightTransit = true;
+      }
 
       // 1. Check Day 1 long-distance arrival constraint
       if (
@@ -425,12 +514,20 @@ export function validateItineraryFeasibility(
         dayRanges.push({ start: range[0], end: range[1], name: act.activity });
       }
 
-      // 3. Check total daily duration
-      if (typeof act.estimated_duration_minutes === "number" && act.estimated_duration_minutes > 0) {
-        totalDayMinutes += act.estimated_duration_minutes;
-      }
-      if (typeof act.travel_time_minutes === "number" && act.travel_time_minutes > 0) {
-        totalDayMinutes += act.travel_time_minutes;
+      // 3. Check total daily duration (never double-count transit duration + travel_time_minutes)
+      const estMins =
+        typeof act.estimated_duration_minutes === "number" && act.estimated_duration_minutes > 0
+          ? act.estimated_duration_minutes
+          : 0;
+      const travelMins =
+        typeof act.travel_time_minutes === "number" && act.travel_time_minutes > 0
+          ? act.travel_time_minutes
+          : 0;
+      if (isTransitActivity) {
+        totalDayMinutes += Math.max(estMins, travelMins);
+      } else {
+        totalDayMinutes += estMins + travelMins;
+        nonTransitDayMinutes += estMins + travelMins;
       }
 
       // 4. Rental vehicle pickup/return sequence consistency
@@ -486,7 +583,13 @@ export function validateItineraryFeasibility(
       }
     }
 
-    if (totalDayMinutes > 16 * 60) {
+    if (nonTransitDayMinutes > 14 * 60 || (totalDayMinutes > 18 * 60 && !hasOvernightTransit)) {
+      errors.push(
+        `Day ${day.day} packs ${Math.round(totalDayMinutes / 60)} hours (${Math.round(
+          nonTransitDayMinutes / 60
+        )}h non-transit), exceeding a realistic daily schedule.`
+      );
+    } else if (totalDayMinutes > 16 * 60) {
       warnings.push(
         `Day ${day.day} packs ${Math.round(totalDayMinutes / 60)} hours of activities and transit, which may feel rushed.`
       );
@@ -542,4 +645,72 @@ export function reconcileDailyScheduleDates(
     ...d,
     date: d.date || addDaysToYYYYMMDD(startDateStr, i),
   }));
+}
+
+const UNVERIFIED_RESERVATION_PATTERNS: Array<{ pattern: RegExp; replacement: string }> = [
+  {
+    pattern: /\bseats?\s+(?:are|is)\s+(?:reserved|confirmed|booked)\b/gi,
+    replacement: "suggested seating option (verify availability and book directly)",
+  },
+  {
+    pattern: /\btickets?\s+(?:are|is)\s+(?:reserved|confirmed|booked)\b/gi,
+    replacement: "suggested ticket option (verify availability and book directly)",
+  },
+  {
+    pattern: /\b(?:hotel|room|stay|accommodation)\s+(?:is|are)\s+(?:confirmed|booked|reserved)\b/gi,
+    replacement: "suggested stay (verify availability and book directly)",
+  },
+  {
+    pattern: /\bconfirmed\s+(?:booking|reservation|seats?|tickets?)\b/gi,
+    replacement: "suggested option (unconfirmed until booked)",
+  },
+  {
+    pattern: /\b(?:train|flight)\s*(?:no\.?|number|#)?\s*[A-Z]{0,3}\d{3,5}\b/gi,
+    replacement: "scheduled rail/flight service (check live timetable)",
+  },
+  {
+    pattern: /\b(?:flight)\s*[A-Z0-9]{2}-?\d{3,4}\b/gi,
+    replacement: "scheduled flight service (check live timetable)",
+  },
+];
+
+function sanitizeTextClaims(text: string, removedClaims: string[]): string {
+  let result = text;
+  for (const { pattern, replacement } of UNVERIFIED_RESERVATION_PATTERNS) {
+    result = result.replace(pattern, (match) => {
+      removedClaims.push(match);
+      return replacement;
+    });
+  }
+  return result;
+}
+
+/**
+ * Removes or softens unverified reservation guarantees and fabricated train/flight numbers
+ * from AI-generated copy so TravelSensei never presents estimates as confirmed bookings.
+ */
+export function sanitizeUnverifiedClaims(plan: StructuredTravelPlan): {
+  plan: StructuredTravelPlan;
+  removedClaims: string[];
+} {
+  const removedClaims: string[] = [];
+  const sanitizedPlan: StructuredTravelPlan = {
+    ...plan,
+    summary: sanitizeTextClaims(plan.summary, removedClaims),
+    budget_notes: Array.isArray(plan.budget_notes)
+      ? plan.budget_notes.map((note) => sanitizeTextClaims(note, removedClaims))
+      : plan.budget_notes,
+    travel_tips: Array.isArray(plan.travel_tips)
+      ? plan.travel_tips.map((tip) => sanitizeTextClaims(tip, removedClaims))
+      : plan.travel_tips,
+    days: plan.days.map((day) => ({
+      ...day,
+      activities: day.activities.map((act) => ({
+        ...act,
+        description: sanitizeTextClaims(act.description, removedClaims),
+      })),
+    })),
+  };
+
+  return { plan: sanitizedPlan, removedClaims };
 }

@@ -29,6 +29,7 @@ import {
   neutralizePromptInjection,
   reconcileBudgetBreakdown,
   reconcileDailyScheduleDates,
+  sanitizeUnverifiedClaims,
   validateItineraryFeasibility,
 } from "@/lib/ai/feasibility";
 
@@ -550,28 +551,55 @@ export async function POST(request: Request) {
 
     let travelPlan;
     try {
+      const TOTAL_DEADLINE_MS = 27000;
       const genStartMs = Date.now();
-      travelPlan = await generateAITravelPlan(basePlanOptions, 22000);
-      const elapsedMs = Date.now() - genStartMs;
-      const feasibilityCheck = validateItineraryFeasibility(travelPlan, journeySummary);
+      travelPlan = await generateAITravelPlan(basePlanOptions, 20000);
 
-      // Bounded single correction attempt only if genuine feasibility errors exist and budget of 25s allows
-      if (!feasibilityCheck.valid && feasibilityCheck.errors.length > 0 && elapsedMs < 12000) {
+      const feasibilityCheck = validateItineraryFeasibility(travelPlan, journeySummary);
+      const initialBudgetCheck = reconcileBudgetBreakdown(travelPlan.expense_items, {
+        userTotalBudget: effectiveBudget ?? 30000,
+        adults: reqAdults,
+        children: reqChildren,
+        duration: effectiveDuration,
+        hasDepartureCity: Boolean(reqDepartureCity),
+      });
+
+      const correctionFeedback: string[] = [...feasibilityCheck.errors];
+      if (
+        !initialBudgetCheck.has_missing_prices &&
+        !initialBudgetCheck.is_within_budget &&
+        effectiveBudget
+      ) {
+        correctionFeedback.push(
+          `Estimated total expenses (₹${initialBudgetCheck.total_estimated_inr.toLocaleString(
+            "en-IN"
+          )}) exceed the ₹${effectiveBudget.toLocaleString(
+            "en-IN"
+          )} group budget. Optimize by choosing economical rail/bus transport, budget guesthouse/hostel rooms, and free/low-cost attractions while keeping preferences.`
+        );
+      }
+
+      const remainingMs = TOTAL_DEADLINE_MS - (Date.now() - genStartMs);
+      // Bounded single correction attempt only if genuine feasibility or budget issues exist and shared 23s deadline allows
+      if (correctionFeedback.length > 0 && remainingMs >= 7000) {
         try {
           travelPlan = await generateAITravelPlan(
             {
               ...basePlanOptions,
               planningContext: {
                 ...basePlanOptions.planningContext,
-                correctionFeedback: feasibilityCheck.errors,
+                correctionFeedback,
               },
             },
-            11000
+            Math.min(11000, remainingMs)
           );
         } catch {
-          // Keep original plan and attach feasibility warnings below
+          // Keep original plan and attach feasibility/budget guidance below
         }
       }
+
+      const { plan: sanitizedPlan } = sanitizeUnverifiedClaims(travelPlan);
+      travelPlan = sanitizedPlan;
 
       const finalFeasibility = validateItineraryFeasibility(travelPlan, journeySummary);
       const reconciledBudget = reconcileBudgetBreakdown(travelPlan.expense_items, {

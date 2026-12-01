@@ -1,0 +1,83 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+
+async function runTests() {
+  let passed = 0;
+  const check = (cond, label) => {
+    assert(cond, label);
+    console.log(`[PASS] ${label}`);
+    passed++;
+  };
+
+  console.log("=================================================");
+  console.log("MOBILE ITINERARY & WEATHER LAYOUT REGRESSION SUITE");
+  console.log("=================================================\n");
+
+  const weatherForecastCode = fs.readFileSync(
+    path.join(process.cwd(), "components", "weather", "WeatherForecast.tsx"),
+    "utf-8"
+  );
+  const weatherCardCode = fs.readFileSync(
+    path.join(process.cwd(), "components", "weather", "WeatherCard.tsx"),
+    "utf-8"
+  );
+  const tripDetailsCode = fs.readFileSync(
+    path.join(process.cwd(), "components", "trips", "TripDetails.tsx"),
+    "utf-8"
+  );
+  const itineraryDayCode = fs.readFileSync(
+    path.join(process.cwd(), "components", "trips", "ItineraryDay.tsx"),
+    "utf-8"
+  );
+
+  check(
+    weatherForecastCode.includes("overflow-x-auto") &&
+      weatherForecastCode.includes("md:grid-cols-7") &&
+      !weatherForecastCode.includes("grid-cols-2 sm:grid-cols-4 md:grid-cols-7"),
+    "WeatherForecast uses horizontal mobile scroll + 7-col desktop grid (no 2-col orphan slot)"
+  );
+
+  check(
+    weatherCardCode.includes("isForecastExpanded") &&
+      weatherCardCode.includes("btn-toggle-weather-forecast") &&
+      weatherCardCode.includes("Expand Forecast") &&
+      weatherCardCode.includes("Hide Forecast") &&
+      weatherCardCode.includes("window.innerWidth >= 768"),
+    "WeatherCard collapses 7-day forecast by default on mobile and expands on desktop"
+  );
+
+  check(
+    tripDetailsCode.includes("startDate={trip.travel_date}") &&
+      tripDetailsCode.includes("endDate={dateRange.endDateStr}"),
+    "TripDetails passes trip startDate and endDate to WeatherCard"
+  );
+
+  check(
+    tripDetailsCode.includes("dayTabRefs") &&
+      tripDetailsCode.includes("scrollIntoView"),
+    "TripDetails auto-scrolls selected day tab into view horizontally"
+  );
+
+  check(
+    tripDetailsCode.includes("Previous Day") &&
+      tripDetailsCode.includes("Next Day") &&
+      tripDetailsCode.includes("Prev") &&
+      tripDetailsCode.includes("Next"),
+    "TripDetails renders compact Prev/Next mobile buttons and full labels on sm+"
+  );
+
+  check(
+    itineraryDayCode.includes("aspect-video") &&
+      itineraryDayCode.includes("<TripPhoto") &&
+      itineraryDayCode.includes('type="activity"'),
+    "ItineraryDay preserves activity photos on mobile with responsive 16:9 aspect-video"
+  );
+
+  console.log(`\nMOBILE ITINERARY & WEATHER LAYOUT TESTS COMPLETE: ${passed}/${passed} PASSED`);
+}
+
+runTests().catch((err) => {
+  console.error("Test suite failed:", err);
+  process.exit(1);
+});

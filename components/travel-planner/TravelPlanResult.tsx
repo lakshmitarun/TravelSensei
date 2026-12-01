@@ -274,18 +274,42 @@ export default function TravelPlanResult({ data, onReset }: TravelPlanResultProp
       )}
 
       {travel_plan.feasibility_warnings && travel_plan.feasibility_warnings.length > 0 && (
-        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm flex flex-col gap-1.5">
+        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm flex flex-col gap-2">
           <strong className="font-bold">Travel Feasibility &amp; Schedule Notes:</strong>
           {travel_plan.feasibility_warnings.map((w, idx) => (
             <div key={idx}>• {w}</div>
           ))}
+          {travel_plan.journey_summary?.return_extends_beyond_trip && (
+            <div className="pt-1 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={onReset}
+                className="px-3 py-1.5 rounded-full bg-amber-900 text-white text-xs font-bold hover:bg-amber-950 transition-colors cursor-pointer"
+              >
+                Adjust Dates or Duration
+              </button>
+            </div>
+          )}
         </div>
       )}
 
       {travel_plan.budget_warning && (
-        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm">
-          <strong className="font-bold">Budget Guidance: </strong>
-          {travel_plan.budget_warning}
+        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm flex flex-col gap-2">
+          <div>
+            <strong className="font-bold">Budget Guidance: </strong>
+            {travel_plan.budget_warning}
+          </div>
+          {travel_plan.reconciled_budget && !travel_plan.reconciled_budget.is_within_budget && (
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={onReset}
+                className="px-3 py-1.5 rounded-full bg-[#071a1c] text-[#9ce062] text-xs font-bold hover:bg-[#0f4c47] transition-colors cursor-pointer"
+              >
+                Adjust Budget or Travel Style
+              </button>
+            </div>
+          )}
         </div>
       )}
 

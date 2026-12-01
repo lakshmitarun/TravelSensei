@@ -8,6 +8,8 @@ export interface WeatherCardProps {
   latitude?: number | null;
   longitude?: number | null;
   locationName?: string;
+  startDate?: string;
+  endDate?: string;
   className?: string;
 }
 
@@ -76,11 +78,19 @@ export default function WeatherCard({
   latitude,
   longitude,
   locationName,
+  startDate,
+  endDate,
   className = "",
 }: WeatherCardProps) {
   const [weatherData, setWeatherData] = useState<WeatherData | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [isForecastExpanded, setIsForecastExpanded] = useState<boolean>(() => {
+    if (typeof window !== "undefined") {
+      return window.innerWidth >= 768;
+    }
+    return false;
+  });
 
   const hasValidCoordinates = isValidCoordinate(latitude, longitude);
 
@@ -167,31 +177,35 @@ export default function WeatherCard({
   return (
     <div
       id="weather-card-container"
-      className={`bg-surface-container-low rounded-3xl p-5 sm:p-7 border border-surface-container-high/60 shadow-xs flex flex-col gap-6 ${className}`}
+      className={`bg-surface-container-low rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-surface-container-high/60 shadow-xs flex flex-col gap-4 min-w-0 max-w-full overflow-hidden ${className}`}
       role="region"
       aria-label={`Weather forecast for ${locationName || "destination"}`}
     >
       {/* Card Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-surface-container-high/40">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-            <span className="material-symbols-outlined text-[24px]">partly_cloudy_day</span>
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-surface-container-high/40">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+            <span className="material-symbols-outlined text-[20px]">partly_cloudy_day</span>
           </div>
-          <div className="flex flex-col">
-            <h3 className="font-headline-sm text-lg sm:text-xl font-extrabold text-on-surface">
+          <div className="flex flex-col min-w-0">
+            <h3 className="font-headline-sm text-base sm:text-lg font-extrabold text-on-surface truncate">
               {locationName ? `Weather in ${locationName}` : "Destination Weather"}
             </h3>
-            <p className="text-xs text-on-surface-variant">
-              Live conditions & forecast for your travel destination.
+            <p className="text-[11px] sm:text-xs text-on-surface-variant truncate">
+              Live conditions &amp; forecast ({weatherData?.timezone || "Local time"})
             </p>
           </div>
         </div>
 
-        {weatherData?.timezone && (
-          <span className="self-start sm:self-auto text-[11px] font-medium px-3 py-1 rounded-full bg-surface-container-lowest border border-surface-container-high/60 text-on-surface-variant">
-            {weatherData.timezone}
-          </span>
-        )}
+        <button
+          type="button"
+          id="btn-toggle-weather-forecast"
+          onClick={() => setIsForecastExpanded((prev) => !prev)}
+          aria-expanded={isForecastExpanded}
+          className="px-3 py-1.5 rounded-xl bg-surface-container-lowest border border-surface-container-high/60 text-[11px] font-bold text-[#0f4c47] hover:bg-primary/5 transition-colors cursor-pointer shrink-0"
+        >
+          {isForecastExpanded ? "Hide Forecast" : "Expand Forecast"}
+        </button>
       </div>
 
       {/* Loading Skeleton */}
@@ -237,12 +251,12 @@ export default function WeatherCard({
           {/* Current Weather Overview Card */}
           <div
             id="weather-current-conditions"
-            className="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-surface-container-lowest via-surface-container-lowest to-primary/5 border border-surface-container-high/60 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-xs"
+            className="p-3.5 sm:p-5 rounded-2xl bg-gradient-to-br from-surface-container-lowest via-surface-container-lowest to-primary/5 border border-surface-container-high/60 flex flex-col md:flex-row items-start md:items-center justify-between gap-3.5 sm:gap-6 shadow-xs"
           >
             {/* Left: Big Temp & Condition */}
-            <div className="flex items-center gap-4 sm:gap-6">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-[36px] sm:text-[44px]">
+            <div className="flex items-center gap-3 sm:gap-5">
+              <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl sm:rounded-3xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                <span className="material-symbols-outlined text-[28px] sm:text-[38px]">
                   {getWeatherCondition(weatherData.current.weatherCode).icon}
                 </span>
               </div>
@@ -275,11 +289,11 @@ export default function WeatherCard({
             </div>
 
             {/* Right: Key Atmosphere Metrics */}
-            <div className="grid grid-cols-2 gap-3 w-full md:w-auto">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3 w-full md:w-auto">
               {/* Wind Speed */}
               <div
                 id="current-weather-wind"
-                className="flex items-center gap-2.5 p-3 rounded-xl bg-surface-container-low border border-surface-container-high/50 min-w-[130px]"
+                className="flex items-center gap-2 p-2.5 sm:p-3 rounded-xl bg-surface-container-low border border-surface-container-high/50 min-w-0"
               >
                 <div className="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary shrink-0">
                   <span className="material-symbols-outlined text-[18px]">air</span>
@@ -297,7 +311,7 @@ export default function WeatherCard({
               {/* Precipitation */}
               <div
                 id="current-weather-precip"
-                className="flex items-center gap-2.5 p-3 rounded-xl bg-surface-container-low border border-surface-container-high/50 min-w-[130px]"
+                className="flex items-center gap-2 p-2.5 sm:p-3 rounded-xl bg-surface-container-low border border-surface-container-high/50 min-w-0"
               >
                 <div className="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary shrink-0">
                   <span className="material-symbols-outlined text-[18px]">water_drop</span>
@@ -314,11 +328,34 @@ export default function WeatherCard({
             </div>
           </div>
 
-          {/* Multi-Day Forecast */}
-          <WeatherForecast
-            daily={weatherData.daily}
-            units={weatherData.units}
-          />
+          {/* Trip-Date Forecast Horizon Notice */}
+          {startDate && endDate && weatherData.daily.length > 0 && (() => {
+            const firstDate = weatherData.daily[0].date;
+            const lastDate = weatherData.daily[weatherData.daily.length - 1].date;
+            const inRange = weatherData.daily.some((d) => d.date >= startDate && d.date <= endDate);
+            if (inRange) {
+              return (
+                <div className="px-3 py-2 rounded-xl bg-[#9ce062]/15 border border-[#0f4c47]/20 text-[11px] text-[#071a1c] font-medium">
+                  <strong>Trip Date Forecast:</strong> Your selected trip dates ({startDate} to {endDate}) are highlighted below.
+                </div>
+              );
+            }
+            return (
+              <div className="px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
+                Trip-date forecast for <strong>{startDate} – {endDate}</strong> is not available yet (Open-Meteo covers {firstDate} to {lastDate}). Showing current destination weather.
+              </div>
+            );
+          })()}
+
+          {/* Collapsible Multi-Day Forecast */}
+          {isForecastExpanded && (
+            <WeatherForecast
+              daily={weatherData.daily}
+              units={weatherData.units}
+              tripStartDate={startDate}
+              tripEndDate={endDate}
+            />
+          )}
 
           {/* Attribution Footer */}
           <div className="flex items-center justify-between text-[11px] text-on-surface-variant/80 pt-2 border-t border-surface-container-high/30">
