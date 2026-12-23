@@ -13,7 +13,7 @@ const CONTENT_SECURITY_POLICY = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
-  allowedDevOrigins: ["10.232.127.31"],
+  allowedDevOrigins: ["10.232.127.31", "10.229.223.31"],
   async headers() {
     return [
       {

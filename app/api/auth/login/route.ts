@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { ensurePublicUserProfile } from "@/lib/auth/profileSync";
 import {
@@ -63,6 +64,13 @@ export async function POST(request: Request) {
       });
 
     if (authError || !authData.user) {
+      if (authError && (isAuthRetryableFetchError(authError) || authError.status === 0 || (authError.status ?? 0) >= 500)) {
+        return NextResponse.json(
+          { success: false, message: "Sign-in service is temporarily unavailable. Please try again shortly." },
+          { status: 503, headers: { "Cache-Control": "no-store" } }
+        );
+      }
+
       if (authError?.message?.toLowerCase().includes("email not confirmed")) {
         return NextResponse.json(
           {
