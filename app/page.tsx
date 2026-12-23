@@ -199,43 +199,6 @@ export default function Home() {
                     <span>View Top Places</span>
                   </a>
                 </div>
-
-                {/* Trust Metrics Pill */}
-                <div className="pt-6 sm:pt-8 flex items-center gap-6 sm:gap-8 text-white/90 border-t border-white/10 mt-3">
-                  <div className="flex items-center gap-3">
-                    <div className="flex -space-x-2">
-                      <div className="w-8 h-8 rounded-full bg-[#145e57] flex items-center justify-center text-xs font-bold text-white shadow-md border-2 border-[#071a1c]">
-                        AS
-                      </div>
-                      <div className="w-8 h-8 rounded-full bg-[#0a7ea4] flex items-center justify-center text-xs font-bold text-white shadow-md border-2 border-[#071a1c]">
-                        RM
-                      </div>
-                      <div className="w-8 h-8 rounded-full bg-[#9ce062] flex items-center justify-center text-xs font-bold text-[#071a1c] shadow-md border-2 border-[#071a1c]">
-                        PK
-                      </div>
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-sm font-bold text-white leading-tight">
-                        100,000+
-                      </span>
-                      <span className="text-xs text-white/65">
-                        Trips Planned
-                      </span>
-                    </div>
-                  </div>
-                  <div className="h-8 w-px bg-white/20"></div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-amber-400 text-lg">★</span>
-                    <div className="flex flex-col">
-                      <span className="text-sm font-bold text-white leading-tight">
-                        4.9 / 5.0
-                      </span>
-                      <span className="text-xs text-white/65">
-                        Traveler Rating
-                      </span>
-                    </div>
-                  </div>
-                </div>
               </div>
 
               {/* Right Column: Wanderly Stamp / Cinematic Travel Card */}
