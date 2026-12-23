@@ -696,7 +696,7 @@ export default function Home() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
                 <div className="bg-[#f7f9f4] p-5 rounded-2xl flex flex-col items-center text-center gap-2 hover:bg-[#edf3eb] transition-colors border border-[#e2e8df]">
                   <div className="w-11 h-11 rounded-full bg-[#071a1c] text-[#9ce062] flex items-center justify-center shadow-sm">
                     <span className="material-symbols-outlined text-[20px]">flight</span>

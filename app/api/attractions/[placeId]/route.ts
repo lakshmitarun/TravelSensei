@@ -7,7 +7,7 @@ import {
 
 export async function GET(
   _request: Request,
-  context: { params: Promise<{ placeId: string }> | { placeId: string } }
+  context: { params: Promise<{ placeId: string }> }
 ) {
   try {
     const supabase = await createClient();
@@ -28,8 +28,8 @@ export async function GET(
       );
     }
 
-    // 2. Resolve placeId safely (Next.js 15+ may pass params as a Promise)
-    const resolvedParams = await Promise.resolve(context.params);
+    // 2. Resolve asynchronous route parameters (Next.js 16).
+    const resolvedParams = await context.params;
     const placeId = resolvedParams?.placeId ? decodeURIComponent(resolvedParams.placeId).trim() : "";
 
     if (!placeId) {

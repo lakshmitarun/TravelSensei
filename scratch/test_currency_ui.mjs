@@ -249,28 +249,15 @@ async function runCurrencyUITests() {
   // Test 18: Live End-to-End API Verification
   // -------------------------------------------------------------
   console.log("\n--- Section 8: Live API Verification ---");
-  const testEmail = `currency_ui_tester_${Date.now()}@travelsensei.local`;
-  const testPassword = "CurrencyUiPass123!";
-
-  const signupRes = await fetch(`${BASE_URL}/api/auth/signup`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      email: testEmail,
-      password: testPassword,
-      full_name: "Currency UI Tester",
-    }),
-  });
-
-  let cookieHeader = "";
-  if (typeof signupRes.headers.getSetCookie === "function") {
-    cookieHeader = signupRes.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
-  } else {
-    const rawSetCookie = signupRes.headers.get("set-cookie") || "";
-    cookieHeader = rawSetCookie.split(",").map((c) => c.split(";")[0]).join("; ");
+  // Never create an account in the connected database as a side effect of UI tests.
+  const cookieHeader = process.env.TEST_AUTH_COOKIE?.trim();
+  if (!cookieHeader) {
+    const response = await fetch(`${BASE_URL}/api/currency?amount=250&from=USD&to=INR`);
+    assert.strictEqual(response.status, 401, "Anonymous conversion is rejected");
+    console.log("[BLOCKED/UNVERIFIED] Authenticated currency API checks need TEST_AUTH_COOKIE from a verified disposable test account.");
+    console.log(`UI and anonymous API checks passed: ${passedTests}/${totalTests}; authenticated checks skipped.`);
+    return;
   }
-
-  assert.strictEqual(signupRes.ok, true, "Test signup must succeed");
   const authHeaders = { Cookie: cookieHeader };
   console.log("[INFO] Authenticated test user session established");
 

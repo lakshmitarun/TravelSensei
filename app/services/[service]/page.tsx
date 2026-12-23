@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useRef, use } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import { useAuth } from "@/components/auth/AuthContext";
 import { FlightSearchWidget, FlightResultsList } from "@/components/flights";
@@ -94,9 +94,34 @@ function normalizeServiceId(idParam: string): ServiceId {
 
 export default function TravelServicePage() {
   const params = useParams();
-  const router = useRouter();
   const rawService = (params?.service as string) || "flights";
   const activeService = normalizeServiceId(rawService);
+  const serviceNavRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const nav = serviceNavRef.current;
+    if (!nav) return;
+
+    const revealActiveService = () => {
+      const activeLink = nav.querySelector<HTMLAnchorElement>('[aria-current="page"]');
+      if (!activeLink) return;
+
+      const navBounds = nav.getBoundingClientRect();
+      const linkBounds = activeLink.getBoundingClientRect();
+      if (linkBounds.left >= navBounds.left && linkBounds.right <= navBounds.right) return;
+
+      // Scroll only the service strip, keeping the page's vertical position intact.
+      nav.scrollTo({
+        left: nav.scrollLeft + linkBounds.left - navBounds.left - (nav.clientWidth - linkBounds.width) / 2,
+        behavior: "instant",
+      });
+    };
+
+    revealActiveService();
+    const observer = new ResizeObserver(revealActiveService);
+    observer.observe(nav);
+    return () => observer.disconnect();
+  }, [activeService]);
 
   // Shared auth state from RootLayout-hydrated AuthProvider
   const {
@@ -525,27 +550,32 @@ export default function TravelServicePage() {
             </div>
 
             {/* In-Page Quick Switcher Bar (All 8 Services) */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+            <nav
+              ref={serviceNavRef}
+              aria-label="Travel services"
+              className="flex min-w-0 items-center gap-2 overflow-x-auto overscroll-x-contain py-1 scrollbar-none"
+            >
               {SERVICES_NAV.map((s) => {
                 const isActive = activeService === s.id;
                 const Icon = s.icon;
                 return (
-                  <button
+                  <Link
                     key={s.id}
-                    type="button"
-                    onClick={() => router.push(s.path)}
-                    className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${
+                    href={s.path}
+                    scroll={false}
+                    aria-current={isActive ? "page" : undefined}
+                    className={`inline-flex shrink-0 items-center gap-2 border px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9ce062] ${
                       isActive
-                        ? "bg-[#9ce062] text-[#071a1c] shadow-md scale-105"
+                        ? "bg-[#9ce062] text-[#071a1c] border-transparent shadow-md"
                         : "bg-white/10 hover:bg-white/15 text-white/80 hover:text-white border border-white/10"
                     }`}
                   >
-                    <Icon className="w-4 h-4" />
+                    <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>{s.label}</span>
-                  </button>
+                  </Link>
                 );
               })}
-            </div>
+            </nav>
           </div>
         </div>
 
@@ -720,9 +750,9 @@ export default function TravelServicePage() {
 
                 {/* Profile Selector & Calculate Button */}
                 <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-surface-container-high/40">
-                  <div className="flex items-center gap-2">
+                  <div className="flex min-w-0 flex-col items-start gap-2 sm:flex-row sm:items-center">
                     <span className="text-xs font-bold text-on-surface-variant">Profile:</span>
-                    <div className="inline-flex p-1 rounded-xl bg-white border border-surface-container-high/60 gap-1">
+                    <div className="inline-flex max-w-full flex-wrap p-1 rounded-xl bg-white border border-surface-container-high/60 gap-1">
                       {(
                         [
                           { id: "driving-car", label: "Driving", icon: "directions_car" },

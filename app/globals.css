@@ -182,6 +182,16 @@ html, body {
   scroll-behavior: smooth;
 }
 
+/* Reserve icon space while the external symbol font loads or is unavailable. */
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+  overflow: hidden;
+  vertical-align: middle;
+}
+
 .font-serif {
   font-family: var(--font-serif), Georgia, serif;
 }

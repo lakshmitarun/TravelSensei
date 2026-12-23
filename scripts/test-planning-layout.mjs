@@ -26,18 +26,19 @@ const plannerFormPath = path.resolve("components/travel-planner/TravelPlannerFor
 
 const planningPageContent = fs.readFileSync(planningPagePath, "utf-8");
 const plannerFormContent = fs.readFileSync(plannerFormPath, "utf-8");
+const navbarContent = fs.readFileSync(path.resolve("components/Navbar.tsx"), "utf-8");
 
 // 1. Header Structure
 test("1. Header contains TravelSensei logo and right-side My Trips/Account actions", () => {
-  assert(planningPageContent.includes("<header"), "Page must contain header");
-  assert(planningPageContent.includes("TravelSenseiLogo"), "Header must include TravelSenseiLogo");
-  assert(planningPageContent.includes('href="/my-trips"'), "Header must include My Trips link");
-  assert(planningPageContent.includes("AccountMenu"), "Header must include AccountMenu/Profile");
+  assert(planningPageContent.includes("<Navbar"), "Page must render the shared Navbar");
+  assert(navbarContent.includes("TravelSenseiLogo"), "Shared header must include TravelSenseiLogo");
+  assert(navbarContent.includes('href: "/my-trips"'), "Shared header must include My Trips navigation");
+  assert(navbarContent.includes("AccountMenu"), "Shared header must include AccountMenu/Profile");
 });
 
 // 2. Header does NOT contain Back to Home
 test("2. Header does NOT contain 'Back to Home'", () => {
-  const headerMatch = planningPageContent.match(/<header[\s\S]*?<\/header>/);
+  const headerMatch = navbarContent.match(/<header[\s\S]*?<\/header>/);
   assert(headerMatch, "Must have header component");
   const headerText = headerMatch[0];
   assert(!headerText.includes("Back to Home"), "Header must NOT contain 'Back to Home'");
@@ -56,7 +57,7 @@ test("3. '← Back to Home' is in Main content area below the header", () => {
 
 // 4. Compact Planner Container & Card
 test("4. Compact centered planner card container", () => {
-  assert(planningPageContent.includes("max-w-[580px]"), "Main content container must use compact max-width (max-w-[580px])");
+  assert(/w-full max-w-\[(?:580|700)px\]/.test(planningPageContent), "Main content container must have a bounded responsive width");
   assert(planningPageContent.includes("mx-auto"), "Planner must be centered horizontally");
   assert(plannerFormContent.includes("AI Travel Architect"), "Form must display 'AI Travel Architect'");
   assert(!plannerFormContent.includes("p-10") && !plannerFormContent.includes("p-12"), "Oversized padding removed");

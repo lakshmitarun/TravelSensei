@@ -23,23 +23,23 @@ function test(name, fn) {
 
 const tripDetailsPath = path.resolve("components/trips/TripDetails.tsx");
 const tripDetailsPagePath = path.resolve("app/my-trips/[tripId]/page.tsx");
-const myTripsPagePath = path.resolve("app/my-trips/page.tsx");
 
 const tripDetailsContent = fs.readFileSync(tripDetailsPath, "utf-8");
 const tripDetailsPageContent = fs.readFileSync(tripDetailsPagePath, "utf-8");
-const myTripsPageContent = fs.readFileSync(myTripsPagePath, "utf-8");
+const navbarContent = fs.readFileSync(path.resolve("components/Navbar.tsx"), "utf-8");
 
 // 1. Header Rendering Test
 test("1. Header rendering with TravelSensei branding and Account/Auth menu", () => {
-  assert(tripDetailsPageContent.includes("TravelSenseiLogo"), "Header should render TravelSenseiLogo");
-  assert(tripDetailsPageContent.includes("AccountMenu"), "Header should render AccountMenu for authenticated users");
+  assert(tripDetailsPageContent.includes("<Navbar"), "Trip details must use the shared Navbar");
+  assert(navbarContent.includes("TravelSenseiLogo"), "Shared header should render TravelSenseiLogo");
+  assert(navbarContent.includes("AccountMenu"), "Shared header should render AccountMenu for authenticated users");
   assert(tripDetailsPageContent.includes('href="/my-trips"'), "Header should have link to My Trips");
 });
 
 // 2. Back to Home Navigation
-test("2. Back to Home navigation is present and links to '/'", () => {
+test("2. Home and Back to My Trips navigation are present", () => {
   assert(tripDetailsPageContent.includes('href="/"'), "Should link to Home ('/')");
-  assert(tripDetailsPageContent.includes("Back to Home"), "Should display 'Back to Home' label");
+  assert(tripDetailsPageContent.includes("Back to My Trips"), "Should display the back-to-trips label");
   assert(tripDetailsPageContent.includes("arrow_back"), "Should render back arrow icon");
 });
 
@@ -64,7 +64,7 @@ test("4. Destination details and metrics bar display accurately", () => {
 
 // 5. Stay / Hotels Section Action
 test("5. Stay / Hotels section and action is clearly represented", () => {
-  assert(tripDetailsContent.includes("Stay (Hotels)"), "Should have clearly visible Stay (Hotels) button/section");
+  assert(tripDetailsContent.includes("Hotel Search & Stays") && tripDetailsContent.includes('activeTransport === "hotels"'), "Hotels must have a selectable labeled panel");
   assert(tripDetailsContent.includes("HotelSearchWidget") && tripDetailsContent.includes("HotelResultsList"), "Hotel search components must be preserved");
 });
 
